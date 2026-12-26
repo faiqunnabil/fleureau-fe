@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,18 +12,28 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Breed
 import io.github.faiqunnabil.fleureau.data.Drink
+import io.github.faiqunnabil.fleureau.data.Flare
+import io.github.faiqunnabil.fleureau.data.Plot
+import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
+import io.github.faiqunnabil.fleureau.progress.DayIntake
+import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,19 +99,19 @@ class ScreensTest {
 
     @Test
     fun `home logs the portion and removes a mistake`() {
-        val drink = Drink(id = 1, at = Instant.now().toEpochMilli(), ml = 960)
+        val drink = Drink(id = 1, at = Instant.now().minusSeconds(7_200).toEpochMilli(), ml = 960)
         val logged = mutableListOf<Int>()
         val removed = mutableListOf<Drink>()
         val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
         compose.setContent {
-            FleureauTheme { HomeScreen(today, false, logged::add, removed::add, {}, {}, {}) }
+            FleureauTheme { HomeScreen(today, false, logged::add, { logged += 0 }, removed::add, {}, {}, {}) }
         }
         compose.onNodeWithText("0,96 L").assertIsDisplayed()
         compose.onNodeWithText("dari 2 L").assertIsDisplayed()
         compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().performClick()
         compose.onNodeWithText("Jumlah lain").performScrollTo().performClick()
         compose.onNodeWithText("Catat 200 ml").performClick()
-        assertEquals(listOf(120, 200), logged)
+        assertEquals(listOf(0, 200), logged)
         compose.onNodeWithContentDescription("Hapus catatan", substring = true).performScrollTo().performClick()
         assertEquals(listOf(drink), removed)
     }
@@ -114,5 +125,102 @@ class ScreensTest {
         compose.onNodeWithText("Kucing").performScrollTo().performClick()
         assertEquals(Animal(Breed.BENGAL), settings.animal)
         assertEquals(Animal(Breed.PERSIAN), settings.partnerAnimal)
+    }
+
+    @Test
+    fun `the garden plants the chosen item and old months are only shown`() {
+        val today = LocalDate.of(2027, 3, 10)
+        val journal = Journal(Progress(today, emptyMap()), listOf(Plot("2027-02", 0, "PINE", 1)))
+        val changes = mutableListOf<Pair<Int, GardenItem?>>()
+        compose.setContent {
+            FleureauTheme {
+                GardenScreen(journal, emptyList(), false, { cell, item -> changes += cell to item }, {})
+            }
+        }
+        compose.onNodeWithContentDescription("Baris 1, petak 2: kosong").performClick()
+        compose.onNodeWithText("Lihat semua").performScrollTo().performClick()
+        compose.onNodeWithText("Pohon").performScrollTo().performClick()
+        compose.onNodeWithText("Cemara").performScrollTo().performClick()
+        compose.onNodeWithText("Lihat semua").assertExists()
+        compose.onNodeWithContentDescription("Baris 2, petak 1: kosong").performScrollTo().performClick()
+        compose.onNodeWithText("Cabut").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Baris 1, petak 1: kosong").performClick()
+        val expected = listOf(1 to GardenItem.LAVENDER, 13 to GardenItem.PINE, 0 to null)
+        assertEquals(expected, changes)
+        compose.onNodeWithContentDescription("Kebun bulan sebelumnya").performScrollTo().performClick()
+        compose.onNodeWithText("Februari 2027").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Baris 1, petak 1: Cemara").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `history explains a bar and marks a flare`() {
+        val today = LocalDate.of(2027, 3, 10)
+        val days = mapOf(today to DayIntake(listOf(Drink(at = 0, ml = 1_800)), 2_000))
+        val flare = Flare(1, today.toEpochDay(), null, "", 1, "")
+        compose.setContent {
+            FleureauTheme { HistoryScreen(Journal(Progress(today, days), flares = listOf(flare)), 2_000, true) }
+        }
+        val text = "Rabu, 10 Maret: 1,8 L dari 2 L, lagi kambuh"
+        compose.onNodeWithContentDescription(text).performScrollTo().performClick()
+        compose.onNodeWithText(text).assertIsDisplayed()
+    }
+
+    @Test
+    fun `an urgent symptom warns and the flare is saved`() {
+        val saved = mutableListOf<Flare>()
+        val today = LocalDate.of(2027, 3, 10)
+        compose.setContent { FleureauTheme { FlareEditScreen(null, today, saved::add, {}, {}) } }
+        compose.onNodeWithText("Demam atau menggigil").performScrollTo().performClick()
+        compose.onNodeWithText("Gejala ini perlu segera", substring = true).assertExists()
+        compose.onNodeWithText("Parah").performScrollTo().performClick()
+        compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        assertEquals(listOf(Flare(0, today.toEpochDay(), null, "FEVER", 3, "")), saved)
+    }
+
+    @Test
+    fun `a zoomed garden still plants where it is touched`() {
+        val changes = mutableListOf<Int>()
+        val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()))
+        compose.setContent {
+            FleureauTheme { GardenScreen(journal, emptyList(), false, { cell, _ -> changes += cell }, {}) }
+        }
+        val plot = compose.onNodeWithContentDescription("Baris 2, petak 2: kosong")
+        val before = plot.fetchSemanticsNode().boundsInRoot.width
+        plot.performTouchInput { pinch(center, center - Offset(60f, 0f), center, center + Offset(60f, 0f)) }
+        assertEquals(emptyList<Int>(), changes)
+        assertTrue(plot.fetchSemanticsNode().boundsInRoot.width > before)
+        plot.performClick()
+        assertEquals(listOf(14), changes)
+    }
+
+    @Test
+    fun `an unfinished today does not lower the average`() {
+        val today = LocalDate.of(2027, 3, 10)
+        fun day(ml: Int) = DayIntake(listOf(Drink(at = 0, ml = ml)), 2_000)
+        val days = mapOf(today to day(100), today.minusDays(1) to day(1_900))
+        compose.setContent { FleureauTheme { HistoryScreen(Journal(Progress(today, days)), 2_000, true) } }
+        compose.onNodeWithText("1,9 L").assertExists()
+    }
+
+    @Test
+    fun `home pauses after a drink and says when it is ready`() {
+        val drink = Drink(id = 1, at = Instant.now().toEpochMilli(), ml = 950)
+        val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
+        compose.setContent { FleureauTheme { HomeScreen(today, false, {}, {}, {}, {}, {}, {}) } }
+        compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Jumlah lain").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Sejam ini udah banyak banget", substring = true).assertExists()
+    }
+
+    @Test
+    fun `a flare gets an end date only once it is over`() {
+        val saved = mutableListOf<Flare>()
+        val today = LocalDate.of(2027, 3, 10)
+        compose.setContent { FleureauTheme { FlareEditScreen(null, today, saved::add, {}, {}) } }
+        compose.onNodeWithText("Sembuh kapan?").assertDoesNotExist()
+        compose.onNodeWithText("Udah").performClick()
+        compose.onNodeWithText("Sembuh kapan?").assertExists()
+        compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        assertEquals(today.toEpochDay(), saved.single().endedOn)
     }
 }

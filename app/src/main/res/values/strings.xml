@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="app_name" translatable="false">Fleureau</string>
 
     <string name="channel_reminder">Pengingat minum</string>
@@ -52,6 +52,9 @@
     <string name="home_target">dari %1$s L</string>
     <string name="home_target_reached">Target hari ini kelar! (^o^)/</string>
     <string name="home_log">Barusan minum %1$d ml</string>
+    <string name="log_pause">Udah kecatat ya. Tombol ini bisa dipakai lagi jam %1$s.</string>
+    <string name="log_enough_hour">Sejam ini udah banyak banget. Pelan-pelan ya, bisa lagi jam %1$s.</string>
+    <string name="log_enough_today">Hari ini udah banyak banget. Cukup dulu ya, kebanyakan minum juga nggak baik.</string>
     <string name="home_log_other">Jumlah lain</string>
     <string name="home_drinks">Catatan hari ini</string>
     <string name="home_drinks_empty">Belum ada yang dicatat. Seteguk dulu yuk &lt;3</string>
@@ -61,7 +64,7 @@
 
     <string name="target_title">Target harian</string>
     <string name="target_portion">%1$d ml sekali minum</string>
-    <string name="target_slots" tools:ignore="PluralsCandidate">%1$d kali sehari</string>
+    <string name="target_slots">%1$d kali sehari</string>
     <string name="target_high">Di atas 3 L? Pastiin sesuai saran dokter ya.</string>
     <string name="target_unreachable">Jam bangunnya kependekan buat target ini. Porsinya tetap dibatasi 350 ml biar aman.</string>
 
@@ -75,6 +78,141 @@
     <string name="widget_next">Lagi jam %1$s</string>
     <string name="widget_pin">Pasang widget</string>
     <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
+
+    <string name="tab_garden">Kebun</string>
+    <string name="tab_flares">ISK</string>
+
+    <string name="garden_older">Kebun bulan sebelumnya</string>
+    <string name="garden_newer">Kebun bulan berikutnya</string>
+    <string name="garden_album">Kebun bulan lalu udah jadi kenang-kenangan, cuma bisa dilihat &lt;3</string>
+    <string name="garden_streak">hari streak</string>
+    <string name="garden_points">poin</string>
+    <string name="garden_flowers">bunga</string>
+    <string name="garden_plant_hint">Ketuk petak buat naruh %1$s.</string>
+    <string name="garden_poor">Kurang %1$d poin lagi buat %2$s. Minum lagi yuk!</string>
+    <string name="garden_remove_hint">Ketuk yang mau dicabut. Poin atau bunganya balik lagi.</string>
+    <string name="garden_remove">Cabut</string>
+    <string name="garden_remove_done">Selesai cabut</string>
+    <string name="garden_pick">Mau naruh apa?</string>
+    <string name="garden_all">Lihat semua</string>
+    <string name="garden_less">Ringkas</string>
+    <string name="garden_undo">Urungkan</string>
+    <string name="garden_free">Gratis</string>
+    <string name="garden_cost">%1$d poin</string>
+    <string name="garden_empty">kosong</string>
+    <string name="garden_plot">Baris %1$d, petak %2$d: %3$s</string>
+    <string name="garden_group_flower">Bunga</string>
+    <string name="garden_group_tree">Pohon</string>
+    <string name="garden_group_fence">Pagar</string>
+    <string name="garden_group_stone">Batu dan air</string>
+    <string name="garden_group_ornament">Hiasan</string>
+    <string name="item_lavender">Lavender</string>
+    <string name="item_white_rose">Mawar putih</string>
+    <string name="item_lisianthus">Lisianthus</string>
+    <string name="item_babys_breath">Baby\'s breath</string>
+    <string name="item_hydrangea">Hydrangea</string>
+    <string name="item_lilac_tulip">Tulip lilac</string>
+    <string name="item_daisy">Daisy</string>
+    <string name="item_anemone">Anemone</string>
+    <string name="item_allium">Allium</string>
+    <string name="item_lily_of_the_valley">Lily of the valley</string>
+    <string name="item_cream_peony">Peony krem</string>
+    <string name="item_iris">Iris</string>
+    <string name="item_jacaranda">Jacaranda</string>
+    <string name="item_wisteria">Wisteria</string>
+    <string name="item_white_dogwood">Dogwood putih</string>
+    <string name="item_olive_tree">Pohon zaitun</string>
+    <string name="item_pine">Cemara</string>
+    <string name="item_shrub">Semak</string>
+    <string name="item_white_fence">Pagar putih</string>
+    <string name="item_wooden_fence">Pagar kayu</string>
+    <string name="item_rose_fence">Pagar mawar</string>
+    <string name="item_flower_arch">Gerbang bunga</string>
+    <string name="item_boulder">Batu besar</string>
+    <string name="item_pebbles">Batu kecil</string>
+    <string name="item_path">Jalan setapak</string>
+    <string name="item_stone_stack">Susunan batu</string>
+    <string name="item_lily_pond">Kolam teratai</string>
+    <string name="item_bench">Bangku</string>
+    <string name="item_garden_lamp">Lampu taman</string>
+    <string name="item_windmill">Kincir angin</string>
+    <string name="item_cottage">Pondok</string>
+    <string name="item_fountain">Air mancur</string>
+
+    <string name="history_title">Riwayat</string>
+    <string name="history_day">Hari</string>
+    <string name="history_week">Minggu</string>
+    <string name="history_month">Bulan</string>
+    <string name="history_older">Sebelumnya</string>
+    <string name="history_newer">Berikutnya</string>
+    <string name="history_tap">Ketuk batangnya buat lihat angkanya.</string>
+    <string name="history_target_line">Garis putus-putus = target</string>
+    <string name="history_flare">Lagi kambuh</string>
+    <string name="history_hour_value">Jam %1$s: %2$d ml</string>
+    <string name="history_day_value">%1$s: %2$s L dari %3$s L</string>
+    <string name="history_with_flare">%1$s, lagi kambuh</string>
+    <string name="history_summary">Ringkasan</string>
+    <string name="history_empty">Belum ada catatan minum di sini.</string>
+    <string name="history_average">Rata-rata sehari</string>
+    <string name="history_reached">Target tercapai</string>
+    <string name="history_missed">Paling sering kelewat</string>
+    <string name="history_missed_none">30 hari terakhir belum ada jam yang sering kelewat. Mantap (^_^)b</string>
+    <string name="days">%1$d hari</string>
+    <string name="times">%1$d kali</string>
+
+    <string name="flares_title">Catatan ISK</string>
+    <string name="flares_private">Cuma tersimpan di HP ini, nggak dikirim ke mana-mana.</string>
+    <string name="flares_show">Halaman ISK</string>
+    <string name="flares_show_hint">Matiin kalau nggak kamu pakai. Catatannya nggak kehapus.</string>
+    <string name="flares_list">Yang udah dicatat</string>
+    <string name="flares_empty">Belum ada catatan. Semoga kosong terus ya &lt;3</string>
+    <string name="flare_add">Catat kambuh</string>
+    <string name="flare_new">Catat kambuh</string>
+    <string name="flare_edit">Ubah catatan</string>
+    <string name="flare_started">Mulai kapan?</string>
+    <string name="flare_over">Udah sembuh?</string>
+    <string name="flare_not_yet">Belum</string>
+    <string name="flare_recovered">Udah</string>
+    <string name="flare_ended">Sembuh kapan?</string>
+    <string name="flare_date_ok">Pakai tanggal ini</string>
+    <string name="flare_ongoing">%1$s, belum sembuh</string>
+    <string name="flare_dates">%1$s - %2$s (%3$d hari)</string>
+    <string name="flare_symptoms">Yang dirasain</string>
+    <string name="flare_severity">Seberapa parah?</string>
+    <string name="flare_mild">Ringan</string>
+    <string name="flare_medium">Sedang</string>
+    <string name="flare_bad">Parah</string>
+    <string name="flare_note">Catatan, misalnya obat dari dokter</string>
+    <string name="flare_urgent">Gejala ini perlu segera diperiksa dokter, jangan ditunggu ya.</string>
+    <string name="flare_save">Simpan</string>
+    <string name="flare_delete">Hapus catatan ini</string>
+    <string name="flare_delete_ask">Yakin mau hapus catatan ini?</string>
+    <string name="flare_delete_yes">Hapus</string>
+    <string name="symptom_burning">Perih waktu pipis</string>
+    <string name="symptom_frequent">Bolak-balik pipis</string>
+    <string name="symptom_sudden">Kebelet mendadak</string>
+    <string name="symptom_cloudy">Pipis keruh</string>
+    <string name="symptom_tired">Lemas</string>
+    <string name="symptom_blood">Ada darah di pipis</string>
+    <string name="symptom_lower_belly">Nyeri perut bawah</string>
+    <string name="symptom_back">Nyeri pinggang</string>
+    <string name="symptom_fever">Demam atau menggigil</string>
+    <string name="pattern_title">Minum sebelum kambuh</string>
+    <string name="pattern_none">Muncul setelah ada 3 kali kambuh yang minggu sebelumnya punya catatan minum.</string>
+    <string name="pattern_before">7 hari sebelum kambuh</string>
+    <string name="pattern_other">Hari lainnya</string>
+    <string name="pattern_note">Rata-rata per hari. Ini cuma pola dari catatanmu, bukan diagnosis.</string>
+    <string name="advice_title">Kapan harus ke dokter?</string>
+    <string name="advice_soon">Segera, kalau demam atau menggigil, nyeri perut bawah atau pinggang, ada darah di pipis, lagi hamil, punya diabetes, makin parah, atau belum membaik 2 hari setelah diobati. Juga kalau kambuh 2 kali dalam 6 bulan atau 3 kali dalam setahun.</string>
+    <string name="advice_now">Langsung ke IGD, kalau linglung, ngantuk berat, atau susah ngomong.</string>
+    <string name="advice_source">Diringkas dari panduan ISK di nhs.uk. Tetap ikuti saran doktermu.</string>
+    <string name="summary_open">Ringkasan buat dokter</string>
+    <string name="summary_title">Ringkasan buat dokter</string>
+    <string name="summary_count">Jumlah kambuh</string>
+    <string name="summary_half_year">6 bulan terakhir</string>
+    <string name="summary_year">12 bulan terakhir</string>
+    <string name="summary_intake">Minum 30 hari terakhir</string>
+    <string name="summary_logged">Hari yang dicatat</string>
 
     <string name="setup_banner">Ada izin yang belum nyala, pengingat bisa kelewat.</string>
     <string name="setup_open">Cek izin</string>

@@ -17,7 +17,8 @@ data class ReminderSettings(
     val vibration: Boolean = true,
     val dailyTargetMl: Int = 2_000,
     val animal: Animal = Animal(Breed.DOMESTIC, Coat.ORANGE_WHITE),
-    val partnerAnimal: Animal = Animal(Breed.SYRIAN, Coat.GOLD)
+    val partnerAnimal: Animal = Animal(Breed.SYRIAN, Coat.GOLD),
+    val showFlares: Boolean = true
 ) {
     val slotsPerDay: Int get() = ReminderSchedule(this).slotsPerDay
 

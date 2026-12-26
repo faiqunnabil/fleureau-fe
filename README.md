@@ -9,6 +9,9 @@ The name joins the French *fleur* (flower) and *eau* (water). The app's language
 - Rings on a fixed rhythm (every 1, 1.5, 2, 3 or 4 hours) outside your sleeping hours.
 - Splits a daily target into equal portions of at most 350 ml, and blocks rhythms that would need more at once.
 - Logs drinks from the reminder, the app, or a home screen widget, and shows the day so far.
+- Turns reached targets and points into a garden: 12 flowers and 20 objects, placed freely, one garden per month.
+- Charts days, weeks and months, and lists the reminders that are missed most.
+- Keeps an optional symptom diary with a summary to show to a doctor. It never leaves the phone.
 - Offers 10 cat and 6 hamster breeds, 75 looks in total, for you and your partner.
 - Covers whatever app is open, or shows only a notification if you prefer.
 - Sound and vibration have separate switches. With both off the screen appears in silence.
@@ -49,7 +52,9 @@ To build a signed release, copy `keystore.properties.example` to `keystore.prope
 |---|---|
 | `reminder/ReminderEngine` | Pure decision logic: what rings, repeats, or counts as missed |
 | `reminder/ReminderCoordinator` | Runs one event at a time and stores the result |
-| `data/` | Settings in DataStore, drinks and outcomes in Room |
+| `progress/` | Points, streak, missed times and patterns, all derived from the log |
+| `garden/` | What can be planted, what it costs, and undo |
+| `data/` | Settings in DataStore, everything else in Room |
 | `animal/` | The catalogue behind the pictures in `assets/animals` |
 | `platform/` | Exact alarm, foreground service, overlay, lock-screen activity, sound |
 | `ui/` | Jetpack Compose screens |

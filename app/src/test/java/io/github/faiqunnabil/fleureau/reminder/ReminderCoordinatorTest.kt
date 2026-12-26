@@ -7,11 +7,14 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Breed
+import io.github.faiqunnabil.fleureau.data.DayTarget
 import io.github.faiqunnabil.fleureau.data.FleureauDatabase
 import io.github.faiqunnabil.fleureau.data.ReminderStore
 import java.io.File
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -157,5 +160,39 @@ class ReminderCoordinatorTest {
         assertEquals(animal, settings.animal)
         assertEquals(3_000, settings.dailyTargetMl)
         assertEquals(120, settings.intervalMinutes)
+    }
+
+    @Test
+    fun `a day remembers the target it ended with`() = runBlocking {
+        coordinator.updateSettings { it.copy(dailyTargetMl = 1_500) }
+        assertEquals(emptyList<DayTarget>(), database.drinks().targets().first())
+        coordinator.logDrink(100)
+        coordinator.updateSettings { it.copy(dailyTargetMl = 2_500) }
+        now = now.plus(Duration.ofDays(1))
+        coordinator.updateSettings { it.copy(dailyTargetMl = 1_000) }
+        val day = LocalDate.of(2027, 1, 4).toEpochDay()
+        assertEquals(listOf(DayTarget(day, 2_500)), database.drinks().targets().first())
+    }
+
+    @Test
+    fun `quick taps log one portion`() = runBlocking {
+        listOf(launch { coordinator.logPortion() }, launch { coordinator.logPortion() }).joinAll()
+        assertEquals(listOf(now.toEpochMilli() to 120), drinks())
+        now = now.plus(Duration.ofMinutes(10))
+        coordinator.logPortion()
+        assertEquals(2, drinks().size)
+    }
+
+    @Test
+    fun `an unbelievable amount is cut and a reminder is still answered`() = runBlocking {
+        coordinator.logDrink(50_000)
+        coordinator.logDrink(50_000)
+        coordinator.logDrink(50_000)
+        assertEquals(1_000, drinks().sumOf { it.second })
+        store.savePending(Pending(at("14:00"), attempt = 1))
+        now = at("14:00")
+        coordinator.onAction(ReminderAction.DRANK)
+        assertEquals("DRANK", database.reminders().all().single().outcome)
+        assertEquals(1_000, drinks().sumOf { it.second })
     }
 }

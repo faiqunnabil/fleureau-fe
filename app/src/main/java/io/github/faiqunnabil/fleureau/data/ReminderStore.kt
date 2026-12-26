@@ -36,6 +36,7 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             stored[TARGET] = settings.dailyTargetMl
             stored[ANIMAL] = settings.animal.key
             stored[PARTNER_ANIMAL] = settings.partnerAnimal.key
+            stored[SHOW_FLARES] = settings.showFlares
         }
     }
 
@@ -69,7 +70,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             vibration = stored[VIBRATION] ?: default.vibration,
             dailyTargetMl = stored[TARGET]?.takeIf { it in ReminderSettings.TARGETS_ML } ?: default.dailyTargetMl,
             animal = Animal.ofKey(stored[ANIMAL]) ?: default.animal,
-            partnerAnimal = Animal.ofKey(stored[PARTNER_ANIMAL]) ?: default.partnerAnimal
+            partnerAnimal = Animal.ofKey(stored[PARTNER_ANIMAL]) ?: default.partnerAnimal,
+            showFlares = stored[SHOW_FLARES] ?: default.showFlares
         ).fitted()
     }
 
@@ -95,6 +97,7 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val TARGET = intPreferencesKey("daily_target_ml")
         val ANIMAL = stringPreferencesKey("animal")
         val PARTNER_ANIMAL = stringPreferencesKey("partner_animal")
+        val SHOW_FLARES = booleanPreferencesKey("show_flares")
         val SETUP_SEEN = booleanPreferencesKey("setup_seen")
         val SLOT = longPreferencesKey("pending_slot")
         val ATTEMPT = intPreferencesKey("pending_attempt")
