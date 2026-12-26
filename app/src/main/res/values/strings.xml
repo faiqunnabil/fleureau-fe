@@ -92,6 +92,10 @@
     <string name="garden_poor">Kurang %1$d poin lagi buat %2$s. Minum lagi yuk!</string>
     <string name="garden_remove_hint">Ketuk yang mau dicabut. Poin atau bunganya balik lagi.</string>
     <string name="garden_remove">Cabut</string>
+    <string name="garden_remove_done">Selesai cabut</string>
+    <string name="garden_pick">Mau naruh apa?</string>
+    <string name="garden_all">Lihat semua</string>
+    <string name="garden_less">Ringkas</string>
     <string name="garden_undo">Urungkan</string>
     <string name="garden_free">Gratis</string>
     <string name="garden_cost">%1$d poin</string>

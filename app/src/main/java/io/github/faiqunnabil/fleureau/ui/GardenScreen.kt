@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,30 +23,35 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
@@ -54,6 +60,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -79,11 +87,13 @@ import io.github.faiqunnabil.fleureau.garden.gardenItem
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val MAX_ZOOM = 3f
-private const val SPACE_FOR_TOOLS = 340
+private const val SPACE_FOR_TOOLS = 420
+private const val LARGE_FONT = 1.3f
 internal val indonesian: Locale = Locale.forLanguageTag("id")
 private val monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", indonesian)
 
@@ -104,12 +114,22 @@ fun GardenScreen(
     val month = shown.takeIf { it in months } ?: thisMonth
     val editable = month == thisMonth
     val wallet = remember(journal) { Wallet(journal.progress, journal.plots) }
-    var tool by rememberSaveable { mutableStateOf<GardenItem?>(GardenItem.LAVENDER) }
+    var picked by rememberSaveable { mutableStateOf(GardenItem.LAVENDER) }
+    var removing by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var pickerTop by remember { mutableIntStateOf(0) }
+    val scroll = rememberScrollState()
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            withFrameNanos {}
+            scroll.animateScrollTo(pickerTop)
+        }
+    }
 
     BoxWithConstraints(modifier.fillMaxSize().linen().safeDrawingPadding()) {
-        val gardenHeight = (maxHeight - SPACE_FOR_TOOLS.dp).coerceAtLeast(340.dp)
+        val gardenHeight = (maxHeight - SPACE_FOR_TOOLS.dp).coerceAtLeast(280.dp)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             MonthBar(month, months, { shown = it })
@@ -119,11 +139,25 @@ fun GardenScreen(
                 pets = pets,
                 editable = editable,
                 height = gardenHeight,
-                onTap = { onChange(it, tool) }
+                onTap = { onChange(it, picked.takeUnless { removing }) }
             )
             if (editable) {
-                Status(tool, wallet, canUndo, onUndo)
-                Toolbox(tool, wallet, { tool = it })
+                Status(picked.takeUnless { removing }, wallet)
+                Tools(removing, canUndo, { removing = !removing }, onUndo)
+                ItemPicker(
+                    picked = picked.takeUnless { removing },
+                    shown = picked,
+                    wallet = wallet,
+                    expanded = expanded,
+                    onExpand = { expanded = !expanded },
+                    onPick = {
+                        picked = it
+                        removing = false
+                        expanded = false
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                        .onPlaced { pickerTop = it.positionInParent().y.roundToInt() }
+                )
             } else {
                 Hint(R.string.garden_album, Modifier.padding(horizontal = 24.dp))
             }
@@ -254,67 +288,107 @@ private fun PlotSpot(cell: Int, item: GardenItem?, editable: Boolean, unit: Dp, 
 }
 
 @Composable
-private fun Status(tool: GardenItem?, wallet: Wallet, canUndo: Boolean, onUndo: () -> Unit) {
+private fun Status(tool: GardenItem?, wallet: Wallet) {
     val text = when {
         tool == null -> stringResource(R.string.garden_remove_hint)
         wallet.affords(tool) -> stringResource(R.string.garden_plant_hint, stringResource(tool.label))
         else -> stringResource(R.string.garden_poor, wallet.costOf(tool) - wallet.points, stringResource(tool.label))
     }
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 24.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text,
-            Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.bodyMedium
-        )
-        if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(R.string.garden_undo)) }
+    Text(
+        text,
+        Modifier.padding(horizontal = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.bodyMedium
+    )
+}
+
+/** What can be done to the garden itself, apart from choosing what to plant. */
+@Composable
+private fun Tools(removing: Boolean, canUndo: Boolean, onToggleRemoving: () -> Unit, onUndo: () -> Unit) {
+    Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val shape = MaterialTheme.shapes.medium
+        val size = Modifier.weight(1f).heightIn(min = 48.dp)
+        if (removing) {
+            Button(onToggleRemoving, size, shape = shape) { Text(stringResource(R.string.garden_remove_done)) }
+        } else {
+            OutlinedButton(onToggleRemoving, size, shape = shape) {
+                ToolLabel(R.drawable.ic_shovel, R.string.garden_remove)
+            }
+        }
+        OutlinedButton(onUndo, size, enabled = canUndo, shape = shape) {
+            ToolLabel(R.drawable.ic_undo, R.string.garden_undo)
+        }
     }
 }
 
 @Composable
-private fun Toolbox(tool: GardenItem?, wallet: Wallet, onPick: (GardenItem?) -> Unit) {
-    var group by rememberSaveable { mutableStateOf(GardenGroup.FLOWER) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            GardenGroup.entries.forEach {
-                FilterChip(
-                    selected = tool != null && group == it,
-                    onClick = {
-                        group = it
-                        if (tool?.group != it) onPick(GardenItem.entries.first { item -> item.group == it })
-                    },
-                    label = { Text(stringResource(it.label)) },
-                    modifier = Modifier.heightIn(min = 48.dp)
+private fun RowScope.ToolLabel(icon: Int, @StringRes label: Int) {
+    Icon(painterResource(icon), null, Modifier.size(20.dp))
+    Text(stringResource(label), Modifier.padding(start = 8.dp))
+}
+
+/** A few items of the kind of [shown]. Expanding it reveals every kind. */
+@Composable
+private fun ItemPicker(
+    picked: GardenItem?,
+    shown: GardenItem,
+    wallet: Wallet,
+    expanded: Boolean,
+    onExpand: () -> Unit,
+    onPick: (GardenItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val cardsPerRow = if (LocalDensity.current.fontScale < LARGE_FONT) 3 else 2
+    var group by rememberSaveable(shown) { mutableStateOf(shown.group) }
+    val items = GardenItem.entries.filter { it.group == if (expanded) group else shown.group }
+    val few = items.take(cardsPerRow).let { if (shown in it) it else it.dropLast(1) + shown }
+    Panel(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Title(R.string.garden_pick, Modifier.weight(1f))
+            TextButton(onClick = onExpand, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(if (expanded) R.string.garden_less else R.string.garden_all))
+                Icon(
+                    painterResource(R.drawable.ic_expand),
+                    null,
+                    Modifier.padding(start = 6.dp).size(18.dp).rotate(if (expanded) 180f else 0f)
                 )
             }
-            FilterChip(
-                selected = tool == null,
-                onClick = { onPick(null) },
-                label = { Text(stringResource(R.string.garden_remove)) },
-                modifier = Modifier.heightIn(min = 48.dp)
-            )
         }
-        key(group) {
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max)
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        if (expanded) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                GardenItem.entries.filter { it.group == group }.forEach { item ->
-                    ItemCard(item, wallet.costOf(item), tool == item) { onPick(item) }
+                GardenGroup.entries.forEach {
+                    FilterChip(
+                        selected = group == it,
+                        onClick = { group = it },
+                        label = { Text(stringResource(it.label)) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    )
                 }
             }
         }
+        (if (expanded) items else few).chunked(cardsPerRow).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { item ->
+                    key(item) {
+                        ItemCard(item, wallet.costOf(item), picked == item, { onPick(item) }, Modifier.weight(1f))
+                    }
+                }
+                repeat(cardsPerRow - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
 
 @Composable
-private fun ItemCard(item: GardenItem, cost: Int, selected: Boolean, onClick: () -> Unit) {
+private fun ItemCard(
+    item: GardenItem,
+    cost: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val picture by produceState<ImageBitmap?>(null, item) {
         value = withContext(Dispatchers.IO) { loadPicture(context, item.asset).asImageBitmap() }
@@ -322,12 +396,12 @@ private fun ItemCard(item: GardenItem, cost: Int, selected: Boolean, onClick: ()
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = Modifier.fillMaxHeight(),
+        modifier = modifier.fillMaxHeight(),
         shape = MaterialTheme.shapes.medium,
         color = if (selected) Thread.PaleLavender else Thread.Paper,
         border = BorderStroke(2.dp, if (selected) Thread.DeepLavender else Thread.Seam)
     ) {
-        Column(Modifier.width(96.dp).padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(52.dp)) {
                 picture?.let { Image(it, null, Modifier.height(52.dp), contentScale = ContentScale.FillHeight) }
             }
