@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.reminder.Pending
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
@@ -32,6 +33,9 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             stored[MODE] = settings.mode.name
             stored[SOUND] = settings.sound
             stored[VIBRATION] = settings.vibration
+            stored[TARGET] = settings.dailyTargetMl
+            stored[ANIMAL] = settings.animal.key
+            stored[PARTNER_ANIMAL] = settings.partnerAnimal.key
         }
     }
 
@@ -62,8 +66,11 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             quietEnd = stored[QUIET_END]?.toTime() ?: default.quietEnd,
             mode = ReminderMode.entries.find { it.name == stored[MODE] } ?: default.mode,
             sound = stored[SOUND] ?: default.sound,
-            vibration = stored[VIBRATION] ?: default.vibration
-        )
+            vibration = stored[VIBRATION] ?: default.vibration,
+            dailyTargetMl = stored[TARGET]?.takeIf { it in ReminderSettings.TARGETS_ML } ?: default.dailyTargetMl,
+            animal = Animal.ofKey(stored[ANIMAL]) ?: default.animal,
+            partnerAnimal = Animal.ofKey(stored[PARTNER_ANIMAL]) ?: default.partnerAnimal
+        ).fitted()
     }
 
     private fun readPending(stored: Preferences): Pending? {
@@ -85,6 +92,9 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val MODE = stringPreferencesKey("mode")
         val SOUND = booleanPreferencesKey("sound")
         val VIBRATION = booleanPreferencesKey("vibration")
+        val TARGET = intPreferencesKey("daily_target_ml")
+        val ANIMAL = stringPreferencesKey("animal")
+        val PARTNER_ANIMAL = stringPreferencesKey("partner_animal")
         val SETUP_SEEN = booleanPreferencesKey("setup_seen")
         val SLOT = longPreferencesKey("pending_slot")
         val ATTEMPT = intPreferencesKey("pending_attempt")
