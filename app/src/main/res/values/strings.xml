@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Fleureau</string>
 
     <string name="channel_reminder">Pengingat minum</string>
     <string name="notification_title">Waktunya minum!</string>
-    <string name="notification_text">Segelas dulu yuk &lt;3</string>
-    <string name="action_drank">Udah minum</string>
+    <string name="notification_text">%1$d ml dulu yuk &lt;3</string>
+    <string name="action_drank">Udah minum %1$d ml</string>
     <string name="action_snooze">10 menit lagi</string>
 
     <string name="takeover_ask">Aku nggak minggir sebelum kamu minum &gt;:3</string>
@@ -14,7 +14,7 @@
     <string name="takeover_closed">Yah, belum kecatat minum nih (._.)</string>
     <string name="takeover_snooze">Bentar, 10 menit lagi</string>
     <string name="takeover_close">Tutup tanpa mencatat</string>
-    <string name="takeover_cat">Kucing rebahan di layarmu</string>
+    <string name="takeover_animal">Hewanmu rebahan di layar</string>
 
     <string name="reminder_next">Minum lagi jam</string>
     <string name="reminder_off">Pengingat lagi mati</string>
@@ -24,6 +24,8 @@
     <string name="interval_90">1,5 jam</string>
     <string name="interval_120">2 jam</string>
     <string name="interval_180">3 jam</string>
+    <string name="interval_240">4 jam</string>
+    <string name="interval_blocked">%1$s nggak bisa: %2$d ml sekali minum kebanyakan (&gt;_&lt;)</string>
     <string name="reminder_style">Cara ngingetin</string>
     <string name="mode_full">Layar penuh</string>
     <string name="mode_full_hint">Nutupin aplikasi yang lagi dibuka sampai kamu jawab.</string>
@@ -41,6 +43,39 @@
     <string name="time_ok">Pakai jam ini</string>
     <string name="time_cancel">Batal</string>
 
+    <string name="home_title">Hari ini</string>
+    <string name="home_settings">Pengaturan</string>
+    <string name="home_scene">Hewan kalian di tengah kebun bunga</string>
+    <string name="home_change_animals">Ganti hewan</string>
+    <string name="litres">%1$s L</string>
+    <string name="millilitres">%1$d ml</string>
+    <string name="home_target">dari %1$s L</string>
+    <string name="home_target_reached">Target hari ini kelar! (^o^)/</string>
+    <string name="home_log">Barusan minum %1$d ml</string>
+    <string name="home_log_other">Jumlah lain</string>
+    <string name="home_drinks">Catatan hari ini</string>
+    <string name="home_drinks_empty">Belum ada yang dicatat. Seteguk dulu yuk &lt;3</string>
+    <string name="home_delete">Hapus catatan %1$s, %2$d ml</string>
+    <string name="amount_title">Minum berapa?</string>
+    <string name="amount_save">Catat %1$d ml</string>
+
+    <string name="target_title">Target harian</string>
+    <string name="target_portion">%1$d ml sekali minum</string>
+    <string name="target_slots" tools:ignore="PluralsCandidate">%1$d kali sehari</string>
+    <string name="target_high">Di atas 3 L? Pastiin sesuai saran dokter ya.</string>
+    <string name="target_unreachable">Jam bangunnya kependekan buat target ini. Porsinya tetap dibatasi 350 ml biar aman.</string>
+
+    <string name="animals_title">Hewan kalian</string>
+    <string name="animals_mine">Hewanmu</string>
+    <string name="animals_partner">Hewan si dia</string>
+    <string name="animals_breed">Jenis</string>
+    <string name="animals_coat">Warna</string>
+
+    <string name="widget_description">Lihat progres dan catat minum dari layar utama.</string>
+    <string name="widget_next">Lagi jam %1$s</string>
+    <string name="widget_pin">Pasang widget</string>
+    <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
+
     <string name="setup_banner">Ada izin yang belum nyala, pengingat bisa kelewat.</string>
     <string name="setup_open">Cek izin</string>
     <string name="setup_title">Biar pengingatnya nggak kelewat</string>
@@ -53,7 +88,7 @@
     <string name="permission_notifications">Notifikasi</string>
     <string name="permission_notifications_hint">Cadangan kalau layar penuh nggak bisa muncul.</string>
     <string name="permission_overlay">Tampil di atas aplikasi lain</string>
-    <string name="permission_overlay_hint">Supaya kucingnya bisa rebahan di layarmu. Kalau tombolnya abu-abu: buka info aplikasi Fleureau, ketuk titik tiga, pilih \"Izinkan setelan terbatas\".</string>
+    <string name="permission_overlay_hint">Supaya hewanmu bisa rebahan di layarmu. Kalau tombolnya abu-abu: buka info aplikasi Fleureau, ketuk titik tiga, pilih \"Izinkan setelan terbatas\".</string>
     <string name="permission_alarm">Alarm tepat waktu</string>
     <string name="permission_alarm_hint">Supaya bunyinya pas di jamnya.</string>
     <string name="permission_lock_screen">Muncul di layar kunci</string>
@@ -89,4 +124,53 @@
         <item>Di Baterai, izinkan konsumsi daya latar belakang yang tinggi buat Fleureau.</item>
         <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
     </string-array>
+
+    <string name="species_cat">Kucing</string>
+    <string name="species_hamster">Hamster</string>
+    <string name="breed_persian">Persia</string>
+    <string name="breed_domestic">Kampung</string>
+    <string name="breed_siamese">Siam</string>
+    <string name="breed_angora">Anggora</string>
+    <string name="breed_ragdoll">Ragdoll</string>
+    <string name="breed_maine_coon">Maine Coon</string>
+    <string name="breed_british_shorthair">British Shorthair</string>
+    <string name="breed_scottish_fold">Scottish Fold</string>
+    <string name="breed_bengal">Bengal</string>
+    <string name="breed_sphynx">Sphynx</string>
+    <string name="breed_campbell">Campbell</string>
+    <string name="breed_winter_white">Winter White</string>
+    <string name="breed_syrian">Syrian</string>
+    <string name="breed_long_haired_syrian">Syrian Gondrong</string>
+    <string name="breed_roborovski">Roborovski</string>
+    <string name="breed_chinese_hamster">Chinese Hamster</string>
+    <string name="coat_white">Putih</string>
+    <string name="coat_black">Hitam</string>
+    <string name="coat_gray">Abu-abu</string>
+    <string name="coat_cream">Krem</string>
+    <string name="coat_lilac">Lilac</string>
+    <string name="coat_orange_white">Oranye putih</string>
+    <string name="coat_black_white">Hitam putih</string>
+    <string name="coat_calico">Belang tiga</string>
+    <string name="coat_brown_tabby">Loreng cokelat</string>
+    <string name="coat_orange_tabby">Loreng oranye</string>
+    <string name="coat_gray_tabby">Loreng abu</string>
+    <string name="coat_seal">Seal</string>
+    <string name="coat_blue">Blue</string>
+    <string name="coat_red">Red</string>
+    <string name="coat_brown">Cokelat</string>
+    <string name="coat_orange">Oranye</string>
+    <string name="coat_silver">Silver</string>
+    <string name="coat_golden">Golden</string>
+    <string name="coat_snow">Snow</string>
+    <string name="coat_pink">Pink</string>
+    <string name="coat_patched">Belang</string>
+    <string name="coat_agouti">Cokelat abu</string>
+    <string name="coat_argente">Argente</string>
+    <string name="coat_opal">Opal</string>
+    <string name="coat_sapphire">Safir</string>
+    <string name="coat_pearl">Mutiara</string>
+    <string name="coat_gold">Emas</string>
+    <string name="coat_sand">Pasir</string>
+    <string name="coat_dark_brown">Cokelat tua</string>
+    <string name="coat_white_patched">Belang putih</string>
 </resources>

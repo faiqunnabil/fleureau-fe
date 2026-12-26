@@ -14,6 +14,7 @@ import android.provider.Settings
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.faiqunnabil.fleureau.container
+import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -32,7 +33,7 @@ class ReminderService : Service() {
 
     private val unlocked = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (container.rings.current.value?.fullScreen == true) showOverlay()
+            container.rings.current.value?.takeIf { it.fullScreen }?.let { showOverlay(it.settings) }
         }
     }
 
@@ -52,11 +53,13 @@ class ReminderService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // A removed and re-posted notification launches its full-screen intent again; an updated one does not.
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        val fullScreen = container.rings.current.value?.fullScreen == true
+        val ring = container.rings.current.value
+        val fullScreen = ring?.fullScreen == true
+        val portionMl = (ring?.settings ?: ReminderSettings()).portionMl
         ServiceCompat.startForeground(
             this,
             ReminderNotifier.NOTIFICATION_ID,
-            container.notifier.build(fullScreen, quiet = fullScreen && canOverlay()),
+            container.notifier.build(fullScreen, portionMl, quiet = fullScreen && canOverlay()),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
             } else {
@@ -75,7 +78,7 @@ class ReminderService : Service() {
             stopSelf()
             return
         }
-        if (ring.fullScreen) showTakeover() else overlay.hide()
+        if (ring.fullScreen) showTakeover(ring.settings) else overlay.hide()
         ringer.start(ring.settings)
         delay(if (ring.fullScreen) FULL_RING else SHORT_RING)
         ringer.stop()
@@ -85,9 +88,9 @@ class ReminderService : Service() {
         }
     }
 
-    private fun showTakeover() {
+    private fun showTakeover(settings: ReminderSettings) {
         when {
-            canOverlay() -> showOverlay()
+            canOverlay() -> showOverlay(settings)
             !inUse() && Settings.canDrawOverlays(this) -> startActivity(TakeoverActivity.intent(this))
         }
     }
@@ -97,8 +100,8 @@ class ReminderService : Service() {
     private fun inUse() = getSystemService(PowerManager::class.java).isInteractive &&
         !getSystemService(KeyguardManager::class.java).isKeyguardLocked
 
-    private fun showOverlay() {
-        if (Settings.canDrawOverlays(this)) overlay.show()
+    private fun showOverlay(settings: ReminderSettings) {
+        if (Settings.canDrawOverlays(this)) overlay.show(settings)
     }
 
     override fun onDestroy() {

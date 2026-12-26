@@ -37,7 +37,7 @@ class RingController(private val context: Context, private val notifier: Reminde
             ContextCompat.startForegroundService(context, Intent(context, ReminderService::class.java))
         } catch (refused: IllegalStateException) {
             Log.w(TAG, "Service start refused, showing only the notification", refused)
-            notifier.post(fullScreen)
+            notifier.post(fullScreen, settings.portionMl)
         }
     }
 

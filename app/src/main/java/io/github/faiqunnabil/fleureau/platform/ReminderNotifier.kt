@@ -26,7 +26,7 @@ class ReminderNotifier(private val context: Context) {
     }
 
     /** [quiet] keeps the banner from covering a takeover that is already on screen. */
-    fun build(fullScreen: Boolean, quiet: Boolean = false): Notification {
+    fun build(fullScreen: Boolean, portionMl: Int, quiet: Boolean = false): Notification {
         val open = PendingIntent.getActivity(
             context,
             0,
@@ -37,7 +37,7 @@ class ReminderNotifier(private val context: Context) {
             .setSmallIcon(R.drawable.ic_drop)
             .setColor(context.getColor(R.color.lavender_deep))
             .setContentTitle(context.getString(R.string.notification_title))
-            .setContentText(context.getString(R.string.notification_text))
+            .setContentText(context.getString(R.string.notification_text, portionMl))
             .setContentIntent(open)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -45,7 +45,7 @@ class ReminderNotifier(private val context: Context) {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(
                 0,
-                context.getString(R.string.action_drank),
+                context.getString(R.string.action_drank, portionMl),
                 ReminderReceiver.answerIntent(context, ReminderAction.DRANK)
             )
             .addAction(
@@ -57,8 +57,8 @@ class ReminderNotifier(private val context: Context) {
             .build()
     }
 
-    fun post(fullScreen: Boolean) {
-        manager.notify(NOTIFICATION_ID, build(fullScreen))
+    fun post(fullScreen: Boolean, portionMl: Int) {
+        manager.notify(NOTIFICATION_ID, build(fullScreen, portionMl))
     }
 
     fun cancel() {

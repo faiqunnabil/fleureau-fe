@@ -1,7 +1,6 @@
 package io.github.faiqunnabil.fleureau.ui
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,8 +44,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
+import io.github.faiqunnabil.fleureau.animal.Animal
+import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderEngine
+import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlin.time.Duration.Companion.seconds
@@ -58,12 +59,13 @@ private val FAREWELL = 1.8.seconds
 private val SCREEN_ON = 30.seconds
 
 /**
- * The cat that will not move until you drink.
+ * The animal that will not move until you drink.
  *
  * [onAnswer] fires at most once, on the tap. [onDone] fires after the goodbye message.
  */
 @Composable
 fun TakeoverScreen(
+    settings: ReminderSettings,
     onAnswer: (ReminderAction) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
@@ -113,9 +115,9 @@ fun TakeoverScreen(
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     Header(time, answer == null, { choose(ReminderAction.CLOSE) }, Modifier.safeDrawingPadding())
                     Spacer(Modifier.weight(1f))
-                    Cat(answer, Modifier.fillMaxWidth().weight(4f, fill = false))
+                    Lounger(settings.animal, answer, Modifier.fillMaxWidth().weight(4f, fill = false))
                 }
-                Answers(message, answer, choose, Modifier.weight(1f).fillMaxHeight())
+                Answers(settings.portionMl, message, answer, choose, Modifier.weight(1f).fillMaxHeight())
             }
         } else {
             Column(Modifier.fillMaxSize()) {
@@ -123,8 +125,9 @@ fun TakeoverScreen(
                     Header(time, answer == null, { choose(ReminderAction.CLOSE) }, Modifier.safeDrawingPadding())
                 }
                 Box {
-                    Answers(message, answer, choose, Modifier.fillMaxWidth().padding(top = 56.dp))
-                    Cat(
+                    Answers(settings.portionMl, message, answer, choose, Modifier.fillMaxWidth().padding(top = 56.dp))
+                    Lounger(
+                        settings.animal,
                         answer,
                         Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).fillMaxWidth()
                             .offset(y = (-150).dp)
@@ -150,19 +153,20 @@ private fun Header(time: LocalTime, closable: Boolean, onClose: () -> Unit, modi
 }
 
 @Composable
-private fun Cat(answer: ReminderAction?, modifier: Modifier = Modifier) {
-    Crossfade(answer == ReminderAction.DRANK, modifier, label = "cat mood") { happy ->
-        Image(
-            painterResource(if (happy) R.drawable.cat_lounging_happy else R.drawable.cat_lounging),
-            stringResource(R.string.takeover_cat),
-            Modifier.fillMaxWidth(),
-            contentScale = ContentScale.Fit
+private fun Lounger(animal: Animal, answer: ReminderAction?, modifier: Modifier = Modifier) {
+    Crossfade(answer == ReminderAction.DRANK, modifier, label = "animal mood") { happy ->
+        AnimalImage(
+            animal,
+            if (happy) Pose.LOUNGING_HAPPY else Pose.LOUNGING,
+            stringResource(R.string.takeover_animal),
+            Modifier.fillMaxWidth()
         )
     }
 }
 
 @Composable
 private fun Answers(
+    portionMl: Int,
     message: String,
     answer: ReminderAction?,
     onChoose: (ReminderAction) -> Unit,
@@ -194,7 +198,7 @@ private fun Answers(
                 disabledContentColor = Color.White
             )
         ) {
-            Text(stringResource(R.string.action_drank))
+            Text(stringResource(R.string.action_drank, portionMl))
         }
         TextButton(
             onClick = { onChoose(ReminderAction.SNOOZE) },

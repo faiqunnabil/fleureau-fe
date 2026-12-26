@@ -16,6 +16,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.faiqunnabil.fleureau.container
+import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
 import io.github.faiqunnabil.fleureau.ui.TakeoverScreen
 import kotlinx.coroutines.CompletableDeferred
@@ -28,7 +29,7 @@ class TakeoverOverlay(private val context: Context) {
     private var owner: Owner? = null
     private var farewell: CompletableDeferred<Unit>? = null
 
-    fun show() {
+    fun show(settings: ReminderSettings) {
         if (farewell != null) hide()
         if (view != null) return
         val owner = Owner()
@@ -38,6 +39,7 @@ class TakeoverOverlay(private val context: Context) {
             setContent {
                 FleureauTheme {
                     TakeoverScreen(
+                        settings = settings,
                         onAnswer = { action ->
                             farewell = CompletableDeferred()
                             context.container.run { scope.launch { answer(action) } }
