@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="app_name" translatable="false">Fleureau</string>
 
     <string name="channel_reminder">Pengingat minum</string>
@@ -61,7 +61,7 @@
 
     <string name="target_title">Target harian</string>
     <string name="target_portion">%1$d ml sekali minum</string>
-    <string name="target_slots" tools:ignore="PluralsCandidate">%1$d kali sehari</string>
+    <string name="target_slots">%1$d kali sehari</string>
     <string name="target_high">Di atas 3 L? Pastiin sesuai saran dokter ya.</string>
     <string name="target_unreachable">Jam bangunnya kependekan buat target ini. Porsinya tetap dibatasi 350 ml biar aman.</string>
 
@@ -92,7 +92,7 @@
     <string name="garden_remove">Cabut</string>
     <string name="garden_undo">Urungkan</string>
     <string name="garden_free">Gratis</string>
-    <string name="garden_cost" tools:ignore="PluralsCandidate">%1$d poin</string>
+    <string name="garden_cost">%1$d poin</string>
     <string name="garden_empty">kosong</string>
     <string name="garden_plot">Baris %1$d, petak %2$d: %3$s</string>
     <string name="garden_group_flower">Bunga</string>
@@ -151,8 +151,8 @@
     <string name="history_reached">Target tercapai</string>
     <string name="history_missed">Paling sering kelewat</string>
     <string name="history_missed_none">30 hari terakhir belum ada jam yang sering kelewat. Mantap (^_^)b</string>
-    <string name="days" tools:ignore="PluralsCandidate">%1$d hari</string>
-    <string name="times" tools:ignore="PluralsCandidate">%1$d kali</string>
+    <string name="days">%1$d hari</string>
+    <string name="times">%1$d kali</string>
 
     <string name="flares_title">Catatan ISK</string>
     <string name="flares_private">Cuma tersimpan di HP ini, nggak dikirim ke mana-mana.</string>
