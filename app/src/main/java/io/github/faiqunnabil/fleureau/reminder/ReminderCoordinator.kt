@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.reminder
 
+import io.github.faiqunnabil.fleureau.data.DayTarget
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.DrinkDao
 import io.github.faiqunnabil.fleureau.data.ReminderDao
@@ -7,6 +8,7 @@ import io.github.faiqunnabil.fleureau.data.ReminderRecord
 import io.github.faiqunnabil.fleureau.data.ReminderStore
 import java.time.Clock
 import java.time.Instant
+import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,8 +44,13 @@ class ReminderCoordinator(
 
     suspend fun updateSettings(transform: (ReminderSettings) -> ReminderSettings) {
         store.updateSettings(transform)
+        val settings = store.settings.first()
+        drinks.changeTarget(today(settings, clock()), settings.dailyTargetMl)
         reconcile()
     }
+
+    private fun today(settings: ReminderSettings, clock: Clock): Long =
+        ReminderSchedule(settings).dayOf(ZonedDateTime.now(clock)).toEpochDay()
 
     private suspend fun advance(loggedMl: Int? = null, decide: ReminderEngine.(Pending?, Instant, Instant?) -> Step) =
         mutex.withLock {
@@ -55,7 +62,10 @@ class ReminderCoordinator(
 
             alarms.schedule(step.pending?.dueAt)
             val ml = loggedMl ?: settings.portionMl.takeIf { step.results.any { it.outcome == Outcome.DRANK } }
-            if (ml != null) drinks.add(Drink(at = now.toEpochMilli(), ml = ml))
+            if (ml != null) {
+                drinks.add(Drink(at = now.toEpochMilli(), ml = ml))
+                drinks.saveTarget(DayTarget(today(settings, clock), settings.dailyTargetMl))
+            }
             if (step.results.isNotEmpty()) {
                 records.save(
                     step.results.map {

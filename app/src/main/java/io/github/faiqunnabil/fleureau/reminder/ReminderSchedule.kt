@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.reminder
 
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
@@ -34,6 +35,9 @@ class ReminderSchedule(private val settings: ReminderSettings) {
         val date = if (at.toLocalTime() < turn) today.minusDays(1) else today
         return date.atTime(turn).atZone(at.zone)
     }
+
+    /** The date a moment counts for, see [dayStart]. */
+    fun dayOf(at: ZonedDateTime): LocalDate = dayStart(at).toLocalDate()
 
     private fun minutesAfterQuiet(time: LocalTime): Int =
         Math.floorMod((time.toSecondOfDay() - settings.quietEnd.toSecondOfDay()) / 60, DAY_MINUTES)
