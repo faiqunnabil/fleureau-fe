@@ -14,12 +14,7 @@ class ExactAlarmScheduler(private val context: Context) : AlarmScheduler {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     override fun schedule(at: Instant?) {
-        val alarm = PendingIntent.getBroadcast(
-            context,
-            0,
-            Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_ALARM),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        val alarm = broadcast(ReminderReceiver.ACTION_ALARM)
         if (at == null) {
             manager.cancel(alarm)
             return
@@ -38,7 +33,21 @@ class ExactAlarmScheduler(private val context: Context) : AlarmScheduler {
         }
     }
 
+    /** Lets the widget start the new day at zero. Waits for the phone to be awake, so it costs no battery. */
+    fun scheduleNewDay(at: Instant) {
+        val alarm = broadcast(ReminderReceiver.ACTION_NEW_DAY)
+        manager.setWindow(AlarmManager.RTC, at.toEpochMilli(), NEW_DAY_WINDOW_MS, alarm)
+    }
+
+    private fun broadcast(action: String): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(context, ReminderReceiver::class.java).setAction(action),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
     private companion object {
+        const val NEW_DAY_WINDOW_MS = 600_000L
         const val TAG = "ExactAlarmScheduler"
     }
 }
