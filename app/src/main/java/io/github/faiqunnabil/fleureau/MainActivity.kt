@@ -9,11 +9,27 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,11 +38,17 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
+import io.github.faiqunnabil.fleureau.ui.FlareEditScreen
+import io.github.faiqunnabil.fleureau.ui.FlaresScreen
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
+import io.github.faiqunnabil.fleureau.ui.GardenScreen
+import io.github.faiqunnabil.fleureau.ui.HistoryScreen
 import io.github.faiqunnabil.fleureau.ui.HomeScreen
+import io.github.faiqunnabil.fleureau.ui.MainUiState
 import io.github.faiqunnabil.fleureau.ui.MainViewModel
 import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
+import io.github.faiqunnabil.fleureau.ui.SummaryScreen
 import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
 import kotlinx.coroutines.launch
 
@@ -74,35 +96,94 @@ class MainActivity : ComponentActivity() {
             open = open.dropLast(1)
         }
         BackHandler(enabled = open.size > 1, onBack = back)
-        when (open.last()) {
+        val page = open.last()
+        val tabs = Tab.entries.filter { it != Tab.FLARES || state.today.settings.showFlares }
+        val tab = tabs.find { it.page == page }
+        Column(Modifier.fillMaxSize()) {
+            Box(
+                if (tab == null) {
+                    Modifier.weight(1f)
+                } else {
+                    Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)
+                }
+            ) {
+                Content(page, state, { open += it }, back)
+            }
+            if (tab != null) Tabs(tabs, tab) { open = listOf(Page.HOME, it.page).distinct() }
+        }
+    }
+
+    @Composable
+    private fun Content(page: Page, state: MainUiState, onOpen: (Page) -> Unit, onBack: () -> Unit) {
+        var flareId by rememberSaveable { mutableLongStateOf(0) }
+        when (page) {
             Page.HOME -> HomeScreen(
                 today = state.today,
                 permissionsMissing = missing.isNotEmpty(),
                 onLog = viewModel::log,
                 onRemove = viewModel::remove,
-                onOpenSettings = { open += Page.SETTINGS },
-                onOpenAnimals = { open += Page.ANIMALS },
-                onOpenSetup = { open += Page.SETUP }
+                onOpenSettings = { onOpen(Page.SETTINGS) },
+                onOpenAnimals = { onOpen(Page.ANIMALS) },
+                onOpenSetup = { onOpen(Page.SETUP) }
             )
+
+            Page.GARDEN -> GardenScreen(
+                journal = state.journal,
+                pets = listOf(state.today.settings.animal, state.today.settings.partnerAnimal),
+                canUndo = viewModel.canUndo.collectAsStateWithLifecycle().value,
+                onChange = viewModel::changeGarden,
+                onUndo = viewModel::undoGarden
+            )
+
+            Page.HISTORY -> HistoryScreen(
+                state.journal,
+                state.today.settings.dailyTargetMl,
+                state.today.settings.showFlares
+            )
+
+            Page.FLARES -> FlaresScreen(
+                journal = state.journal,
+                onEdit = {
+                    flareId = it
+                    onOpen(Page.FLARE)
+                },
+                onOpenSummary = { onOpen(Page.SUMMARY) }
+            )
+
+            Page.FLARE -> FlareEditScreen(
+                flare = state.journal.flares.find { it.id == flareId },
+                today = state.journal.progress.today,
+                onSave = {
+                    viewModel.save(it)
+                    onBack()
+                },
+                onDelete = {
+                    viewModel.remove(it)
+                    onBack()
+                },
+                onBack = onBack
+            )
+
+            Page.SUMMARY -> SummaryScreen(state.journal, onBack)
 
             Page.SETTINGS -> SettingsScreen(
                 settings = state.today.settings,
                 onUpdate = viewModel::update,
                 onTryNow = viewModel::tryNow,
-                onOpenAnimals = { open += Page.ANIMALS },
-                onOpenSetup = { open += Page.SETUP },
+                onOpenAnimals = { onOpen(Page.ANIMALS) },
+                onOpenSetup = { onOpen(Page.SETUP) },
                 onPinWidget = ::pinWidget,
-                onBack = back
+                onBack = onBack
             )
 
-            Page.ANIMALS -> AnimalScreen(state.today.settings, viewModel::update, back)
+            Page.ANIMALS -> AnimalScreen(state.today.settings, viewModel::update, onBack)
 
             Page.SETUP -> SetupScreen(
                 missing = missing,
                 brand = PhoneBrand.of(Build.MANUFACTURER, Build.BRAND),
                 onRequest = ::request,
                 onOpenBrandSettings = { it.openSettings(this) },
-                onDone = back
+                onDone = onBack
             )
         }
     }
@@ -122,4 +203,25 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Page { HOME, SETTINGS, ANIMALS, SETUP }
+private enum class Page { HOME, GARDEN, HISTORY, FLARES, FLARE, SUMMARY, SETTINGS, ANIMALS, SETUP }
+
+private enum class Tab(val page: Page, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    HOME(Page.HOME, R.string.home_title, R.drawable.ic_today),
+    GARDEN(Page.GARDEN, R.string.tab_garden, R.drawable.ic_flower),
+    HISTORY(Page.HISTORY, R.string.history_title, R.drawable.ic_history),
+    FLARES(Page.FLARES, R.string.tab_flares, R.drawable.ic_notes)
+}
+
+@Composable
+private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
+    NavigationBar {
+        tabs.forEach { tab ->
+            NavigationBarItem(
+                selected = tab == selected,
+                onClick = { onSelect(tab) },
+                icon = { Icon(painterResource(tab.icon), null) },
+                label = { Text(stringResource(tab.label)) }
+            )
+        }
+    }
+}

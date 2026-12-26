@@ -11,15 +11,22 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Breed
 import io.github.faiqunnabil.fleureau.data.Drink
+import io.github.faiqunnabil.fleureau.data.Flare
+import io.github.faiqunnabil.fleureau.data.Plot
+import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
+import io.github.faiqunnabil.fleureau.progress.DayIntake
+import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -114,5 +121,53 @@ class ScreensTest {
         compose.onNodeWithText("Kucing").performScrollTo().performClick()
         assertEquals(Animal(Breed.BENGAL), settings.animal)
         assertEquals(Animal(Breed.PERSIAN), settings.partnerAnimal)
+    }
+
+    @Test
+    fun `the garden plants the chosen item and old months are only shown`() {
+        val today = LocalDate.of(2027, 3, 10)
+        val journal = Journal(Progress(today, emptyMap()), listOf(Plot("2027-02", 0, "PINE", 1)))
+        val changes = mutableListOf<Pair<Int, GardenItem?>>()
+        compose.setContent {
+            FleureauTheme {
+                GardenScreen(journal, emptyList(), false, { cell, item -> changes += cell to item }, {})
+            }
+        }
+        compose.onNodeWithContentDescription("Baris 1, petak 2: kosong").performClick()
+        compose.onNodeWithText("Pohon").performScrollTo().performClick()
+        compose.onNodeWithText("Cemara").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Baris 2, petak 1: kosong").performClick()
+        compose.onNodeWithText("Cabut").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Baris 1, petak 1: kosong").performClick()
+        val expected = listOf(1 to GardenItem.LAVENDER, 13 to GardenItem.PINE, 0 to null)
+        assertEquals(expected, changes)
+        compose.onNodeWithContentDescription("Kebun bulan sebelumnya").performScrollTo().performClick()
+        compose.onNodeWithText("Kebun Februari 2027").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Baris 1, petak 1: Cemara").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `history explains a bar and marks a flare`() {
+        val today = LocalDate.of(2027, 3, 10)
+        val days = mapOf(today to DayIntake(listOf(Drink(at = 0, ml = 1_800)), 2_000))
+        val flare = Flare(1, today.toEpochDay(), null, "", 1, "")
+        compose.setContent {
+            FleureauTheme { HistoryScreen(Journal(Progress(today, days), flares = listOf(flare)), 2_000, true) }
+        }
+        val text = "Rabu, 10 Maret: 1,8 L dari 2 L, lagi kambuh"
+        compose.onNodeWithContentDescription(text).performScrollTo().performClick()
+        compose.onNodeWithText(text).assertIsDisplayed()
+    }
+
+    @Test
+    fun `an urgent symptom warns and the flare is saved`() {
+        val saved = mutableListOf<Flare>()
+        val today = LocalDate.of(2027, 3, 10)
+        compose.setContent { FleureauTheme { FlareEditScreen(null, today, saved::add, {}, {}) } }
+        compose.onNodeWithText("Demam atau menggigil").performScrollTo().performClick()
+        compose.onNodeWithText("Gejala ini perlu segera", substring = true).assertExists()
+        compose.onNodeWithText("Parah").performScrollTo().performClick()
+        compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        assertEquals(listOf(Flare(0, today.toEpochDay(), null, "FEVER", 3, "")), saved)
     }
 }

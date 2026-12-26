@@ -99,6 +99,14 @@ fun SettingsScreen(
             ) {
                 Text(stringResource(R.string.try_now))
             }
+            Panel {
+                SwitchRow(
+                    R.string.flares_show,
+                    settings.showFlares,
+                    { on -> onUpdate { it.copy(showFlares = on) } },
+                    R.string.flares_show_hint
+                )
+            }
             WideButton(R.string.home_change_animals, onOpenAnimals)
             WideButton(R.string.setup_open, onOpenSetup)
             WideButton(R.string.widget_pin, onPinWidget)
