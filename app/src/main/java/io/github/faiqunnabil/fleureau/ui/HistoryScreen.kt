@@ -262,23 +262,16 @@ private fun ChartBar(bar: Bar, top: Int, picked: Boolean, onPick: () -> Unit, mo
 
 @Composable
 private fun Summary(progress: Progress, start: LocalDate, span: Span) {
-    val days = progress.days.filterKeys { it >= start && it < span.next(start) }.values
+    val logged = progress.days.filterKeys { it >= start && it < span.next(start) }
+    val days = logged.values
+    val finished = (logged - progress.today).values.ifEmpty { days }
     Panel {
         Title(R.string.history_summary)
         if (days.isEmpty()) {
             Hint(R.string.history_empty)
         } else {
-            Fact(
-                R.string.history_average,
-                stringResource(
-                    R.string.litres,
-                    litres(
-                        days.sumOf {
-                            it.totalMl
-                        } / days.size
-                    )
-                )
-            )
+            val average = finished.sumOf { it.totalMl } / finished.size
+            Fact(R.string.history_average, stringResource(R.string.litres, litres(average)))
             Fact(R.string.history_reached, stringResource(R.string.days, days.count { it.reached }))
         }
     }
