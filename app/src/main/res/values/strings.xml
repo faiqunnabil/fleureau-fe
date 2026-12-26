@@ -133,6 +133,27 @@
     <string name="item_cottage">Pondok</string>
     <string name="item_fountain">Air mancur</string>
 
+    <string name="history_title">Riwayat</string>
+    <string name="history_day">Hari</string>
+    <string name="history_week">Minggu</string>
+    <string name="history_month">Bulan</string>
+    <string name="history_older">Sebelumnya</string>
+    <string name="history_newer">Berikutnya</string>
+    <string name="history_tap">Ketuk batangnya buat lihat angkanya.</string>
+    <string name="history_target_line">Garis putus-putus = target</string>
+    <string name="history_flare">Lagi kambuh</string>
+    <string name="history_hour_value">Jam %1$s: %2$d ml</string>
+    <string name="history_day_value">%1$s: %2$s L dari %3$s L</string>
+    <string name="history_with_flare">%1$s, lagi kambuh</string>
+    <string name="history_summary">Ringkasan</string>
+    <string name="history_empty">Belum ada catatan minum di sini.</string>
+    <string name="history_average">Rata-rata sehari</string>
+    <string name="history_reached">Target tercapai</string>
+    <string name="history_missed">Paling sering kelewat</string>
+    <string name="history_missed_none">30 hari terakhir belum ada jam yang sering kelewat. Mantap (^_^)b</string>
+    <string name="days" tools:ignore="PluralsCandidate">%1$d hari</string>
+    <string name="times" tools:ignore="PluralsCandidate">%1$d kali</string>
+
     <string name="setup_banner">Ada izin yang belum nyala, pengingat bisa kelewat.</string>
     <string name="setup_open">Cek izin</string>
     <string name="setup_title">Biar pengingatnya nggak kelewat</string>
