@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.faiqunnabil.fleureau"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     signingConfigs {
@@ -105,6 +105,12 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.datastore.preferences)
+    implementation(libs.glance.appwidget)
+    constraints {
+        implementation(libs.work.runtime) {
+            because("the version Glance asks for crashes at startup once R8 has shrunk it")
+        }
+    }
     implementation(libs.room.runtime)
     implementation(libs.coroutines.android)
     ksp(libs.room.compiler)

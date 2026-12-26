@@ -1,5 +1,8 @@
 package io.github.faiqunnabil.fleureau.reminder
 
+import io.github.faiqunnabil.fleureau.animal.Animal
+import io.github.faiqunnabil.fleureau.animal.Breed
+import io.github.faiqunnabil.fleureau.animal.Coat
 import java.time.LocalTime
 
 enum class ReminderMode { FULL_SCREEN, NOTIFICATION }
@@ -11,9 +14,34 @@ data class ReminderSettings(
     val quietEnd: LocalTime = LocalTime.of(5, 0),
     val mode: ReminderMode = ReminderMode.FULL_SCREEN,
     val sound: Boolean = true,
-    val vibration: Boolean = true
+    val vibration: Boolean = true,
+    val dailyTargetMl: Int = 2_000,
+    val animal: Animal = Animal(Breed.DOMESTIC, Coat.ORANGE_WHITE),
+    val partnerAnimal: Animal = Animal(Breed.SYRIAN, Coat.GOLD)
 ) {
+    val slotsPerDay: Int get() = ReminderSchedule(this).slotsPerDay
+
+    /** What to drink per reminder. Never more than [MAX_PORTION_ML], even when that misses the target. */
+    val portionMl: Int get() = neededPortion(intervalMinutes).coerceAtMost(MAX_PORTION_ML)
+
+    fun neededPortion(interval: Int): Int {
+        val slots = copy(intervalMinutes = interval).slotsPerDay
+        return (dailyTargetMl + slots * PORTION_STEP_ML - 1) / (slots * PORTION_STEP_ML) * PORTION_STEP_ML
+    }
+
+    fun allows(interval: Int): Boolean = neededPortion(interval) <= MAX_PORTION_ML
+
+    /** Shortens an interval that would need too much water at once. */
+    fun fitted(): ReminderSettings = if (allows(intervalMinutes)) {
+        this
+    } else {
+        copy(intervalMinutes = INTERVALS.lastOrNull(::allows) ?: INTERVALS.first())
+    }
+
     companion object {
-        val INTERVALS = listOf(60, 90, 120, 180)
+        val INTERVALS = listOf(60, 90, 120, 180, 240)
+        val TARGETS_ML = 1_000..4_000
+        const val MAX_PORTION_ML = 350
+        private const val PORTION_STEP_ML = 10
     }
 }

@@ -25,6 +25,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -33,13 +35,16 @@ import androidx.compose.material3.TimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -47,48 +52,43 @@ import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.math.roundToInt
+
+private const val TARGET_STEP = 100
+private const val HIGH_TARGET = 3_000
 
 private val intervalLabels = mapOf(
     60 to R.string.interval_60,
     90 to R.string.interval_90,
     120 to R.string.interval_120,
-    180 to R.string.interval_180
+    180 to R.string.interval_180,
+    240 to R.string.interval_240
 )
 
 @Composable
-fun ReminderScreen(
-    state: ReminderUiState,
-    permissionsMissing: Boolean,
+fun SettingsScreen(
+    settings: ReminderSettings,
     onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
     onTryNow: () -> Unit,
+    onOpenAnimals: () -> Unit,
     onOpenSetup: () -> Unit,
+    onPinWidget: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val settings = state.settings
     Column(
         modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            NextReminder(state)
-            if (permissionsMissing) SetupBanner(onOpenSetup)
+            ScreenBar(R.string.home_settings, onBack)
+            var target by remember(settings.dailyTargetMl) { mutableIntStateOf(settings.dailyTargetMl) }
+            val preview = settings.copy(dailyTargetMl = target).fitted()
+            TargetPanel(preview, { target = it }, { onUpdate { it.copy(dailyTargetMl = target) } })
+            IntervalPanel(preview, onUpdate)
             Panel {
                 SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
-            }
-            Panel {
-                Title(R.string.reminder_interval)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ReminderSettings.INTERVALS.forEach { minutes ->
-                        FilterChip(
-                            selected = settings.intervalMinutes == minutes,
-                            onClick = { onUpdate { it.copy(intervalMinutes = minutes) } },
-                            label = { Text(stringResource(intervalLabels.getValue(minutes))) },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        )
-                    }
-                }
             }
             StylePanel(settings, onUpdate)
             QuietHoursPanel(settings, onUpdate)
@@ -99,31 +99,83 @@ fun ReminderScreen(
             ) {
                 Text(stringResource(R.string.try_now))
             }
-            TextButton(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.setup_open))
+            WideButton(R.string.home_change_animals, onOpenAnimals)
+            WideButton(R.string.setup_open, onOpenSetup)
+            WideButton(R.string.widget_pin, onPinWidget)
+            Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun TargetPanel(settings: ReminderSettings, onChange: (Int) -> Unit, onFinish: () -> Unit) {
+    val target = settings.dailyTargetMl
+    val title = stringResource(R.string.target_title)
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Title(R.string.target_title, Modifier.weight(1f))
+            Text(stringResource(R.string.litres, litres(target)), style = MaterialTheme.typography.headlineSmall)
+        }
+        StepSlider(
+            title,
+            target,
+            ReminderSettings.TARGETS_ML,
+            TARGET_STEP,
+            onChange,
+            onFinish
+        )
+        if (target > HIGH_TARGET) Hint(R.string.target_high)
+        Text(
+            stringResource(R.string.target_portion, settings.portionMl),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(stringResource(R.string.target_slots, settings.slotsPerDay), style = MaterialTheme.typography.bodyMedium)
+        if (!settings.allows(settings.intervalMinutes)) Hint(R.string.target_unreachable)
+    }
+}
+
+@Composable
+private fun IntervalPanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
+    Panel {
+        Title(R.string.reminder_interval)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ReminderSettings.INTERVALS.forEach { minutes ->
+                FilterChip(
+                    selected = settings.intervalMinutes == minutes,
+                    onClick = { onUpdate { it.copy(intervalMinutes = minutes) } },
+                    label = { Text(stringResource(intervalLabels.getValue(minutes))) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    enabled = settings.allows(minutes)
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun NextReminder(state: ReminderUiState) {
-    Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp)) {
-        val next = state.nextAt
-        if (state.settings.enabled && next != null) {
-            Text(stringResource(R.string.reminder_next), style = MaterialTheme.typography.bodyLarge)
+        ReminderSettings.INTERVALS.firstOrNull { !settings.allows(it) }?.let { minutes ->
             Text(
-                clockFormat.format(next.atZone(ZoneId.systemDefault())),
-                style = MaterialTheme.typography.displayLarge
+                stringResource(
+                    R.string.interval_blocked,
+                    stringResource(intervalLabels.getValue(minutes)),
+                    settings.neededPortion(minutes)
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
             )
-        } else {
-            Text(stringResource(R.string.reminder_off), style = MaterialTheme.typography.headlineMedium)
         }
     }
 }
 
 @Composable
-private fun SetupBanner(onOpenSetup: () -> Unit) {
+private fun WideButton(@StringRes label: Int, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Text(stringResource(label))
+    }
+}
+
+@Composable
+internal fun SetupBanner(onOpenSetup: () -> Unit) {
     Surface(color = Thread.PaleLavender, shape = MaterialTheme.shapes.large) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.setup_banner), style = MaterialTheme.typography.bodyLarge)
@@ -270,5 +322,32 @@ internal fun Hint(@StringRes text: Int, modifier: Modifier = Modifier) {
         modifier,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall
+    )
+}
+
+@Composable
+internal fun StepSlider(
+    label: String,
+    value: Int,
+    range: IntRange,
+    step: Int,
+    onChange: (Int) -> Unit,
+    onFinish: () -> Unit = {}
+) {
+    val state = remember(range, step) {
+        SliderState(
+            value.toFloat(),
+            steps = (range.last - range.first) / step - 1,
+            trackRange = range.first.toFloat()..range.last.toFloat()
+        )
+    }
+    Slider(
+        state,
+        onValueChange = {
+            state.value = it
+            onChange((it / step).roundToInt() * step)
+        },
+        modifier = Modifier.semantics { contentDescription = label },
+        onValueChangeFinished = onFinish
     )
 }

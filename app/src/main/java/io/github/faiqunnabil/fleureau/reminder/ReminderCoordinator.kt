@@ -1,5 +1,7 @@
 package io.github.faiqunnabil.fleureau.reminder
 
+import io.github.faiqunnabil.fleureau.data.Drink
+import io.github.faiqunnabil.fleureau.data.DrinkDao
 import io.github.faiqunnabil.fleureau.data.ReminderDao
 import io.github.faiqunnabil.fleureau.data.ReminderRecord
 import io.github.faiqunnabil.fleureau.data.ReminderStore
@@ -22,6 +24,7 @@ interface ReminderPresenter {
 class ReminderCoordinator(
     private val store: ReminderStore,
     private val records: ReminderDao,
+    private val drinks: DrinkDao,
     private val alarms: AlarmScheduler,
     private val presenter: ReminderPresenter,
     private val clock: () -> Clock = Clock::systemDefaultZone
@@ -32,6 +35,9 @@ class ReminderCoordinator(
 
     suspend fun onAction(action: ReminderAction) = advance { pending, now, _ -> onAction(pending, action, now) }
 
+    /** A drink logged outside a reminder. It also answers a reminder that is still waiting. */
+    suspend fun logDrink(ml: Int) = advance(ml) { pending, now, _ -> onAction(pending, ReminderAction.DRANK, now) }
+
     suspend fun reconcile() = advance { pending, now, lastDrinkAt -> reconcile(pending, now, lastDrinkAt) }
 
     suspend fun updateSettings(transform: (ReminderSettings) -> ReminderSettings) {
@@ -39,25 +45,29 @@ class ReminderCoordinator(
         reconcile()
     }
 
-    private suspend fun advance(decide: ReminderEngine.(Pending?, Instant, Instant?) -> Step) = mutex.withLock {
-        val clock = clock()
-        val settings = store.settings.first()
-        val lastDrinkAt = records.lastDrinkAt()?.let(Instant::ofEpochMilli)
-        val step = ReminderEngine(settings, clock.zone).decide(store.pending.first(), clock.instant(), lastDrinkAt)
+    private suspend fun advance(loggedMl: Int? = null, decide: ReminderEngine.(Pending?, Instant, Instant?) -> Step) =
+        mutex.withLock {
+            val clock = clock()
+            val now = clock.instant()
+            val settings = store.settings.first()
+            val lastDrinkAt = drinks.lastAt()?.let(Instant::ofEpochMilli)
+            val step = ReminderEngine(settings, clock.zone).decide(store.pending.first(), now, lastDrinkAt)
 
-        alarms.schedule(step.pending?.dueAt)
-        if (step.results.isNotEmpty()) {
-            records.save(
-                step.results.map {
-                    ReminderRecord(it.slot.toEpochMilli(), it.outcome.name, it.at.toEpochMilli())
-                }
-            )
+            alarms.schedule(step.pending?.dueAt)
+            val ml = loggedMl ?: settings.portionMl.takeIf { step.results.any { it.outcome == Outcome.DRANK } }
+            if (ml != null) drinks.add(Drink(at = now.toEpochMilli(), ml = ml))
+            if (step.results.isNotEmpty()) {
+                records.save(
+                    step.results.map {
+                        ReminderRecord(it.slot.toEpochMilli(), it.outcome.name, it.at.toEpochMilli())
+                    }
+                )
+            }
+            store.savePending(step.pending)
+            when (step.signal) {
+                Signal.RING -> presenter.ring(settings)
+                Signal.STOP -> presenter.stop()
+                Signal.NONE -> Unit
+            }
         }
-        store.savePending(step.pending)
-        when (step.signal) {
-            Signal.RING -> presenter.ring(settings)
-            Signal.STOP -> presenter.stop()
-            Signal.NONE -> Unit
-        }
-    }
 }

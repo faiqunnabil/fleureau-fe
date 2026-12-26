@@ -8,6 +8,8 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.faiqunnabil.fleureau.container
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
@@ -25,8 +27,10 @@ class TakeoverActivity : ComponentActivity() {
         enableEdgeToEdge()
         showOverLockScreen()
         setContent {
+            val settings by container.store.settings.collectAsStateWithLifecycle(null)
             FleureauTheme {
                 TakeoverScreen(
+                    settings = settings ?: return@FleureauTheme,
                     onAnswer = { action ->
                         answered = true
                         container.run { scope.launch { answer(action) } }

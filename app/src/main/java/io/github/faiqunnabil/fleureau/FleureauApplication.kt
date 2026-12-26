@@ -2,6 +2,9 @@ package io.github.faiqunnabil.fleureau
 
 import android.app.Application
 import android.content.Context
+import androidx.glance.appwidget.updateAll
+import io.github.faiqunnabil.fleureau.widget.DrinkWidget
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class FleureauApplication : Application() {
@@ -13,6 +16,12 @@ class FleureauApplication : Application() {
         container = AppContainer(this)
         container.notifier.createChannel()
         container.scope.launch { container.coordinator.reconcile() }
+        container.scope.launch {
+            container.today.collectLatest {
+                container.alarms.scheduleNewDay(it.endsAt)
+                DrinkWidget().updateAll(this@FleureauApplication)
+            }
+        }
     }
 }
 

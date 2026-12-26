@@ -14,20 +14,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
+import io.github.faiqunnabil.fleureau.ui.AnimalScreen
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
-import io.github.faiqunnabil.fleureau.ui.ReminderScreen
-import io.github.faiqunnabil.fleureau.ui.ReminderViewModel
+import io.github.faiqunnabil.fleureau.ui.HomeScreen
+import io.github.faiqunnabil.fleureau.ui.MainViewModel
+import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
+import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: ReminderViewModel by viewModels {
-        viewModelFactory { initializer { ReminderViewModel(container) } }
+    private val viewModel: MainViewModel by viewModels {
+        viewModelFactory { initializer { MainViewModel(container) } }
     }
     private var missing by mutableStateOf(emptySet<Permission>())
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -53,28 +58,58 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun App() {
         val state = viewModel.state.collectAsStateWithLifecycle().value ?: return
-        var setupOpen by rememberSaveable { mutableStateOf(!state.setupSeen && missing.isNotEmpty()) }
-        if (setupOpen) {
-            val close = {
-                viewModel.finishSetup()
-                setupOpen = false
-            }
-            BackHandler(onBack = close)
-            SetupScreen(
+        var open by rememberSaveable {
+            mutableStateOf(
+                if (state.setupSeen ||
+                    missing.isEmpty()
+                ) {
+                    listOf(Page.HOME)
+                } else {
+                    listOf(Page.HOME, Page.SETUP)
+                }
+            )
+        }
+        val back = {
+            if (open.last() == Page.SETUP) viewModel.finishSetup()
+            open = open.dropLast(1)
+        }
+        BackHandler(enabled = open.size > 1, onBack = back)
+        when (open.last()) {
+            Page.HOME -> HomeScreen(
+                today = state.today,
+                permissionsMissing = missing.isNotEmpty(),
+                onLog = viewModel::log,
+                onRemove = viewModel::remove,
+                onOpenSettings = { open += Page.SETTINGS },
+                onOpenAnimals = { open += Page.ANIMALS },
+                onOpenSetup = { open += Page.SETUP }
+            )
+
+            Page.SETTINGS -> SettingsScreen(
+                settings = state.today.settings,
+                onUpdate = viewModel::update,
+                onTryNow = viewModel::tryNow,
+                onOpenAnimals = { open += Page.ANIMALS },
+                onOpenSetup = { open += Page.SETUP },
+                onPinWidget = ::pinWidget,
+                onBack = back
+            )
+
+            Page.ANIMALS -> AnimalScreen(state.today.settings, viewModel::update, back)
+
+            Page.SETUP -> SetupScreen(
                 missing = missing,
                 brand = PhoneBrand.of(Build.MANUFACTURER, Build.BRAND),
                 onRequest = ::request,
                 onOpenBrandSettings = { it.openSettings(this) },
-                onDone = close
+                onDone = back
             )
-        } else {
-            ReminderScreen(
-                state = state,
-                permissionsMissing = missing.isNotEmpty(),
-                onUpdate = viewModel::update,
-                onTryNow = viewModel::tryNow,
-                onOpenSetup = { setupOpen = true }
-            )
+        }
+    }
+
+    private fun pinWidget() {
+        lifecycleScope.launch {
+            GlanceAppWidgetManager(this@MainActivity).requestPinGlanceAppWidget(DrinkWidgetReceiver::class.java)
         }
     }
 
@@ -86,3 +121,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private enum class Page { HOME, SETTINGS, ANIMALS, SETUP }

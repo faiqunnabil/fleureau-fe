@@ -1,0 +1,149 @@
+package io.github.faiqunnabil.fleureau.widget
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.LinearProgressIndicator
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionSendBroadcast
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import io.github.faiqunnabil.fleureau.MainActivity
+import io.github.faiqunnabil.fleureau.R
+import io.github.faiqunnabil.fleureau.Today
+import io.github.faiqunnabil.fleureau.animal.Pose
+import io.github.faiqunnabil.fleureau.container
+import io.github.faiqunnabil.fleureau.platform.ReminderReceiver
+import io.github.faiqunnabil.fleureau.ui.Thread
+import io.github.faiqunnabil.fleureau.ui.clockFormat
+import io.github.faiqunnabil.fleureau.ui.litres
+import io.github.faiqunnabil.fleureau.ui.loadAnimal
+import java.time.ZoneId
+import kotlinx.coroutines.flow.first
+
+private val SMALL = DpSize(110.dp, 110.dp)
+private val WIDE = DpSize(220.dp, 110.dp)
+private val TALL = DpSize(110.dp, 170.dp)
+private val WIDE_TALL = DpSize(220.dp, 140.dp)
+private val navy = ColorProvider(Thread.Navy)
+
+/** Progress, the next reminder, and one tap to log a portion without opening the app. */
+class DrinkWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, WIDE, TALL, WIDE_TALL))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val flow = context.container.today
+        val first = flow.first()
+        provideContent {
+            val today by flow.collectAsState(first)
+            WidgetContent(today)
+        }
+    }
+}
+
+class DrinkWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget = DrinkWidget()
+}
+
+@Composable
+internal fun WidgetContent(today: Today) {
+    val context = LocalContext.current
+    val animal = today.settings.animal
+    val picture = remember(animal) { ImageProvider(loadAnimal(context, animal, Pose.SITTING, sampleSize = 2)) }
+    val size = LocalSize.current
+    Column(
+        GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_cloth)).padding(10.dp)
+            .clickable(actionStartActivity<MainActivity>()),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (size.width >= WIDE.width) {
+            Row(
+                GlanceModifier.fillMaxWidth().defaultWeight(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(picture, contentDescription = null, GlanceModifier.width(76.dp))
+                Spacer(GlanceModifier.width(10.dp))
+                Column(GlanceModifier.defaultWeight()) { Progress(today, details = size.height >= WIDE_TALL.height) }
+            }
+        } else {
+            if (size.height >= TALL.height) {
+                Image(picture, contentDescription = null, GlanceModifier.fillMaxWidth().defaultWeight())
+            } else {
+                Spacer(GlanceModifier.defaultWeight())
+            }
+            Progress(today, details = size.height >= TALL.height)
+            if (size.height < TALL.height) Spacer(GlanceModifier.defaultWeight())
+        }
+        Spacer(GlanceModifier.height(6.dp))
+        Box(
+            GlanceModifier.fillMaxWidth().height(48.dp).background(ImageProvider(R.drawable.widget_button))
+                .clickable(actionSendBroadcast(ReminderReceiver.logIntent(context))),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                context.getString(R.string.amount_save, today.settings.portionMl),
+                style = TextStyle(ColorProvider(Thread.Paper), 15.sp, FontWeight.Medium),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun Progress(today: Today, details: Boolean) {
+    val context = LocalContext.current
+    Column(GlanceModifier.fillMaxWidth()) {
+        Text(
+            context.getString(R.string.litres, litres(today.totalMl)),
+            style = TextStyle(navy, 20.sp, FontWeight.Bold),
+            maxLines = 1
+        )
+        LinearProgressIndicator(
+            today.progress,
+            GlanceModifier.fillMaxWidth().height(6.dp),
+            ColorProvider(Thread.DeepLavender),
+            ColorProvider(Thread.Seam)
+        )
+        if (details) {
+            val next = today.nextAt?.atZone(ZoneId.systemDefault())
+            Text(
+                if (next != null) {
+                    context.getString(R.string.widget_next, clockFormat.format(next))
+                } else {
+                    context.getString(R.string.home_target, litres(today.settings.dailyTargetMl))
+                },
+                style = TextStyle(navy, 13.sp),
+                maxLines = 1
+            )
+        }
+    }
+}

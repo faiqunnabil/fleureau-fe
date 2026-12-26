@@ -1,12 +1,15 @@
 # Fleureau
 
-A drink-water reminder for Android that is hard to ignore: a stitched cat lies down on your screen and does not move until you have had a glass.
+A drink-water reminder for Android that is hard to ignore: a stitched cat or hamster lies down on your screen and does not move until you have had a glass.
 
 The name joins the French *fleur* (flower) and *eau* (water). The app's language is Indonesian.
 
 ## What it does today
 
-- Rings on a fixed rhythm (every 1, 1.5, 2 or 3 hours) outside your sleeping hours.
+- Rings on a fixed rhythm (every 1, 1.5, 2, 3 or 4 hours) outside your sleeping hours.
+- Splits a daily target into equal portions of at most 350 ml, and blocks rhythms that would need more at once.
+- Logs drinks from the reminder, the app, or a home screen widget, and shows the day so far.
+- Offers 10 cat and 6 hamster breeds, 75 looks in total, for you and your partner.
 - Covers whatever app is open, or shows only a notification if you prefer.
 - Sound and vibration have separate switches. With both off the screen appears in silence.
 - Repeats after 10 and 20 minutes, then records the reminder as missed. "Later" waits 10 minutes.
@@ -46,9 +49,11 @@ To build a signed release, copy `keystore.properties.example` to `keystore.prope
 |---|---|
 | `reminder/ReminderEngine` | Pure decision logic: what rings, repeats, or counts as missed |
 | `reminder/ReminderCoordinator` | Runs one event at a time and stores the result |
-| `data/` | Settings in DataStore, outcomes in Room |
+| `data/` | Settings in DataStore, drinks and outcomes in Room |
+| `animal/` | The catalogue behind the pictures in `assets/animals` |
 | `platform/` | Exact alarm, foreground service, overlay, lock-screen activity, sound |
 | `ui/` | Jetpack Compose screens |
+| `widget/` | Home screen widget, built with Glance |
 
 A single exact alarm always points at the next decision, so nothing runs between reminders.
 

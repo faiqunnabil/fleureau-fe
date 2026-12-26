@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
+import io.github.faiqunnabil.fleureau.animal.Animal
+import io.github.faiqunnabil.fleureau.animal.Breed
 import io.github.faiqunnabil.fleureau.data.FleureauDatabase
 import io.github.faiqunnabil.fleureau.data.ReminderStore
 import java.io.File
@@ -44,6 +46,7 @@ class ReminderCoordinatorTest {
         ReminderCoordinator(
             store,
             database.reminders(),
+            database.drinks(),
             object : AlarmScheduler {
                 override fun schedule(at: Instant?) {
                     alarms += at
@@ -63,6 +66,8 @@ class ReminderCoordinatorTest {
     }
 
     private fun at(time: String): Instant = Instant.parse("2027-01-04T$time:00+07:00")
+
+    private suspend fun drinks() = database.drinks().since(0).first().map { it.at to it.ml }
 
     @After
     fun tearDown() = database.close()
@@ -87,7 +92,7 @@ class ReminderCoordinatorTest {
         val records = database.reminders().all()
         assertEquals(1, records.size)
         assertEquals("DRANK", records.single().outcome)
-        assertEquals(now.toEpochMilli(), database.reminders().lastDrinkAt())
+        assertEquals(listOf(now.toEpochMilli() to 120), drinks())
         assertEquals(at("15:00"), alarms.last())
         assertEquals("ring", shown.first())
     }
@@ -104,5 +109,53 @@ class ReminderCoordinatorTest {
         coordinator.updateSettings { it.copy(enabled = false) }
         assertEquals(null, alarms.last())
         assertEquals("stop", shown.last())
+    }
+
+    @Test
+    fun `logging during a reminder answers it and counts once`() = runBlocking {
+        coordinator.reconcile()
+        now = at("14:00")
+        coordinator.onAlarm()
+        coordinator.logDrink(200)
+        coordinator.onAction(ReminderAction.DRANK)
+        assertEquals(listOf(now.toEpochMilli() to 200), drinks())
+        assertEquals("DRANK", database.reminders().all().single().outcome)
+        assertEquals(at("15:00"), alarms.last())
+        assertEquals("stop", shown.last())
+    }
+
+    @Test
+    fun `logging between reminders keeps the next one and skips it when it is close`() = runBlocking {
+        coordinator.reconcile()
+        now = at("13:50")
+        coordinator.logDrink(120)
+        assertEquals(at("14:00"), alarms.last())
+        assertEquals(emptyList<Any>(), database.reminders().all())
+        now = at("14:00")
+        coordinator.onAlarm()
+        assertEquals("SKIPPED", database.reminders().all().single().outcome)
+        assertFalse("ring" in shown)
+        assertEquals(1, drinks().size)
+    }
+
+    @Test
+    fun `closing or snoozing records no drink`() = runBlocking {
+        coordinator.reconcile()
+        now = at("14:00")
+        coordinator.onAlarm()
+        coordinator.onAction(ReminderAction.SNOOZE)
+        coordinator.onAlarm()
+        coordinator.onAction(ReminderAction.CLOSE)
+        assertEquals(emptyList<Any>(), drinks())
+    }
+
+    @Test
+    fun `target and animals are stored and a too long interval is shortened`() = runBlocking {
+        val animal = Animal(Breed.BENGAL)
+        store.updateSettings { it.copy(intervalMinutes = 180, dailyTargetMl = 3_000, animal = animal) }
+        val settings = store.settings.first()
+        assertEquals(animal, settings.animal)
+        assertEquals(3_000, settings.dailyTargetMl)
+        assertEquals(120, settings.intervalMinutes)
     }
 }
