@@ -96,7 +96,7 @@
     <string name="garden_pick">Mau naruh apa?</string>
     <string name="garden_all">Lihat semua</string>
     <string name="garden_less">Ringkas</string>
-    <string name="garden_undo">Urungkan</string>
+    <string name="garden_undo">Batalkan</string>
     <string name="garden_free">Gratis</string>
     <string name="garden_cost">%1$d poin</string>
     <string name="garden_empty">kosong</string>
