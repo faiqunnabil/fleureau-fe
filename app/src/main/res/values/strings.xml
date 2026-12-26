@@ -31,6 +31,7 @@
     <string name="mode_full_hint">Nutupin aplikasi yang lagi dibuka sampai kamu jawab.</string>
     <string name="mode_notification">Notifikasi aja</string>
     <string name="mode_notification_hint">Cuma muncul di atas layar sebentar.</string>
+    <string name="style_off">Nyalain dulu pengingatnya buat ubah ini.</string>
     <string name="sound">Suara</string>
     <string name="sound_hint">Bunyi tetesan air, 30 detik.</string>
     <string name="vibration">Getar</string>

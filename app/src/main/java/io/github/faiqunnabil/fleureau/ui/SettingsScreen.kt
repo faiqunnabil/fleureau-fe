@@ -42,6 +42,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -93,6 +94,7 @@ fun SettingsScreen(
             QuietHoursPanel(settings, onUpdate)
             Button(
                 onClick = onTryNow,
+                enabled = settings.enabled,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 shape = MaterialTheme.shapes.medium
             ) {
@@ -196,6 +198,7 @@ internal fun SetupBanner(onOpenSetup: () -> Unit) {
 private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
     Panel {
         Title(R.string.reminder_style)
+        if (!settings.enabled) Hint(R.string.style_off)
         Column(Modifier.selectableGroup()) {
             ModeRow(ReminderMode.FULL_SCREEN, R.string.mode_full, R.string.mode_full_hint, settings, onUpdate)
             ModeRow(
@@ -206,11 +209,24 @@ private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings)
                 onUpdate
             )
         }
-        SwitchRow(R.string.sound, settings.sound, { on -> onUpdate { it.copy(sound = on) } }, R.string.sound_hint)
-        SwitchRow(R.string.vibration, settings.vibration, { on -> onUpdate { it.copy(vibration = on) } })
+        SwitchRow(
+            R.string.sound,
+            settings.sound,
+            { on -> onUpdate { it.copy(sound = on) } },
+            R.string.sound_hint,
+            enabled = settings.enabled
+        )
+        SwitchRow(
+            R.string.vibration,
+            settings.vibration,
+            { on -> onUpdate { it.copy(vibration = on) } },
+            enabled = settings.enabled
+        )
         if (!settings.sound && !settings.vibration) Hint(R.string.silent_hint)
     }
 }
+
+private fun Modifier.dimmedUnless(enabled: Boolean) = alpha(if (enabled) 1f else .5f)
 
 @Composable
 private fun ModeRow(
@@ -223,11 +239,12 @@ private fun ModeRow(
     val selected = settings.mode == mode
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .selectable(selected, role = Role.RadioButton) { onUpdate { it.copy(mode = mode) } },
+            .selectable(selected, settings.enabled, Role.RadioButton) { onUpdate { it.copy(mode = mode) } }
+            .dimmedUnless(settings.enabled),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected, onClick = null)
+        RadioButton(selected, onClick = null, enabled = settings.enabled)
         Column {
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             Hint(hint)
@@ -282,10 +299,13 @@ private fun SwitchRow(
     @StringRes title: Int,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
-    @StringRes hint: Int? = null
+    @StringRes hint: Int? = null,
+    enabled: Boolean = true
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .dimmedUnless(enabled),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -293,7 +313,7 @@ private fun SwitchRow(
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             if (hint != null) Hint(hint)
         }
-        Switch(checked, onCheckedChange = null)
+        Switch(checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

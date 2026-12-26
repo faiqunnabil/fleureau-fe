@@ -68,7 +68,7 @@ class ScreensTest {
 
     @Test
     fun `sound and vibration have their own switches`() {
-        var settings = ReminderSettings()
+        var settings by mutableStateOf(ReminderSettings())
         compose.setContent {
             FleureauTheme {
                 SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, {})
@@ -82,6 +82,10 @@ class ScreensTest {
         compose.onNodeWithText("3 jam").performScrollTo().performClick()
         assertEquals(180, settings.intervalMinutes)
         compose.onNodeWithText("4 jam").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Ingetin aku minum").performScrollTo().performClick()
+        listOf("Suara", "Getar", "Notifikasi aja", "Coba sekarang").forEach {
+            compose.onNodeWithText(it).performScrollTo().assertIsNotEnabled()
+        }
     }
 
     @Test
