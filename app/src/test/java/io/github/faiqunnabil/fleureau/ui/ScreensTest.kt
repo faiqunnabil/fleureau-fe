@@ -71,7 +71,7 @@ class ScreensTest {
         var settings = ReminderSettings()
         compose.setContent {
             FleureauTheme {
-                SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, {}, {})
+                SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, {})
             }
         }
         compose.onNodeWithText("Suara").performScrollTo().performClick()

@@ -171,7 +171,6 @@ class MainActivity : ComponentActivity() {
                 settings = state.today.settings,
                 onUpdate = viewModel::update,
                 onTryNow = viewModel::tryNow,
-                onOpenAnimals = { onOpen(Page.ANIMALS) },
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onPinWidget = ::pinWidget,
                 onBack = onBack

@@ -70,7 +70,6 @@ fun SettingsScreen(
     settings: ReminderSettings,
     onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
     onTryNow: () -> Unit,
-    onOpenAnimals: () -> Unit,
     onOpenSetup: () -> Unit,
     onPinWidget: () -> Unit,
     onBack: () -> Unit,
@@ -107,7 +106,6 @@ fun SettingsScreen(
                     R.string.flares_show_hint
                 )
             }
-            WideButton(R.string.home_change_animals, onOpenAnimals)
             WideButton(R.string.setup_open, onOpenSetup)
             WideButton(R.string.widget_pin, onPinWidget)
             Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))

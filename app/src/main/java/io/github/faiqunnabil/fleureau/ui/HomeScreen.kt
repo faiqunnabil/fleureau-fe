@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -119,6 +120,9 @@ private fun Scene(mine: Animal, partner: Animal, onOpenAnimals: () -> Unit) {
             AnimalImage(animal, Pose.SITTING, null, Modifier.offset(unit * left, unit * 68).width(unit * 168))
         }
         Image(painterResource(R.drawable.home_front), null, Modifier.fillMaxSize())
+        FilledTonalButton(onClick = onOpenAnimals, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+            Text(stringResource(R.string.home_change_animals))
+        }
     }
 }
 
