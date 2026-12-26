@@ -105,6 +105,12 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.datastore.preferences)
+    implementation(libs.glance.appwidget)
+    constraints {
+        implementation(libs.work.runtime) {
+            because("the version Glance asks for crashes at startup once R8 has shrunk it")
+        }
+    }
     implementation(libs.room.runtime)
     implementation(libs.coroutines.android)
     ksp(libs.room.compiler)
