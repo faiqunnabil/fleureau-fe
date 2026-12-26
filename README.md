@@ -1,0 +1,59 @@
+# Fleureau
+
+A drink-water reminder for Android that is hard to ignore: a stitched cat lies down on your screen and does not move until you have had a glass.
+
+The name joins the French *fleur* (flower) and *eau* (water). The app's language is Indonesian.
+
+## What it does today
+
+- Rings on a fixed rhythm (every 1, 1.5, 2 or 3 hours) outside your sleeping hours.
+- Covers whatever app is open, or shows only a notification if you prefer.
+- Sound and vibration have separate switches. With both off the screen appears in silence.
+- Repeats after 10 and 20 minutes, then records the reminder as missed. "Later" waits 10 minutes.
+- Survives restarts, app updates, and clock or time-zone changes.
+- Checks the permissions it needs and explains the extra settings on Xiaomi, Samsung, Infinix, OPPO and vivo phones.
+
+Everything stays on the phone. The app has no internet permission.
+
+## Requirements
+
+- JDK 17 or newer
+- Android SDK with platform 37.2
+- A phone or emulator with Android 8.0 (API 26) or newer
+
+## Build
+
+```sh
+git config core.hooksPath .githooks   # format check before each commit
+./gradlew assembleDebug
+```
+
+Point Gradle at the SDK with `ANDROID_HOME` or a `local.properties` file (`sdk.dir=...`).
+
+To build a signed release, copy `keystore.properties.example` to `keystore.properties`, fill it in, and run `./gradlew assembleRelease`. Keep the keystore safe: an update signed with another key cannot be installed over the app.
+
+## Checks
+
+```sh
+./gradlew spotlessCheck lintDebug testDebugUnitTest
+```
+
+`./gradlew spotlessApply` fixes formatting. Dependencies are locked in `app/gradle.lockfile`; after changing a version run `./gradlew :app:dependencies --write-locks`.
+
+## How it works
+
+| Part | Role |
+|---|---|
+| `reminder/ReminderEngine` | Pure decision logic: what rings, repeats, or counts as missed |
+| `reminder/ReminderCoordinator` | Runs one event at a time and stores the result |
+| `data/` | Settings in DataStore, outcomes in Room |
+| `platform/` | Exact alarm, foreground service, overlay, lock-screen activity, sound |
+| `ui/` | Jetpack Compose screens |
+
+A single exact alarm always points at the next decision, so nothing runs between reminders.
+
+## Credits
+
+- Sound: made from ["water drop 1" by beskhu](https://freesound.org/people/beskhu/sounds/273870/) (CC0 1.0)
+- Fonts: [Grandstander](licenses/Grandstander-OFL.txt) and [Albert Sans](licenses/AlbertSans-OFL.txt) (SIL OFL 1.1)
+- Illustrations: drawn for this project

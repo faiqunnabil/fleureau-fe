@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Fleureau</string>
+
+    <string name="channel_reminder">Pengingat minum</string>
+    <string name="notification_title">Waktunya minum!</string>
+    <string name="notification_text">Segelas dulu yuk &lt;3</string>
+    <string name="action_drank">Udah minum</string>
+    <string name="action_snooze">10 menit lagi</string>
+
+    <string name="takeover_ask">Aku nggak minggir sebelum kamu minum &gt;:3</string>
+    <string name="takeover_drank">Yeay, makasih &lt;3 Aku minggir dulu ya.</string>
+    <string name="takeover_snoozed">Oke, aku balik lagi jam %1$s ya (-_-)zzZ</string>
+    <string name="takeover_closed">Yah, belum kecatat minum nih (._.)</string>
+    <string name="takeover_snooze">Bentar, 10 menit lagi</string>
+    <string name="takeover_close">Tutup tanpa mencatat</string>
+    <string name="takeover_cat">Kucing rebahan di layarmu</string>
+
+    <string name="reminder_next">Minum lagi jam</string>
+    <string name="reminder_off">Pengingat lagi mati</string>
+    <string name="reminder_enabled">Ingetin aku minum</string>
+    <string name="reminder_interval">Ingetin tiap</string>
+    <string name="interval_60">1 jam</string>
+    <string name="interval_90">1,5 jam</string>
+    <string name="interval_120">2 jam</string>
+    <string name="interval_180">3 jam</string>
+    <string name="reminder_style">Cara ngingetin</string>
+    <string name="mode_full">Layar penuh</string>
+    <string name="mode_full_hint">Nutupin aplikasi yang lagi dibuka sampai kamu jawab.</string>
+    <string name="mode_notification">Notifikasi aja</string>
+    <string name="mode_notification_hint">Cuma muncul di atas layar sebentar.</string>
+    <string name="sound">Suara</string>
+    <string name="sound_hint">Bunyi tetesan air, 30 detik.</string>
+    <string name="vibration">Getar</string>
+    <string name="silent_hint">Mode hening: cuma muncul di layar, tanpa suara dan getar. Pas buat di kelas.</string>
+    <string name="quiet_hours">Jam tidur</string>
+    <string name="quiet_hours_hint">Nggak ada pengingat di jam ini.</string>
+    <string name="quiet_from">Mulai</string>
+    <string name="quiet_to">Sampai</string>
+    <string name="try_now">Coba sekarang</string>
+    <string name="time_ok">Pakai jam ini</string>
+    <string name="time_cancel">Batal</string>
+
+    <string name="setup_banner">Ada izin yang belum nyala, pengingat bisa kelewat.</string>
+    <string name="setup_open">Cek izin</string>
+    <string name="setup_title">Biar pengingatnya nggak kelewat</string>
+    <string name="setup_intro">HP suka mematikan aplikasi diam-diam. Nyalain semua ini dulu ya.</string>
+    <string name="setup_back">Kembali</string>
+    <string name="setup_done">Selesai</string>
+    <string name="setup_allow">Nyalain</string>
+    <string name="setup_granted">Udah nyala</string>
+    <string name="setup_open_settings">Buka pengaturan</string>
+    <string name="permission_notifications">Notifikasi</string>
+    <string name="permission_notifications_hint">Cadangan kalau layar penuh nggak bisa muncul.</string>
+    <string name="permission_overlay">Tampil di atas aplikasi lain</string>
+    <string name="permission_overlay_hint">Supaya kucingnya bisa rebahan di layarmu. Kalau tombolnya abu-abu: buka info aplikasi Fleureau, ketuk titik tiga, pilih \"Izinkan setelan terbatas\".</string>
+    <string name="permission_alarm">Alarm tepat waktu</string>
+    <string name="permission_alarm_hint">Supaya bunyinya pas di jamnya.</string>
+    <string name="permission_lock_screen">Muncul di layar kunci</string>
+    <string name="permission_lock_screen_hint">Supaya tetap kelihatan waktu HP terkunci.</string>
+    <string name="permission_battery">Bebas dari hemat baterai</string>
+    <string name="permission_battery_hint">Supaya aplikasi nggak dimatikan di belakang layar.</string>
+
+    <string name="brand_title">Khusus HP %1$s</string>
+    <string name="brand_note">Yang ini nggak bisa kucek otomatis, dan nama menunya bisa sedikit beda.</string>
+    <string-array name="brand_xiaomi">
+        <item>Nyalain \"Mulai otomatis\" buat Fleureau.</item>
+        <item>Di Izin lainnya, nyalain \"Tampilkan di layar kunci\" dan \"Tampilkan jendela pop-up saat berjalan di latar belakang\".</item>
+        <item>Di Penghemat baterai, pilih \"Tidak ada batasan\".</item>
+        <item>Buka aplikasi terbaru, tahan Fleureau, lalu ketuk gembok.</item>
+    </string-array>
+    <string-array name="brand_samsung">
+        <item>Di Baterai, buka Batas penggunaan latar belakang.</item>
+        <item>Masukkan Fleureau ke \"Aplikasi yang tidak pernah tidur\".</item>
+        <item>Di info aplikasi, pilih Baterai lalu \"Tidak dibatasi\".</item>
+    </string-array>
+    <string-array name="brand_transsion">
+        <item>Di Phone Master, buka Mulai otomatis dan nyalain Fleureau.</item>
+        <item>Di info aplikasi, buka Baterai dan izinkan aktivitas latar belakang.</item>
+        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
+    </string-array>
+    <string-array name="brand_oppo">
+        <item>Di info aplikasi, buka Penggunaan baterai.</item>
+        <item>Nyalain \"Izinkan mulai otomatis\" dan \"Izinkan aktivitas latar belakang\".</item>
+        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
+    </string-array>
+    <string-array name="brand_vivo">
+        <item>Di Pengaturan, buka Aplikasi, lalu Mulai otomatis. Nyalain Fleureau.</item>
+        <item>Di Baterai, izinkan konsumsi daya latar belakang yang tinggi buat Fleureau.</item>
+        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
+    </string-array>
+</resources>

@@ -1,0 +1,274 @@
+package io.github.faiqunnabil.fleureau.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.faiqunnabil.fleureau.R
+import io.github.faiqunnabil.fleureau.reminder.ReminderMode
+import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import java.time.LocalTime
+import java.time.ZoneId
+
+private val intervalLabels = mapOf(
+    60 to R.string.interval_60,
+    90 to R.string.interval_90,
+    120 to R.string.interval_120,
+    180 to R.string.interval_180
+)
+
+@Composable
+fun ReminderScreen(
+    state: ReminderUiState,
+    permissionsMissing: Boolean,
+    onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
+    onTryNow: () -> Unit,
+    onOpenSetup: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val settings = state.settings
+    Column(
+        modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            NextReminder(state)
+            if (permissionsMissing) SetupBanner(onOpenSetup)
+            Panel {
+                SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
+            }
+            Panel {
+                Title(R.string.reminder_interval)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ReminderSettings.INTERVALS.forEach { minutes ->
+                        FilterChip(
+                            selected = settings.intervalMinutes == minutes,
+                            onClick = { onUpdate { it.copy(intervalMinutes = minutes) } },
+                            label = { Text(stringResource(intervalLabels.getValue(minutes))) },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        )
+                    }
+                }
+            }
+            StylePanel(settings, onUpdate)
+            QuietHoursPanel(settings, onUpdate)
+            Button(
+                onClick = onTryNow,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(stringResource(R.string.try_now))
+            }
+            TextButton(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.setup_open))
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextReminder(state: ReminderUiState) {
+    Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp)) {
+        val next = state.nextAt
+        if (state.settings.enabled && next != null) {
+            Text(stringResource(R.string.reminder_next), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                clockFormat.format(next.atZone(ZoneId.systemDefault())),
+                style = MaterialTheme.typography.displayLarge
+            )
+        } else {
+            Text(stringResource(R.string.reminder_off), style = MaterialTheme.typography.headlineMedium)
+        }
+    }
+}
+
+@Composable
+private fun SetupBanner(onOpenSetup: () -> Unit) {
+    Surface(color = Thread.PaleLavender, shape = MaterialTheme.shapes.large) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.setup_banner), style = MaterialTheme.typography.bodyLarge)
+            OutlinedButton(onClick = onOpenSetup, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.setup_open))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
+    Panel {
+        Title(R.string.reminder_style)
+        Column(Modifier.selectableGroup()) {
+            ModeRow(ReminderMode.FULL_SCREEN, R.string.mode_full, R.string.mode_full_hint, settings, onUpdate)
+            ModeRow(
+                ReminderMode.NOTIFICATION,
+                R.string.mode_notification,
+                R.string.mode_notification_hint,
+                settings,
+                onUpdate
+            )
+        }
+        SwitchRow(R.string.sound, settings.sound, { on -> onUpdate { it.copy(sound = on) } }, R.string.sound_hint)
+        SwitchRow(R.string.vibration, settings.vibration, { on -> onUpdate { it.copy(vibration = on) } })
+        if (!settings.sound && !settings.vibration) Hint(R.string.silent_hint)
+    }
+}
+
+@Composable
+private fun ModeRow(
+    mode: ReminderMode,
+    @StringRes title: Int,
+    @StringRes hint: Int,
+    settings: ReminderSettings,
+    onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit
+) {
+    val selected = settings.mode == mode
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .selectable(selected, role = Role.RadioButton) { onUpdate { it.copy(mode = mode) } },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected, onClick = null)
+        Column {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+            Hint(hint)
+        }
+    }
+}
+
+@Composable
+private fun QuietHoursPanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
+    Panel {
+        Title(R.string.quiet_hours)
+        Hint(R.string.quiet_hours_hint)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TimeButton(R.string.quiet_from, settings.quietStart) { time -> onUpdate { it.copy(quietStart = time) } }
+            TimeButton(R.string.quiet_to, settings.quietEnd) { time -> onUpdate { it.copy(quietEnd = time) } }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeButton(@StringRes label: Int, time: LocalTime, onPick: (LocalTime) -> Unit) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(onClick = { picking = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text("${stringResource(label)} ${clockFormat.format(time)}")
+    }
+    if (picking) {
+        val picker = rememberTimePickerState(time.hour, time.minute, is24Hour = true)
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { Text(stringResource(label)) },
+            text = { TimeInput(picker) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        picking = false
+                        onPick(LocalTime.of(picker.hour, picker.minute))
+                    }
+                ) {
+                    Text(stringResource(R.string.time_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { picking = false }) { Text(stringResource(R.string.time_cancel)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    @StringRes title: Int,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    @StringRes hint: Int? = null
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+            if (hint != null) Hint(hint)
+        }
+        Switch(checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+internal fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, Thread.Seam)
+    ) {
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+internal fun Title(@StringRes text: Int, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(text),
+        modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleMedium
+    )
+}
+
+@Composable
+internal fun Hint(@StringRes text: Int, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(text),
+        modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall
+    )
+}

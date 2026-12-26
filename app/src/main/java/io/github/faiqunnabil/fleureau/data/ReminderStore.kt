@@ -1,0 +1,93 @@
+package io.github.faiqunnabil.fleureau.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.faiqunnabil.fleureau.reminder.Pending
+import io.github.faiqunnabil.fleureau.reminder.ReminderMode
+import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import java.time.Instant
+import java.time.LocalTime
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+/** Settings and the pending reminder, kept across restarts. */
+class ReminderStore(private val preferences: DataStore<Preferences>) {
+    val settings: Flow<ReminderSettings> = preferences.data.map(::readSettings).distinctUntilChanged()
+    val pending: Flow<Pending?> = preferences.data.map(::readPending).distinctUntilChanged()
+    val setupSeen: Flow<Boolean> = preferences.data.map { it[SETUP_SEEN] ?: false }.distinctUntilChanged()
+
+    suspend fun updateSettings(transform: (ReminderSettings) -> ReminderSettings) {
+        preferences.edit { stored ->
+            val settings = transform(readSettings(stored))
+            stored[ENABLED] = settings.enabled
+            stored[INTERVAL] = settings.intervalMinutes
+            stored[QUIET_START] = settings.quietStart.toSecondOfDay() / 60
+            stored[QUIET_END] = settings.quietEnd.toSecondOfDay() / 60
+            stored[MODE] = settings.mode.name
+            stored[SOUND] = settings.sound
+            stored[VIBRATION] = settings.vibration
+        }
+    }
+
+    suspend fun savePending(pending: Pending?) {
+        preferences.edit { stored ->
+            if (pending == null) {
+                stored.remove(SLOT)
+                stored.remove(ATTEMPT)
+                stored.remove(DUE_AT)
+            } else {
+                stored[SLOT] = pending.slot.toEpochMilli()
+                stored[ATTEMPT] = pending.attempt
+                stored[DUE_AT] = pending.dueAt.toEpochMilli()
+            }
+        }
+    }
+
+    suspend fun markSetupSeen() {
+        preferences.edit { it[SETUP_SEEN] = true }
+    }
+
+    private fun readSettings(stored: Preferences): ReminderSettings {
+        val default = ReminderSettings()
+        return ReminderSettings(
+            enabled = stored[ENABLED] ?: default.enabled,
+            intervalMinutes = stored[INTERVAL]?.takeIf { it in ReminderSettings.INTERVALS } ?: default.intervalMinutes,
+            quietStart = stored[QUIET_START]?.toTime() ?: default.quietStart,
+            quietEnd = stored[QUIET_END]?.toTime() ?: default.quietEnd,
+            mode = ReminderMode.entries.find { it.name == stored[MODE] } ?: default.mode,
+            sound = stored[SOUND] ?: default.sound,
+            vibration = stored[VIBRATION] ?: default.vibration
+        )
+    }
+
+    private fun readPending(stored: Preferences): Pending? {
+        val slot = stored[SLOT] ?: return null
+        return Pending(
+            slot = Instant.ofEpochMilli(slot),
+            attempt = stored[ATTEMPT] ?: 0,
+            dueAt = Instant.ofEpochMilli(stored[DUE_AT] ?: slot)
+        )
+    }
+
+    private fun Int.toTime(): LocalTime = LocalTime.ofSecondOfDay(this * 60L)
+
+    private companion object {
+        val ENABLED = booleanPreferencesKey("enabled")
+        val INTERVAL = intPreferencesKey("interval_minutes")
+        val QUIET_START = intPreferencesKey("quiet_start_minute")
+        val QUIET_END = intPreferencesKey("quiet_end_minute")
+        val MODE = stringPreferencesKey("mode")
+        val SOUND = booleanPreferencesKey("sound")
+        val VIBRATION = booleanPreferencesKey("vibration")
+        val SETUP_SEEN = booleanPreferencesKey("setup_seen")
+        val SLOT = longPreferencesKey("pending_slot")
+        val ATTEMPT = intPreferencesKey("pending_attempt")
+        val DUE_AT = longPreferencesKey("pending_due_at")
+    }
+}
