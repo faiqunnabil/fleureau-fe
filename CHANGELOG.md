@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
+### Added
+
+- Garden with 12 flowers and 20 objects, one per month, with undo and an album of past months
+- Points, streak and a free flower for every day the target is reached
+- History by day, week and month, and the reminders missed most often
+- Symptom diary with a summary for the doctor, which can be hidden
+- Tabs at the bottom of the screen
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
