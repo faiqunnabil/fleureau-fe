@@ -19,9 +19,12 @@ import io.github.faiqunnabil.fleureau.animal.Pose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal fun loadAnimal(context: Context, animal: Animal, pose: Pose, sampleSize: Int = 1): Bitmap {
+internal fun loadAnimal(context: Context, animal: Animal, pose: Pose, sampleSize: Int = 1): Bitmap =
+    loadPicture(context, animal.asset(pose), sampleSize)
+
+internal fun loadPicture(context: Context, asset: String, sampleSize: Int = 1): Bitmap {
     val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-    return context.assets.open(animal.asset(pose)).use { checkNotNull(BitmapFactory.decodeStream(it, null, options)) }
+    return context.assets.open(asset).use { checkNotNull(BitmapFactory.decodeStream(it, null, options)) }
 }
 
 @Composable
