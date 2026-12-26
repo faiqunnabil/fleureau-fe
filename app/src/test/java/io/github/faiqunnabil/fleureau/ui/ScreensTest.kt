@@ -99,19 +99,19 @@ class ScreensTest {
 
     @Test
     fun `home logs the portion and removes a mistake`() {
-        val drink = Drink(id = 1, at = Instant.now().toEpochMilli(), ml = 960)
+        val drink = Drink(id = 1, at = Instant.now().minusSeconds(7_200).toEpochMilli(), ml = 960)
         val logged = mutableListOf<Int>()
         val removed = mutableListOf<Drink>()
         val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
         compose.setContent {
-            FleureauTheme { HomeScreen(today, false, logged::add, removed::add, {}, {}, {}) }
+            FleureauTheme { HomeScreen(today, false, logged::add, { logged += 0 }, removed::add, {}, {}, {}) }
         }
         compose.onNodeWithText("0,96 L").assertIsDisplayed()
         compose.onNodeWithText("dari 2 L").assertIsDisplayed()
         compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().performClick()
         compose.onNodeWithText("Jumlah lain").performScrollTo().performClick()
         compose.onNodeWithText("Catat 200 ml").performClick()
-        assertEquals(listOf(120, 200), logged)
+        assertEquals(listOf(0, 200), logged)
         compose.onNodeWithContentDescription("Hapus catatan", substring = true).performScrollTo().performClick()
         assertEquals(listOf(drink), removed)
     }
@@ -138,9 +138,11 @@ class ScreensTest {
             }
         }
         compose.onNodeWithContentDescription("Baris 1, petak 2: kosong").performClick()
+        compose.onNodeWithText("Lihat semua").performScrollTo().performClick()
         compose.onNodeWithText("Pohon").performScrollTo().performClick()
         compose.onNodeWithText("Cemara").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Baris 2, petak 1: kosong").performClick()
+        compose.onNodeWithText("Lihat semua").assertExists()
+        compose.onNodeWithContentDescription("Baris 2, petak 1: kosong").performScrollTo().performClick()
         compose.onNodeWithText("Cabut").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Baris 1, petak 1: kosong").performClick()
         val expected = listOf(1 to GardenItem.LAVENDER, 13 to GardenItem.PINE, 0 to null)
@@ -198,5 +200,27 @@ class ScreensTest {
         val days = mapOf(today to day(100), today.minusDays(1) to day(1_900))
         compose.setContent { FleureauTheme { HistoryScreen(Journal(Progress(today, days)), 2_000, true) } }
         compose.onNodeWithText("1,9 L").assertExists()
+    }
+
+    @Test
+    fun `home pauses after a drink and says when it is ready`() {
+        val drink = Drink(id = 1, at = Instant.now().toEpochMilli(), ml = 950)
+        val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
+        compose.setContent { FleureauTheme { HomeScreen(today, false, {}, {}, {}, {}, {}, {}) } }
+        compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Jumlah lain").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Sejam ini udah banyak banget", substring = true).assertExists()
+    }
+
+    @Test
+    fun `a flare gets an end date only once it is over`() {
+        val saved = mutableListOf<Flare>()
+        val today = LocalDate.of(2027, 3, 10)
+        compose.setContent { FleureauTheme { FlareEditScreen(null, today, saved::add, {}, {}) } }
+        compose.onNodeWithText("Sembuh kapan?").assertDoesNotExist()
+        compose.onNodeWithText("Udah").performClick()
+        compose.onNodeWithText("Sembuh kapan?").assertExists()
+        compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        assertEquals(today.toEpochDay(), saved.single().endedOn)
     }
 }
