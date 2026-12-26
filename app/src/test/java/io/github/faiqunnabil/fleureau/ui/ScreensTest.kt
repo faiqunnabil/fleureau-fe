@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
@@ -30,6 +33,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -142,7 +146,7 @@ class ScreensTest {
         val expected = listOf(1 to GardenItem.LAVENDER, 13 to GardenItem.PINE, 0 to null)
         assertEquals(expected, changes)
         compose.onNodeWithContentDescription("Kebun bulan sebelumnya").performScrollTo().performClick()
-        compose.onNodeWithText("Kebun Februari 2027").assertIsDisplayed()
+        compose.onNodeWithText("Februari 2027").assertIsDisplayed()
         compose.onNodeWithContentDescription("Baris 1, petak 1: Cemara").assertIsNotEnabled()
     }
 
@@ -169,5 +173,30 @@ class ScreensTest {
         compose.onNodeWithText("Parah").performScrollTo().performClick()
         compose.onNodeWithText("Simpan").performScrollTo().performClick()
         assertEquals(listOf(Flare(0, today.toEpochDay(), null, "FEVER", 3, "")), saved)
+    }
+
+    @Test
+    fun `a zoomed garden still plants where it is touched`() {
+        val changes = mutableListOf<Int>()
+        val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()))
+        compose.setContent {
+            FleureauTheme { GardenScreen(journal, emptyList(), false, { cell, _ -> changes += cell }, {}) }
+        }
+        val plot = compose.onNodeWithContentDescription("Baris 2, petak 2: kosong")
+        val before = plot.fetchSemanticsNode().boundsInRoot.width
+        plot.performTouchInput { pinch(center, center - Offset(60f, 0f), center, center + Offset(60f, 0f)) }
+        assertEquals(emptyList<Int>(), changes)
+        assertTrue(plot.fetchSemanticsNode().boundsInRoot.width > before)
+        plot.performClick()
+        assertEquals(listOf(14), changes)
+    }
+
+    @Test
+    fun `an unfinished today does not lower the average`() {
+        val today = LocalDate.of(2027, 3, 10)
+        fun day(ml: Int) = DayIntake(listOf(Drink(at = 0, ml = ml)), 2_000)
+        val days = mapOf(today to day(100), today.minusDays(1) to day(1_900))
+        compose.setContent { FleureauTheme { HistoryScreen(Journal(Progress(today, days)), 2_000, true) } }
+        compose.onNodeWithText("1,9 L").assertExists()
     }
 }
