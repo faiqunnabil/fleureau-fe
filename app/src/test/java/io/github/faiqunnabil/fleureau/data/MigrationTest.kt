@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -19,26 +20,49 @@ import org.robolectric.annotation.Config
 @Config(application = android.app.Application::class)
 class MigrationTest {
     @Test
-    fun `version 1 keeps its answers and can store drinks`() = runBlocking {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val file = context.getDatabasePath("old.db").apply { parentFile?.mkdirs() }
-        SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
-            val schema = JSONObject(File("schemas/${FleureauDatabase::class.java.name}/1.json").readText())
-                .getJSONObject("database")
-            val table = schema.getJSONArray("entities").getJSONObject(0)
-            old.execSQL(table.getString("createSql").replace("\${TABLE_NAME}", table.getString("tableName")))
-            val setup = schema.getJSONArray("setupQueries")
-            repeat(setup.length()) { old.execSQL(setup.getString(it)) }
-            old.execSQL("INSERT INTO reminder VALUES (1000, 'DRANK', 2000)")
-            old.version = 1
-        }
-        val database = Room.databaseBuilder<FleureauDatabase>(context, file.path)
-            .setDriver(AndroidSQLiteDriver())
-            .build()
+    fun `version 1 keeps its answers`() = runBlocking {
+        val database = upgradedFrom(1) { execSQL("INSERT INTO reminder VALUES (1000, 'DRANK', 2000)") }
         assertEquals(listOf(ReminderRecord(1000, "DRANK", 2000)), database.reminders().all())
         database.drinks().add(Drink(at = 3000, ml = 120))
-        assertEquals(120, database.drinks().since(3000).first().single().ml)
         assertEquals(3000L, database.drinks().lastAt())
         database.close()
     }
+
+    @Test
+    fun `version 2 keeps its drinks and can store the rest`() = runBlocking {
+        val database = upgradedFrom(2) { execSQL("INSERT INTO drink VALUES (1, 3000, 120)") }
+        assertEquals(listOf(Drink(1, 3000, 120)), database.drinks().since(0).first())
+        val plot = Plot("2027-03", 4, "DAISY", 1)
+        val flare = Flare(id = 1, startedOn = 5, endedOn = null, symptoms = "", severity = 1, note = "")
+        database.garden().save(plot)
+        database.flares().save(flare)
+        database.drinks().saveTarget(DayTarget(5, 2_000))
+        assertEquals(listOf(plot), database.garden().plots().first())
+        assertEquals(listOf(flare), database.flares().flares().first())
+        assertEquals(listOf(DayTarget(5, 2_000)), database.drinks().targets().first())
+        database.close()
+    }
+
+    private fun upgradedFrom(version: Int, fill: SQLiteDatabase.() -> Unit): FleureauDatabase {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = context.getDatabasePath("old$version.db").apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
+            val schema = JSONObject(File("schemas/${FleureauDatabase::class.java.name}/$version.json").readText())
+                .getJSONObject("database")
+            schema.getJSONArray("entities").objects().forEach { table ->
+                val name = table.getString("tableName")
+                val indices = table.optJSONArray("indices")?.objects().orEmpty()
+                (listOf(table) + indices).forEach {
+                    old.execSQL(it.getString("createSql").replace("\${TABLE_NAME}", name))
+                }
+            }
+            val setup = schema.getJSONArray("setupQueries")
+            repeat(setup.length()) { old.execSQL(setup.getString(it)) }
+            old.fill()
+            old.version = version
+        }
+        return Room.databaseBuilder<FleureauDatabase>(context, file.path).setDriver(AndroidSQLiteDriver()).build()
+    }
+
+    private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)
 }
