@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -134,7 +136,7 @@ private fun MonthBar(month: YearMonth, months: List<YearMonth>, onShow: (YearMon
     val index = months.indexOf(month)
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(R.string.garden_title, monthFormat.format(month)),
+            monthFormat.format(month),
             Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
             style = MaterialTheme.typography.headlineSmall
         )
@@ -299,7 +301,8 @@ private fun Toolbox(tool: GardenItem?, wallet: Wallet, onPick: (GardenItem?) -> 
         }
         key(group) {
             Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+                Modifier.horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max)
+                    .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 GardenItem.entries.filter { it.group == group }.forEach { item ->
@@ -319,6 +322,7 @@ private fun ItemCard(item: GardenItem, cost: Int, selected: Boolean, onClick: ()
     Surface(
         selected = selected,
         onClick = onClick,
+        modifier = Modifier.fillMaxHeight(),
         shape = MaterialTheme.shapes.medium,
         color = if (selected) Thread.PaleLavender else Thread.Paper,
         border = BorderStroke(2.dp, if (selected) Thread.DeepLavender else Thread.Seam)
