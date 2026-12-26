@@ -173,4 +173,26 @@ class ReminderCoordinatorTest {
         val day = LocalDate.of(2027, 1, 4).toEpochDay()
         assertEquals(listOf(DayTarget(day, 2_500)), database.drinks().targets().first())
     }
+
+    @Test
+    fun `quick taps log one portion`() = runBlocking {
+        listOf(launch { coordinator.logPortion() }, launch { coordinator.logPortion() }).joinAll()
+        assertEquals(listOf(now.toEpochMilli() to 120), drinks())
+        now = now.plus(Duration.ofMinutes(10))
+        coordinator.logPortion()
+        assertEquals(2, drinks().size)
+    }
+
+    @Test
+    fun `an unbelievable amount is cut and a reminder is still answered`() = runBlocking {
+        coordinator.logDrink(50_000)
+        coordinator.logDrink(50_000)
+        coordinator.logDrink(50_000)
+        assertEquals(1_000, drinks().sumOf { it.second })
+        store.savePending(Pending(at("14:00"), attempt = 1))
+        now = at("14:00")
+        coordinator.onAction(ReminderAction.DRANK)
+        assertEquals("DRANK", database.reminders().all().single().outcome)
+        assertEquals(1_000, drinks().sumOf { it.second })
+    }
 }

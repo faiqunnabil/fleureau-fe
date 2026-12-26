@@ -4,10 +4,15 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
+import io.github.faiqunnabil.fleureau.AppContainer
 import io.github.faiqunnabil.fleureau.container
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
+import io.github.faiqunnabil.fleureau.ui.refusal
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Alarms, notification and widget buttons, and system events that can shift the schedule. */
 class ReminderReceiver : BroadcastReceiver() {
@@ -20,18 +25,20 @@ class ReminderReceiver : BroadcastReceiver() {
                 val answer = ReminderAction.entries.find { it.name == intent.action }
                 when {
                     answer != null -> container.answer(answer)
-
                     intent.action == ACTION_ALARM -> container.coordinator.onAlarm()
-
-                    intent.action == ACTION_LOG ->
-                        container.coordinator.logDrink(container.store.settings.first().portionMl)
-
+                    intent.action == ACTION_LOG -> logPortion(context, container)
                     else -> container.coordinator.reconcile()
                 }
             } finally {
                 result.finish()
             }
         }
+    }
+
+    private suspend fun logPortion(context: Context, container: AppContainer) {
+        val portion = container.store.settings.first().portionMl
+        val refusal = container.coordinator.logPortion().refusal(context.resources, portion) ?: return
+        withContext(Dispatchers.Main) { Toast.makeText(context, refusal, Toast.LENGTH_LONG).show() }
     }
 
     companion object {

@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.ui
 
+import android.content.res.Resources
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,11 +31,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -48,16 +51,18 @@ import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.data.Drink
+import io.github.faiqunnabil.fleureau.reminder.Allowance
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private const val SCENE_WIDTH = 360f
 private const val SCENE_HEIGHT = 268f
 private const val AMOUNT_STEP = 50
-private val AMOUNTS = 50..1_000
+private const val USUAL_AMOUNT = 200
 
 internal fun litres(ml: Int): String =
     DecimalFormat("0.##", DecimalFormatSymbols(Locale.forLanguageTag("id"))).format(ml / 1000.0)
@@ -67,6 +72,7 @@ fun HomeScreen(
     today: Today,
     permissionsMissing: Boolean,
     onLog: (Int) -> Unit,
+    onLogPortion: () -> Unit,
     onRemove: (Drink) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAnimals: () -> Unit,
@@ -92,7 +98,7 @@ fun HomeScreen(
             Scene(today.settings.animal, today.settings.partnerAnimal, onOpenAnimals)
             Progress(today)
             if (permissionsMissing) SetupBanner(onOpenSetup)
-            LogButtons(today.settings.portionMl, onLog)
+            LogButtons(today, onLog, onLogPortion)
             NextReminder(today)
             DrinkList(today.drinks, onRemove)
         }
@@ -150,26 +156,44 @@ private fun Progress(today: Today) {
 }
 
 @Composable
-private fun LogButtons(portionMl: Int, onLog: (Int) -> Unit) {
+private fun LogButtons(today: Today, onLog: (Int) -> Unit, onLogPortion: () -> Unit) {
+    val portionMl = today.settings.portionMl
+    val allowance by produceState(Allowance.of(today.drinks, portionMl, Instant.now()), today) {
+        while (true) {
+            value = Allowance.of(today.drinks, portionMl, Instant.now())
+            delay(1_000)
+        }
+    }
+    val largest = allowance.maxMl / AMOUNT_STEP * AMOUNT_STEP
     var asking by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-            onClick = { onLog(portionMl) },
+            onClick = onLogPortion,
+            enabled = allowance.readyAt == null,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             shape = MaterialTheme.shapes.medium
         ) {
             Text(stringResource(R.string.home_log, portionMl))
         }
+        allowance.refusal(LocalResources.current, portionMl)?.let {
+            Text(
+                it,
+                Modifier.padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         OutlinedButton(
             onClick = { asking = true },
+            enabled = largest > AMOUNT_STEP,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             shape = MaterialTheme.shapes.medium
         ) {
             Text(stringResource(R.string.home_log_other))
         }
     }
-    if (asking) {
+    if (asking && largest > AMOUNT_STEP) {
         AmountDialog(
+            largest,
             onDismiss = { asking = false },
             onSave = {
                 asking = false
@@ -179,9 +203,19 @@ private fun LogButtons(portionMl: Int, onLog: (Int) -> Unit) {
     }
 }
 
+/** Why the usual portion cannot be logged now, or null when it can. */
+internal fun Allowance.refusal(resources: Resources, portionMl: Int): String? {
+    val ready = readyAt ?: return null
+    if (ready == Instant.MAX) return resources.getString(R.string.log_enough_today)
+    val time = clockFormat.format(ready.plusSeconds(59).atZone(ZoneId.systemDefault()))
+    val text = if (maxMl < portionMl) R.string.log_enough_hour else R.string.log_pause
+    return resources.getString(text, time)
+}
+
 @Composable
-private fun AmountDialog(onDismiss: () -> Unit, onSave: (Int) -> Unit) {
-    var amount by rememberSaveable { mutableIntStateOf(200) }
+private fun AmountDialog(largest: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
+    var chosen by rememberSaveable { mutableIntStateOf(USUAL_AMOUNT) }
+    val amount = chosen.coerceAtMost(largest)
     val title = stringResource(R.string.amount_title)
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -189,7 +223,7 @@ private fun AmountDialog(onDismiss: () -> Unit, onSave: (Int) -> Unit) {
         text = {
             Column {
                 Text(stringResource(R.string.millilitres, amount), style = MaterialTheme.typography.headlineMedium)
-                StepSlider(title, amount, AMOUNTS, AMOUNT_STEP, onChange = { amount = it })
+                StepSlider(title, amount, AMOUNT_STEP..largest, AMOUNT_STEP, onChange = { chosen = it })
             }
         },
         confirmButton = {

@@ -121,6 +121,7 @@ class MainActivity : ComponentActivity() {
                 today = state.today,
                 permissionsMissing = missing.isNotEmpty(),
                 onLog = viewModel::log,
+                onLogPortion = viewModel::logPortion,
                 onRemove = viewModel::remove,
                 onOpenSettings = { onOpen(Page.SETTINGS) },
                 onOpenAnimals = { onOpen(Page.ANIMALS) },

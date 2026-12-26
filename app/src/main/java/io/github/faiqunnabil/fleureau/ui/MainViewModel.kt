@@ -59,6 +59,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         container.scope.launch { container.coordinator.logDrink(ml) }
     }
 
+    fun logPortion() {
+        container.scope.launch { container.coordinator.logPortion() }
+    }
+
     fun remove(drink: Drink) {
         container.scope.launch { container.remove(drink) }
     }

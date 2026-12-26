@@ -52,6 +52,9 @@
     <string name="home_target">dari %1$s L</string>
     <string name="home_target_reached">Target hari ini kelar! (^o^)/</string>
     <string name="home_log">Barusan minum %1$d ml</string>
+    <string name="log_pause">Udah kecatat ya. Tombol ini bisa dipakai lagi jam %1$s.</string>
+    <string name="log_enough_hour">Sejam ini udah banyak banget. Pelan-pelan ya, bisa lagi jam %1$s.</string>
+    <string name="log_enough_today">Hari ini udah banyak banget. Cukup dulu ya, kebanyakan minum juga nggak baik.</string>
     <string name="home_log_other">Jumlah lain</string>
     <string name="home_drinks">Catatan hari ini</string>
     <string name="home_drinks_empty">Belum ada yang dicatat. Seteguk dulu yuk &lt;3</string>

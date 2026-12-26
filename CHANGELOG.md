@@ -13,6 +13,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - History by day, week and month, and the reminders missed most often
 - Symptom diary with a summary for the doctor, which can be hidden
 - Tabs at the bottom of the screen
+- Limits on what can be logged at once, per hour and per day, and a short pause for the one-tap button
 
 ## [0.2.0] - 2026-12-27
 
