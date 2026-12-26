@@ -85,6 +85,18 @@ dependencyLocking {
     lockAllConfigurations()
 }
 
+// Lint and KSP still resolve releases of these with known vulnerabilities.
+configurations.configureEach {
+    resolutionStrategy.force(
+        "com.google.guava:guava:33.7.2-jre",
+        "org.apache.commons:commons-lang3:3.18.0",
+        "org.apache.httpcomponents:httpclient:4.5.14",
+        "org.bouncycastle:bcpkix-jdk18on:1.86",
+        "org.bouncycastle:bcprov-jdk18on:1.86",
+        "org.bouncycastle:bcutil-jdk18on:1.86"
+    )
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
