@@ -169,11 +169,11 @@
     <string name="flare_add">Catat kambuh</string>
     <string name="flare_new">Catat kambuh</string>
     <string name="flare_edit">Ubah catatan</string>
-    <string name="flare_when">Kapan?</string>
-    <string name="flare_started">Mulai</string>
-    <string name="flare_ended">Sembuh</string>
-    <string name="flare_unknown">belum</string>
-    <string name="flare_not_over">Belum sembuh</string>
+    <string name="flare_started">Mulai kapan?</string>
+    <string name="flare_over">Udah sembuh?</string>
+    <string name="flare_not_yet">Belum</string>
+    <string name="flare_recovered">Udah</string>
+    <string name="flare_ended">Sembuh kapan?</string>
     <string name="flare_date_ok">Pakai tanggal ini</string>
     <string name="flare_ongoing">%1$s, belum sembuh</string>
     <string name="flare_dates">%1$s - %2$s (%3$d hari)</string>

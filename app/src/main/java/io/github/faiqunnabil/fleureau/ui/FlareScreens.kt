@@ -177,21 +177,19 @@ fun FlareEditScreen(
     Page(modifier) {
         ScreenBar(if (flare == null) R.string.flare_new else R.string.flare_edit, onBack)
         Panel {
-            Title(R.string.flare_when)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                DateButton(R.string.flare_started, start, today) {
-                    start = it
-                    end = end?.coerceAtLeast(it)
-                }
-                DateButton(R.string.flare_ended, end, today) { end = it.coerceAtLeast(start) }
-                if (end != null) {
-                    TextButton(onClick = { end = null }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.flare_not_over))
-                    }
-                }
+            Title(R.string.flare_started)
+            DateButton(start, today) {
+                start = it
+                end = end?.coerceAtLeast(it)
+            }
+            Title(R.string.flare_over)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PickChip(R.string.flare_not_yet, end == null) { end = null }
+                PickChip(R.string.flare_recovered, end != null) { end = end ?: today }
+            }
+            end?.let { day ->
+                Title(R.string.flare_ended)
+                DateButton(day, today) { end = it.coerceAtLeast(start) }
             }
         }
         Panel {
@@ -287,15 +285,15 @@ private fun DeleteButton(onDelete: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateButton(@StringRes label: Int, date: LocalDate?, today: LocalDate, onPick: (LocalDate) -> Unit) {
+private fun DateButton(date: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(onClick = { picking = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text("${stringResource(label)} ${date?.let(dateFormat::format) ?: stringResource(R.string.flare_unknown)}")
+        Text(dateFormat.format(date))
     }
     if (picking) {
         val lastDay = today.toUtcMillis()
         val picker = rememberDatePickerState(
-            initialSelectedDateMillis = (date ?: today).toUtcMillis(),
+            initialSelectedDateMillis = date.toUtcMillis(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= lastDay
 
