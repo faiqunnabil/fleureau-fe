@@ -304,7 +304,6 @@
     <string name="symptom_back">Nyeri pinggang</string>
     <string name="symptom_fever">Demam atau menggigil</string>
     <string name="pattern_title">Minum sebelum kambuh</string>
-    <string name="pattern_none">Nanti muncul kalau udah 3 kali kambuh dan minumnya kecatat.</string>
     <string name="pattern_before">7 hari sebelum kambuh</string>
     <string name="pattern_other">Hari lainnya</string>
     <string name="pattern_note">Rata-rata per hari. Ini cuma pola dari catatanmu, bukan diagnosis.</string>
