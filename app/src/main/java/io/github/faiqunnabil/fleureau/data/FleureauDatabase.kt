@@ -145,6 +145,86 @@ interface FlareDao {
     fun flares(): Flow<List<Flare>>
 }
 
+/** Everything worth keeping. The partner's plants are left out: they come back with the next connection. */
+data class Records(
+    val drinks: List<Drink>,
+    val targets: List<DayTarget>,
+    val reminders: List<ReminderRecord>,
+    val plots: List<Plot>,
+    val flares: List<Flare>
+)
+
+@Dao
+interface RecordsDao {
+    @Query("SELECT * FROM drink ORDER BY id")
+    suspend fun drinks(): List<Drink>
+
+    @Query("SELECT * FROM day_target ORDER BY day")
+    suspend fun targets(): List<DayTarget>
+
+    @Query("SELECT * FROM reminder ORDER BY slot")
+    suspend fun reminders(): List<ReminderRecord>
+
+    @Query("SELECT * FROM plot WHERE mine = 1 ORDER BY month, cell")
+    suspend fun plots(): List<Plot>
+
+    @Query("SELECT * FROM flare ORDER BY id")
+    suspend fun flares(): List<Flare>
+
+    @Query("DELETE FROM drink")
+    suspend fun clearDrinks()
+
+    @Query("DELETE FROM day_target")
+    suspend fun clearTargets()
+
+    @Query("DELETE FROM reminder")
+    suspend fun clearReminders()
+
+    @Query("DELETE FROM plot WHERE mine = 1")
+    suspend fun clearPlots()
+
+    @Query("DELETE FROM flare")
+    suspend fun clearFlares()
+
+    @Insert
+    suspend fun addDrinks(drinks: List<Drink>)
+
+    @Insert
+    suspend fun addTargets(targets: List<DayTarget>)
+
+    @Insert
+    suspend fun addReminders(reminders: List<ReminderRecord>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addPlots(plots: List<Plot>)
+
+    @Insert
+    suspend fun addFlares(flares: List<Flare>)
+
+    @Query("INSERT OR REPLACE INTO plot_change (month, cell) SELECT month, cell FROM plot WHERE mine = 1")
+    suspend fun markPlots()
+
+    @Transaction
+    suspend fun read() = Records(drinks(), targets(), reminders(), plots(), flares())
+
+    /** Replaces everything on this phone. A plot that the partner holds by now stays theirs. */
+    @Transaction
+    suspend fun replace(records: Records) {
+        markPlots()
+        clearDrinks()
+        clearTargets()
+        clearReminders()
+        clearPlots()
+        clearFlares()
+        addDrinks(records.drinks)
+        addTargets(records.targets)
+        addReminders(records.reminders)
+        addPlots(records.plots)
+        addFlares(records.flares)
+        markPlots()
+    }
+}
+
 @Database(
     entities = [ReminderRecord::class, Drink::class, DayTarget::class, Plot::class, PlotChange::class, Flare::class],
     version = 4,
@@ -162,4 +242,6 @@ abstract class FleureauDatabase : RoomDatabase() {
     abstract fun garden(): GardenDao
 
     abstract fun flares(): FlareDao
+
+    abstract fun records(): RecordsDao
 }

@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import io.github.faiqunnabil.fleureau.animal.Animal
+import io.github.faiqunnabil.fleureau.backup.Backups
 import io.github.faiqunnabil.fleureau.couple.CoupleStore
 import io.github.faiqunnabil.fleureau.couple.CoupleSync
 import io.github.faiqunnabil.fleureau.couple.HttpCoupleApi
@@ -63,6 +64,8 @@ class AppContainer(context: Context) {
         alarms,
         rings
     )
+
+    val backups = Backups(context.contentResolver, database.records(), store, coordinator)
 
     private val clockChecks = MutableStateFlow(0)
 

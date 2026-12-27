@@ -140,6 +140,21 @@
     <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
     <string name="widget_pinned">Widget udah terpasang</string>
 
+    <string name="backup_title">Cadangan</string>
+    <string name="backup_hint">Catatan minum, tanamanmu, catatan ISK, dan pengaturan masuk ke satu file. Kalau HP hilang atau ganti HP, tinggal dipulihkan.</string>
+    <string name="backup_save">Simpan cadangan</string>
+    <string name="backup_restore">Pulihkan dari cadangan</string>
+    <string name="backup_private">Simpan di luar HP ini, misalnya Google Drive. Siapa pun yang punya file-nya bisa baca isinya. Sambungan sama pasangan nggak ikut, jadi di HP baru sambungin lagi.</string>
+    <string name="backup_saved">Cadangan tersimpan.</string>
+    <string name="backup_not_saved">Gagal nyimpan cadangan. Coba pilih tempat lain.</string>
+    <string name="backup_unreadable">File ini bukan cadangan Fleureau, atau isinya rusak. Catatanmu nggak berubah.</string>
+    <string name="backup_newer">Cadangan ini dari Fleureau yang lebih baru. Perbarui aplikasinya dulu.</string>
+    <string name="backup_restored">Catatanmu udah dipulihkan.</string>
+    <string name="backup_not_restored">Gagal mulihin cadangan. Coba sekali lagi.</string>
+    <string name="backup_ask">Pulihkan cadangan ini?</string>
+    <string name="backup_content">Cadangan tanggal %1$s: %2$d kali minum, %3$d tanaman, dan %4$d catatan ISK.\n\nSemua catatan dan pengaturan di HP ini bakal diganti dengan isi cadangan.</string>
+    <string name="backup_replace">Ganti</string>
+
     <string name="tab_garden">Kebun</string>
     <string name="tab_flares">ISK</string>
 

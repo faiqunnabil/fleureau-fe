@@ -57,7 +57,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 private const val NOTE_LENGTH = 500
-private val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy", indonesian)
+internal val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy", indonesian)
 private val severities = mapOf(1 to R.string.flare_mild, 2 to R.string.flare_medium, 3 to R.string.flare_bad)
 
 @Composable

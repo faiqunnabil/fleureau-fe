@@ -17,12 +17,14 @@ import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Breed
+import io.github.faiqunnabil.fleureau.backup.Backup
 import io.github.faiqunnabil.fleureau.couple.Couple
 import io.github.faiqunnabil.fleureau.couple.Invite
 import io.github.faiqunnabil.fleureau.couple.Partner
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.Flare
 import io.github.faiqunnabil.fleureau.data.Plot
+import io.github.faiqunnabil.fleureau.data.Records
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.garden.Land
 import io.github.faiqunnabil.fleureau.platform.Permission
@@ -74,7 +76,7 @@ class ScreensTest {
         var settings by mutableStateOf(ReminderSettings())
         compose.setContent {
             FleureauTheme {
-                SettingsScreen(settings, { settings = it(settings) }, {}, null, false, {}, {}, {})
+                SettingsScreen(settings, { settings = it(settings) }, {}, null, false, {}, {}, {}, {})
             }
         }
         compose.onNodeWithText("Suara").performScrollTo().performClick()
@@ -179,7 +181,7 @@ class ScreensTest {
     fun `a pinned widget cannot be pinned again`() {
         var pinned by mutableStateOf(false)
         compose.setContent {
-            FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, null, pinned, {}, {}, {}) }
+            FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, null, pinned, {}, {}, {}, {}) }
         }
         compose.onNodeWithText("Pasang widget").assertExists()
         pinned = true
@@ -349,6 +351,20 @@ class ScreensTest {
         )
         compose.onNodeWithText("Belum ada kabar hari ini.").assertExists()
         compose.onNodeWithText("Colek Ben").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `restoring asks first and shows what is in the backup`() {
+        val records = Records(listOf(Drink(at = 1_000, ml = 120)), emptyList(), emptyList(), emptyList(), emptyList())
+        val found = Backup(Instant.parse("2027-01-04T05:00:00Z"), ReminderSettings(), records)
+        var restored = false
+        compose.setContent {
+            FleureauTheme { BackupPanel(BackupTask(found = found), {}, {}, { restored = true }, {}) }
+        }
+        compose.onNodeWithText("Cadangan tanggal 4 Jan 2027: 1 kali minum", substring = true).assertExists()
+        assertFalse(restored)
+        compose.onNodeWithText("Ganti").performClick()
+        assertTrue(restored)
     }
 
     @Test

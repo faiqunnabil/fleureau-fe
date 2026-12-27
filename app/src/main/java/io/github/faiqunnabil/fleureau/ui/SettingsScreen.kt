@@ -76,6 +76,7 @@ fun SettingsScreen(
     onOpenSetup: () -> Unit,
     onPinWidget: () -> Unit,
     onBack: () -> Unit,
+    backup: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -118,6 +119,7 @@ fun SettingsScreen(
                 WideButton(R.string.widget_pin, onClick = onPinWidget)
                 Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
             }
+            backup()
         }
     }
 }

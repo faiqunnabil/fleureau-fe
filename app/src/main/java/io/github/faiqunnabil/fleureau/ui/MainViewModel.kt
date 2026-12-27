@@ -1,10 +1,15 @@
 package io.github.faiqunnabil.fleureau.ui
 
+import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.faiqunnabil.fleureau.AppContainer
 import io.github.faiqunnabil.fleureau.Journal
+import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.Today
+import io.github.faiqunnabil.fleureau.backup.Backup
+import io.github.faiqunnabil.fleureau.backup.NewerBackupException
 import io.github.faiqunnabil.fleureau.couple.Couple
 import io.github.faiqunnabil.fleureau.couple.CoupleResult
 import io.github.faiqunnabil.fleureau.couple.CoupleSync
@@ -13,6 +18,7 @@ import io.github.faiqunnabil.fleureau.data.Flare
 import io.github.faiqunnabil.fleureau.garden.GardenChange
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +44,18 @@ data class MainUiState(
 
 /** What the pairing screen is waiting for, or what went wrong last. */
 data class CoupleTask(val busy: Boolean = false, val problem: CoupleResult? = null)
+
+enum class BackupNotice(@param:StringRes val text: Int) {
+    SAVED(R.string.backup_saved),
+    NOT_SAVED(R.string.backup_not_saved),
+    UNREADABLE(R.string.backup_unreadable),
+    NEWER(R.string.backup_newer),
+    RESTORED(R.string.backup_restored),
+    NOT_RESTORED(R.string.backup_not_restored)
+}
+
+/** [found] was read from a file and waits for a yes. [notice] tells how the last step went. */
+data class BackupTask(val busy: Boolean = false, val found: Backup? = null, val notice: BackupNotice? = null)
 
 class MainViewModel(private val container: AppContainer) : ViewModel() {
     /** Null until the stored settings are read. */
@@ -92,6 +110,44 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         container.scope.launch {
             val result = sync.work()
             _coupleTask.value = CoupleTask(problem = result.takeIf { it != CoupleResult.DONE })
+        }
+    }
+
+    private val _backupTask = MutableStateFlow(BackupTask())
+    val backupTask: StateFlow<BackupTask> = _backupTask
+
+    fun saveBackup(file: Uri) = backUp(BackupNotice.NOT_SAVED) {
+        container.backups.save(file)
+        BackupTask(notice = BackupNotice.SAVED)
+    }
+
+    fun openBackup(file: Uri) = backUp(BackupNotice.UNREADABLE) { BackupTask(found = container.backups.open(file)) }
+
+    fun restoreBackup() {
+        val backup = _backupTask.value.found ?: return
+        backUp(BackupNotice.NOT_RESTORED) {
+            container.backups.restore(backup)
+            undone.value = emptyList()
+            BackupTask(notice = BackupNotice.RESTORED)
+        }
+    }
+
+    fun forgetBackup() {
+        _backupTask.value = BackupTask()
+    }
+
+    private fun backUp(problem: BackupNotice, work: suspend () -> BackupTask) {
+        if (_backupTask.getAndUpdate { BackupTask(busy = true) }.busy) return
+        container.scope.launch {
+            _backupTask.value = try {
+                work()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: NewerBackupException) {
+                BackupTask(notice = BackupNotice.NEWER)
+            } catch (_: Exception) {
+                BackupTask(notice = problem)
+            }
         }
     }
 
