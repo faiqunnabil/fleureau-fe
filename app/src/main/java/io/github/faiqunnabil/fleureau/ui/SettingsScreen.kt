@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,11 +21,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -58,11 +60,15 @@ import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
 private const val TARGET_STEP = 100
 private const val HIGH_TARGET = 3_000
+
+private val hours = DecimalFormat("0.#", DecimalFormatSymbols(indonesian))
 
 private val intervalLabels = mapOf(
     60 to R.string.interval_60,
@@ -169,15 +175,29 @@ private fun TargetPanel(settings: ReminderSettings, onChange: (Int) -> Unit, onF
 private fun IntervalPanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
     Panel {
         Title(R.string.reminder_interval)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ReminderSettings.INTERVALS.forEach { minutes ->
-                FilterChip(
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            ReminderSettings.INTERVALS.forEachIndexed { index, minutes ->
+                val label = stringResource(intervalLabels.getValue(minutes))
+                SegmentedButton(
                     selected = settings.intervalMinutes == minutes,
                     onClick = { onUpdate { it.copy(intervalMinutes = minutes) } },
-                    label = { Text(stringResource(intervalLabels.getValue(minutes))) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    enabled = settings.allows(minutes)
-                )
+                    shape = SegmentedButtonDefaults.itemShape(
+                        index,
+                        ReminderSettings.INTERVALS.size,
+                        MaterialTheme.shapes.medium
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
+                    enabled = settings.allows(minutes),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeBorderColor = Thread.Seam,
+                        inactiveBorderColor = Thread.Seam,
+                        disabledActiveBorderColor = Thread.Seam,
+                        disabledInactiveBorderColor = Thread.Seam
+                    ),
+                    icon = {}
+                ) {
+                    Text(hours.format(minutes / 60.0), Modifier.clearAndSetSemantics {})
+                }
             }
         }
         ReminderSettings.INTERVALS.firstOrNull { !settings.allows(it) }?.let { minutes ->
@@ -357,19 +377,31 @@ private fun QuietHoursPanel(settings: ReminderSettings, onUpdate: ((ReminderSett
     Panel {
         Title(R.string.quiet_hours)
         Hint(R.string.quiet_hours_hint)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TimeButton(R.string.quiet_from, settings.quietStart) { time -> onUpdate { it.copy(quietStart = time) } }
-            TimeButton(R.string.quiet_to, settings.quietEnd) { time -> onUpdate { it.copy(quietEnd = time) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TimeButton(R.string.quiet_from, settings.quietStart, { time ->
+                onUpdate { it.copy(quietStart = time) }
+            }, Modifier.weight(1f))
+            TimeButton(R.string.quiet_to, settings.quietEnd, { time ->
+                onUpdate { it.copy(quietEnd = time) }
+            }, Modifier.weight(1f))
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TimeButton(@StringRes label: Int, time: LocalTime, onPick: (LocalTime) -> Unit) {
+private fun TimeButton(
+    @StringRes label: Int,
+    time: LocalTime,
+    onPick: (LocalTime) -> Unit,
+    modifier: Modifier = Modifier
+) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(onClick = { picking = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text("${stringResource(label)} ${clockFormat.format(time)}")
+    OutlinedButton(onClick = { picking = true }, modifier = modifier, shape = MaterialTheme.shapes.medium) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
+            Text(clockFormat.format(time), style = MaterialTheme.typography.titleMedium)
+        }
     }
     if (picking) {
         val picker = rememberTimePickerState(time.hour, time.minute, is24Hour = true)

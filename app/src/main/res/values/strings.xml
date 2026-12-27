@@ -22,7 +22,7 @@
     <string name="reminder_next">Minum lagi jam</string>
     <string name="reminder_off">Pengingat lagi mati</string>
     <string name="reminder_enabled">Ingetin aku minum</string>
-    <string name="reminder_interval">Ingetin tiap</string>
+    <string name="reminder_interval">Ingetin tiap berapa jam?</string>
     <string name="interval_60">1 jam</string>
     <string name="interval_90">1,5 jam</string>
     <string name="interval_120">2 jam</string>

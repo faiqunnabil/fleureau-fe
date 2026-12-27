@@ -137,9 +137,9 @@ class ScreensTest {
         assertEquals(true, settings.vibration)
         compose.onNodeWithText("Getar").performScrollTo().performClick()
         assertFalse(settings.vibration)
-        compose.onNodeWithText("3 jam").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("3 jam").performScrollTo().performClick()
         assertEquals(180, settings.intervalMinutes)
-        compose.onNodeWithText("4 jam").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithContentDescription("4 jam").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Ingetin aku minum").performScrollTo().performClick()
         listOf("Suara", "Getar", "Notifikasi aja", "Coba sekarang").forEach {
             compose.onNodeWithText(it).performScrollTo().assertIsNotEnabled()
