@@ -50,6 +50,7 @@ class CoupleSyncTest {
     private var answer: suspend (path: String, body: JSONObject?) -> JSONObject = { _, _ -> JSONObject() }
     private val pokes = mutableListOf<String?>()
     private val partners = mutableListOf<Partner>()
+    private var pushAddress: String? = null
     private lateinit var store: CoupleStore
     private lateinit var sync: CoupleSync
 
@@ -62,7 +63,10 @@ class CoupleSyncTest {
             calls += path to body
             answer(path, body)
         }
-        sync = CoupleSync(store, api, garden, flowOf(ownDay), partners::add, { pokes += it?.name }, { now })
+        sync =
+            CoupleSync(store, api, garden, flowOf(ownDay), partners::add, {
+                pokes += it?.name
+            }, { pushAddress }, { now })
     }
 
     @After
@@ -133,6 +137,19 @@ class CoupleSyncTest {
         assertEquals("Ana", status.getString("name"))
         val sent = setOf("status", "couple", "since", "merge", "plots")
         assertEquals(sent, calls.single().second!!.keys().asSequence().toSet())
+    }
+
+    @Test
+    fun `only a partner's server learns how to wake the phone`() = runBlocking {
+        pushAddress = "fid"
+        store.update { it.copy(name = "Ana", token = "t") }
+        answer = { _, _ -> reply(couple = null) }
+        sync.sync()
+        assertFalse(calls.last().second!!.has("push_token"))
+        pair()
+        answer = { _, _ -> reply() }
+        sync.sync()
+        assertEquals("fid", calls.last().second!!.getString("push_token"))
     }
 
     @Test

@@ -23,7 +23,7 @@ enum class CoupleResult { DONE, OFFLINE, WRONG_CODE, TOO_SOON, FAILED }
 
 /**
  * Keeps this phone and the partner's phone up to date through the server. Without a partner nothing is sent.
- * [ownDay] is all that is ever told about the owner, besides the garden.
+ * [ownDay] is all that is ever told about the owner, besides the garden. [pushAddress] lets the server wake the phone.
  */
 class CoupleSync(
     private val store: CoupleStore,
@@ -32,6 +32,7 @@ class CoupleSync(
     private val ownDay: Flow<Partner>,
     private val onPartner: suspend (Partner) -> Unit = {},
     private val onPoke: suspend (Partner?) -> Unit = {},
+    private val pushAddress: suspend () -> String? = { null },
     private val now: () -> Instant = Instant::now
 ) {
     private val mutex = Mutex()
@@ -101,6 +102,7 @@ class CoupleSync(
             .put("since", if (couple.merging) 0 else couple.rev)
             .put("merge", couple.merging)
             .put("plots", JSONArray(sent.map { json(it.month, it.cell, plots[it.month to it.cell]) }))
+        if (couple.paired) pushAddress()?.let { body.put("push_token", it) }
         val answer = api.call("POST", "sync", token, body)
 
         val id = answer.longOrNull("couple")

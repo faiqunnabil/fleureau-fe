@@ -12,12 +12,12 @@ val keystoreProperties =
         if (keystoreFile.exists()) keystoreFile.inputStream().use(::load)
     }
 
-val serverUrl =
-    Properties()
-        .apply {
-            val file = rootProject.file("server.properties")
-            if (file.exists()) file.inputStream().use(::load)
-        }.getProperty("url", "")
+val serverProperties =
+    Properties().apply {
+        val file = rootProject.file("server.properties")
+        if (file.exists()) file.inputStream().use(::load)
+    }
+val serverUrl: String = serverProperties.getProperty("url", "")
 
 android {
     namespace = "io.github.faiqunnabil.fleureau"
@@ -35,6 +35,10 @@ android {
         versionCode = 10
         versionName = "0.8.0"
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
+        listOf("project", "app", "key", "sender").forEach {
+            val value = serverProperties.getProperty("firebase.$it", "")
+            buildConfigField("String", "FIREBASE_${it.uppercase()}", "\"$value\"")
+        }
         manifestPlaceholders["cleartext"] = serverUrl.startsWith("http://")
     }
 
@@ -119,7 +123,12 @@ dependencies {
     implementation(libs.work.runtime)
     implementation(libs.room.runtime)
     implementation(libs.coroutines.android)
+    implementation(libs.firebase.messaging)
     ksp(libs.room.compiler)
+
+    constraints {
+        implementation(libs.fragment) { because("Firebase brings 1.1.0, which breaks activity results") }
+    }
 
     debugImplementation(libs.compose.ui.test.manifest)
 

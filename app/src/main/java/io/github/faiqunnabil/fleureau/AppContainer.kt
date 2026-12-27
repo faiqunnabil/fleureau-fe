@@ -12,6 +12,7 @@ import io.github.faiqunnabil.fleureau.couple.CoupleStore
 import io.github.faiqunnabil.fleureau.couple.CoupleSync
 import io.github.faiqunnabil.fleureau.couple.HttpCoupleApi
 import io.github.faiqunnabil.fleureau.couple.Partner
+import io.github.faiqunnabil.fleureau.couple.Push
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.FleureauDatabase
 import io.github.faiqunnabil.fleureau.data.ReminderStore
@@ -117,7 +118,8 @@ class AppContainer(context: Context) {
             onPoke = { partner ->
                 val asleep = ReminderSchedule(store.settings.first()).isQuiet(LocalTime.now())
                 notifier.postPoke(partner, quiet = asleep)
-            }
+            },
+            pushAddress = Push::address
         )
     }
 

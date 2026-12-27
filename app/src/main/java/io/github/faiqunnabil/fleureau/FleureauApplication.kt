@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import io.github.faiqunnabil.fleureau.couple.CoupleSync
+import io.github.faiqunnabil.fleureau.couple.Push
 import io.github.faiqunnabil.fleureau.couple.SyncWorker
 import io.github.faiqunnabil.fleureau.widget.DrinkWidget
 import kotlinx.coroutines.flow.collectLatest
@@ -17,6 +18,7 @@ class FleureauApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Push.start(this)
         container = AppContainer(this)
         container.notifier.createChannels()
         container.scope.launch { container.coordinator.reconcile() }
@@ -34,6 +36,7 @@ class FleureauApplication : Application() {
         container.scope.launch {
             paired.collectLatest { paired ->
                 SyncWorker.regularly(this@FleureauApplication, paired)
+                Push.listen(paired)
                 if (paired) container.unsent.collect { SyncWorker.soon(this@FleureauApplication) }
             }
         }

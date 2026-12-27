@@ -100,6 +100,7 @@
         <item>Nama panggilan dan hewanmu</item>
         <item>Minummu hari ini: jumlah, target, streak, dan jam terakhir</item>
         <item>Isi kebunmu</item>
+        <item>Penanda HP-mu dari Google, biar colekan langsung sampai</item>
     </string-array>
     <string name="couple_not_sent">Catatan ISK dan riwayat minummu nggak dikirim.</string>
     <string name="couple_ask_garden">Kebunnya jadi gimana?</string>
