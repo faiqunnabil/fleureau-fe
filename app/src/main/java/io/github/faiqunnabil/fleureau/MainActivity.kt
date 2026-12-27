@@ -42,7 +42,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
-import io.github.faiqunnabil.fleureau.ui.BackupPanel
 import io.github.faiqunnabil.fleureau.ui.CoupleScreen
 import io.github.faiqunnabil.fleureau.ui.FlareEditScreen
 import io.github.faiqunnabil.fleureau.ui.FlaresScreen
@@ -58,7 +57,6 @@ import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
 import io.github.faiqunnabil.fleureau.ui.SummaryScreen
 import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
-import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -72,13 +70,6 @@ class MainActivity : ComponentActivity() {
         val blocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         if (!granted && blocked) Permission.NOTIFICATIONS.openSettings(this)
-    }
-
-    private val saveBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
-        it?.let(viewModel::saveBackup)
-    }
-    private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) {
-        it?.let(viewModel::openBackup)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -233,20 +224,7 @@ class MainActivity : ComponentActivity() {
                 widgetPinned = widgetPinned,
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onPinWidget = ::pinWidget,
-                onBack = {
-                    viewModel.forgetBackup()
-                    onBack()
-                },
-                backup = {
-                    val task by viewModel.backupTask.collectAsStateWithLifecycle()
-                    BackupPanel(
-                        task,
-                        onSave = { saveBackup.launch("fleureau-${LocalDate.now()}.json") },
-                        onOpen = { openBackup.launch(arrayOf("*/*")) },
-                        onRestore = viewModel::restoreBackup,
-                        onDismiss = viewModel::forgetBackup
-                    )
-                }
+                onBack = onBack
             )
 
             Page.ANIMALS -> AnimalScreen(
