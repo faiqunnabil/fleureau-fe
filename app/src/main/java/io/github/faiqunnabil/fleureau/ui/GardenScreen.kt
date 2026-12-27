@@ -79,8 +79,10 @@ import kotlinx.coroutines.withContext
 private val SPACE_FOR_TOOLS = 300.dp
 private val SMALLEST_GARDEN = 380.dp
 private const val DISABLED = .4f
+private const val DAYS_TO_LOOK_BACK = 7
 internal val indonesian: Locale = Locale.forLanguageTag("id")
 private val monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", indonesian)
+private val monthName = DateTimeFormatter.ofPattern("MMMM", indonesian)
 
 @Composable
 fun GardenScreen(
@@ -89,6 +91,7 @@ fun GardenScreen(
     lastChange: GardenChange?,
     onChange: (Int, GardenItem?) -> Unit,
     onUndo: () -> Unit,
+    onSavePicture: ((GardenCard) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val thisMonth = YearMonth.from(journal.progress.today)
@@ -108,13 +111,25 @@ fun GardenScreen(
     var removing by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf(false) }
 
+    val names = pets.mapNotNull { it.name }
+    val card = GardenCard(
+        title = gardenTitle(names) ?: stringResource(R.string.garden_mine),
+        month = monthFormat.format(month),
+        plots = plots,
+        pets = pets
+    )
+    val finished = thisMonth.minusMonths(1).takeIf {
+        editable && it in months && journal.progress.today.dayOfMonth <= DAYS_TO_LOOK_BACK
+    }
+
     BoxWithConstraints(modifier.fillMaxSize().linen().safeDrawingPadding()) {
         val height = (maxHeight - SPACE_FOR_TOOLS).coerceAtLeast(SMALLEST_GARDEN)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            MonthBar(month, months, pets.mapNotNull { it.name }, plots.size) { shownMonth = it }
+            MonthBar(month, months, names, plots.size) { shownMonth = it }
+            finished?.let { FinishedMonth(it) { shownMonth = it } }
             Earnings(journal.progress.streak, wallet)
             GardenView(
                 land = land,
@@ -149,6 +164,11 @@ fun GardenScreen(
                     )
                 }
             }
+            if (onSavePicture != null && card.lands.isNotEmpty()) {
+                Box(Modifier.padding(horizontal = 12.dp)) {
+                    WideButton(R.string.garden_save_picture) { onSavePicture(card) }
+                }
+            }
         }
     }
     if (choosing) {
@@ -166,6 +186,34 @@ fun GardenScreen(
 }
 
 @Composable
+private fun gardenTitle(owners: List<String>): String? =
+    if (owners.size == 2) stringResource(R.string.garden_together, owners[0], owners[1]) else null
+
+/** Leads to last month's garden while the new one is still young. */
+@Composable
+private fun FinishedMonth(month: YearMonth, onShow: () -> Unit) {
+    Surface(
+        onClick = onShow,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = Thread.PaleLavender
+    ) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            Arrangement.spacedBy(8.dp),
+            Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(R.string.garden_finished, monthName.format(month)),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
 private fun MonthBar(
     month: YearMonth,
     months: List<YearMonth>,
@@ -178,7 +226,7 @@ private fun MonthBar(
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
             Text(
-                if (owners.size == 2) stringResource(R.string.garden_together, owners[0], owners[1]) else name,
+                gardenTitle(owners) ?: name,
                 Modifier.semantics { heading() },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

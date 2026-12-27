@@ -3,8 +3,10 @@ package io.github.faiqunnabil.fleureau
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -12,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,11 +44,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
+import io.github.faiqunnabil.fleureau.platform.saveToGallery
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
 import io.github.faiqunnabil.fleureau.ui.CoupleScreen
 import io.github.faiqunnabil.fleureau.ui.FlareEditScreen
 import io.github.faiqunnabil.fleureau.ui.FlaresScreen
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
+import io.github.faiqunnabil.fleureau.ui.GardenCard
 import io.github.faiqunnabil.fleureau.ui.GardenScreen
 import io.github.faiqunnabil.fleureau.ui.HistoryScreen
 import io.github.faiqunnabil.fleureau.ui.HomeScreen
@@ -56,13 +61,20 @@ import io.github.faiqunnabil.fleureau.ui.Pet
 import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
 import io.github.faiqunnabil.fleureau.ui.SummaryScreen
+import io.github.faiqunnabil.fleureau.ui.paint
 import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
+import java.io.IOException
+import java.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels {
         viewModelFactory { initializer { MainViewModel(container) } }
     }
+    private var savingPicture: Job? = null
     private var widgetPinned by mutableStateOf(false)
     private var missing by mutableStateOf(emptySet<Permission>())
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -182,7 +194,8 @@ class MainActivity : ComponentActivity() {
                 pets = pets,
                 lastChange = viewModel.lastChange.collectAsStateWithLifecycle().value,
                 onChange = viewModel::changeGarden,
-                onUndo = viewModel::undoGarden
+                onUndo = viewModel::undoGarden,
+                onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null
             )
 
             Page.HISTORY -> HistoryScreen(
@@ -263,6 +276,26 @@ class MainActivity : ComponentActivity() {
     private fun pinWidget() {
         lifecycleScope.launch {
             GlanceAppWidgetManager(this@MainActivity).requestPinGlanceAppWidget(DrinkWidgetReceiver::class.java)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun savePicture(card: GardenCard) {
+        if (savingPicture?.isActive == true) return
+        savingPicture = lifecycleScope.launch {
+            try {
+                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity) }
+                val uri =
+                    withContext(Dispatchers.IO) {
+                        saveToGallery(picture, "Fleureau ${card.month} ${Instant.now().epochSecond}")
+                    }
+                Toast.makeText(this@MainActivity, R.string.garden_picture_saved, Toast.LENGTH_LONG).show()
+                val share = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                startActivity(Intent.createChooser(share, null))
+            } catch (_: IOException) {
+                Toast.makeText(this@MainActivity, R.string.garden_picture_failed, Toast.LENGTH_LONG).show()
+            }
         }
     }
 

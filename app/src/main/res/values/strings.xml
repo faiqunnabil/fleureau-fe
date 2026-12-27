@@ -145,7 +145,12 @@
 
     <string name="garden_older">Kebun bulan sebelumnya</string>
     <string name="garden_newer">Kebun bulan berikutnya</string>
-    <string name="garden_album">Kebun bulan lalu udah jadi kenang-kenangan, cuma bisa dilihat &lt;3</string>
+    <string name="garden_album">Kebun bulan lalu udah jadi kenang-kenangan. Nggak bisa diubah lagi, tapi bisa disimpan &lt;3</string>
+    <string name="garden_finished">Kebun %1$s udah jadi kenang-kenangan. Simpan gambarnya, yuk!</string>
+    <string name="garden_save_picture">Simpan &amp; bagikan gambar</string>
+    <string name="garden_picture_saved">Udah disimpan di galeri, album Fleureau.</string>
+    <string name="garden_picture_failed">Gambarnya gagal disimpan. Cek memori HP kamu, terus coba lagi ya.</string>
+    <string name="garden_mine">Kebunku</string>
     <string name="garden_together">Kebun %1$s &amp; %2$s</string>
     <string name="garden_together_plots">%1$s, udah %2$d petak keisi</string>
     <string name="garden_streak">hari streak</string>

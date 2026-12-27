@@ -191,7 +191,7 @@ class ScreensTest {
     fun `a shared garden carries both names`() {
         val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()), listOf(Plot("2027-03", 0, "PINE", 1)))
         val pets = listOf("Ana", "Ben").map { Pet(Animal(Breed.BENGAL), it) }
-        compose.setContent { FleureauTheme { GardenScreen(journal, pets, null, { _, _ -> }, {}) } }
+        compose.setContent { FleureauTheme { GardenScreen(journal, pets, null, { _, _ -> }, {}, null) } }
         compose.onNodeWithText("Kebun Ana & Ben").assertIsDisplayed()
         compose.onNodeWithText("Maret 2027, udah 1 petak keisi").assertIsDisplayed()
     }
@@ -203,7 +203,7 @@ class ScreensTest {
         val changes = mutableListOf<Pair<Int, GardenItem?>>()
         compose.setContent {
             FleureauTheme {
-                GardenScreen(journal, emptyList(), null, { cell, item -> changes += cell to item }, {})
+                GardenScreen(journal, emptyList(), null, { cell, item -> changes += cell to item }, {}, null)
             }
         }
         compose.onNodeWithContentDescription("Baris 1, petak 2: kosong").performClick()
@@ -219,6 +219,24 @@ class ScreensTest {
         compose.onNodeWithContentDescription("Kebun bulan sebelumnya").performScrollTo().performClick()
         compose.onNodeWithText("Februari 2027").assertIsDisplayed()
         compose.onNodeWithContentDescription("Baris 1, petak 1: Cemara").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a new month leads to the finished garden and its picture`() {
+        val today = LocalDate.of(2027, 3, 7)
+        val plots = listOf(Plot("2027-02", 0, "PINE", 1), Plot("2027-02", 7, "PINE", 1))
+        val pets = listOf(Pet(Animal(Breed.BENGAL), "Ana"), Pet(Animal(Breed.SPHYNX), "Ben"))
+        val cards = mutableListOf<GardenCard>()
+        compose.setContent {
+            FleureauTheme {
+                GardenScreen(Journal(Progress(today, emptyMap()), plots), pets, null, { _, _ -> }, {}, cards::add)
+            }
+        }
+        compose.onNodeWithText("Simpan & bagikan gambar").assertDoesNotExist()
+        compose.onNodeWithText("Kebun Februari udah jadi", substring = true).performClick()
+        compose.onNodeWithText("Simpan & bagikan gambar").performScrollTo().performClick()
+        assertEquals(listOf(GardenCard("Kebun Ana & Ben", "Februari 2027", plots, pets)), cards)
+        assertEquals(listOf(Land.FIELD, Land.RIVERSIDE), cards.single().lands)
     }
 
     @Test
@@ -253,7 +271,7 @@ class ScreensTest {
         compose.setContent {
             FleureauTheme {
                 val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()), plots)
-                GardenScreen(journal, emptyList(), null, { cell, _ -> changes += cell }, {})
+                GardenScreen(journal, emptyList(), null, { cell, _ -> changes += cell }, {}, null)
             }
         }
         compose.onNodeWithContentDescription("Lahan berikutnya").performScrollTo().performClick()
