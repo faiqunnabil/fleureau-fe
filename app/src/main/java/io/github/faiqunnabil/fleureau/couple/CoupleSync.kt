@@ -5,6 +5,7 @@ import io.github.faiqunnabil.fleureau.data.Plot
 import io.github.faiqunnabil.fleureau.data.PlotNews
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.time.DateTimeException
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 private const val PLOTS_PER_CALL = 500
@@ -146,6 +148,10 @@ class CoupleSync(
             }
         } catch (_: IOException) {
             CoupleResult.OFFLINE
+        } catch (_: JSONException) {
+            CoupleResult.FAILED
+        } catch (_: DateTimeException) {
+            CoupleResult.FAILED
         }
     }
 

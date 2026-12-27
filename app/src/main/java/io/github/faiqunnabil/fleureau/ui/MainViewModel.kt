@@ -17,8 +17,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
@@ -64,10 +65,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     /** Keeps the partner's day fresh while the app is on screen. */
     suspend fun stayInTouch() {
         val sync = container.couple ?: return
-        while (true) {
-            sync.sync()
-            val waiting = sync.couple.first().let { !it.paired && it.invite != null }
-            delay(if (waiting) 3_000 else 30_000)
+        sync.couple.map { !it.paired && it.invite != null }.distinctUntilChanged().collectLatest { waiting ->
+            while (true) {
+                sync.sync()
+                delay(if (waiting) 3_000 else 30_000)
+            }
         }
     }
 

@@ -173,6 +173,19 @@ class CoupleSyncTest {
     }
 
     @Test
+    fun `a broken answer changes nothing`() = runBlocking {
+        pair()
+        val before = store.couple.first()
+        val ages = ownDay.toJson().put("name", "Ben").put("day_ends_at", Long.MAX_VALUE)
+        listOf(JSONObject(), reply().put("plots", "none"), reply().put("partner", ages)).forEach { broken ->
+            answer = { _, _ -> broken }
+            sync.sync()
+            assertNull(store.couple.first().partner)
+        }
+        assertEquals(before.token, store.couple.first().token)
+    }
+
+    @Test
     fun `a big garden goes out in parts`() = runBlocking {
         pair()
         (1..12).forEach { month ->
