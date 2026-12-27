@@ -4,9 +4,11 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.widget.FrameLayout
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -33,9 +35,7 @@ class TakeoverOverlay(private val context: Context) {
         if (farewell != null) hide()
         if (view != null) return
         val owner = Owner()
-        val content = ComposeView(context).apply {
-            setViewTreeLifecycleOwner(owner)
-            setViewTreeSavedStateRegistryOwner(owner)
+        val screen = ComposeView(context).apply {
             setContent {
                 FleureauTheme {
                     TakeoverScreen(
@@ -49,6 +49,14 @@ class TakeoverOverlay(private val context: Context) {
                     )
                 }
             }
+        }
+        val content = object : FrameLayout(context) {
+            override fun dispatchKeyEvent(event: KeyEvent) =
+                context.container.ringer.hush(event) || super.dispatchKeyEvent(event)
+        }.apply {
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            addView(screen)
         }
         try {
             windows.addView(content, layout())

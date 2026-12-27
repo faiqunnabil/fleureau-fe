@@ -2,7 +2,6 @@ package io.github.faiqunnabil.fleureau.platform
 
 import android.content.Context
 import android.content.Intent
-import android.media.AudioManager
 import android.util.Log
 import androidx.core.content.ContextCompat
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
@@ -16,7 +15,8 @@ import kotlinx.coroutines.flow.asStateFlow
 data class Ring(val id: Long, val settings: ReminderSettings, val fullScreen: Boolean, val trial: Boolean)
 
 /** The single source of truth for what is ringing. [ReminderService] and [TakeoverActivity] follow it. */
-class RingController(private val context: Context, private val notifier: ReminderNotifier) : ReminderPresenter {
+class RingController(private val context: Context, private val notifier: ReminderNotifier, private val ringer: Ringer) :
+    ReminderPresenter {
     private val ring = MutableStateFlow<Ring?>(null)
     val current: StateFlow<Ring?> = ring.asStateFlow()
 
@@ -30,8 +30,7 @@ class RingController(private val context: Context, private val notifier: Reminde
     }
 
     private fun show(settings: ReminderSettings, trial: Boolean) {
-        val inCall = Ringer.inCall(context.getSystemService(AudioManager::class.java).mode)
-        val fullScreen = settings.mode == ReminderMode.FULL_SCREEN && !inCall
+        val fullScreen = settings.mode == ReminderMode.FULL_SCREEN && !ringer.inCall()
         ring.value = Ring(System.nanoTime(), settings, fullScreen, trial)
         try {
             ContextCompat.startForegroundService(context, Intent(context, ReminderService::class.java))

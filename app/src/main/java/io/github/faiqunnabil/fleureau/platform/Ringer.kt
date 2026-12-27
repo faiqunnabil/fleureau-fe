@@ -9,11 +9,12 @@ import android.media.MediaPlayer
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Log
+import android.view.KeyEvent
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.io.IOException
 
-/** Plays the water chime and vibrates until [stop]. */
+/** Plays the water chime and vibrates until [stop]. Call from the main thread. */
 class Ringer(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val vibrator = context.getSystemService(Vibrator::class.java)
@@ -25,16 +26,28 @@ class Ringer(private val context: Context) {
         .setAudioAttributes(alarmAudio)
         .build()
     private var player: MediaPlayer? = null
+    private var ringing = false
 
     fun start(settings: ReminderSettings) {
         stop()
-        if (inCall(audio.mode)) return
+        if (inCall()) return
+        ringing = settings.sound || settings.vibration
         val filter = context.getSystemService(NotificationManager::class.java).currentInterruptionFilter
         if (settings.sound && isAudible(audio.ringerMode, filter)) play()
         if (settings.vibration) vibrate()
     }
 
+    fun inCall(): Boolean = inCall(audio.mode)
+
+    /** A volume button silences the reminder instead of changing the volume. Returns whether [event] is used up. */
+    fun hush(event: KeyEvent): Boolean {
+        if (event.action != KeyEvent.ACTION_DOWN || event.keyCode !in VOLUME_KEYS) return false
+        if (event.repeatCount > 0) return true
+        return ringing.also { if (it) stop() }
+    }
+
     fun stop() {
+        ringing = false
         player?.release()
         player = null
         audio.abandonAudioFocusRequest(focus)
@@ -63,6 +76,8 @@ class Ringer(private val context: Context) {
 
     companion object {
         private const val TAG = "Ringer"
+        private val VOLUME_KEYS =
+            setOf(KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_MUTE)
         private val VIBRATION_PATTERN = longArrayOf(0, 180, 160, 180, 2480)
 
         fun isAudible(ringerMode: Int, interruptionFilter: Int): Boolean =

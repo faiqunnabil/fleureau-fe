@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -45,6 +46,9 @@ class TakeoverActivity : ComponentActivity() {
             if (!answered) finish()
         }
     }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent) =
+        container.ringer.hush(event) || super.onKeyDown(keyCode, event)
 
     @Suppress("DEPRECATION")
     private fun showOverLockScreen() {
