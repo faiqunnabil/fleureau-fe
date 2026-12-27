@@ -322,7 +322,7 @@
     <string name="permission_alarm">Alarm tepat waktu</string>
     <string name="permission_alarm_hint">Supaya bunyinya pas di jamnya.</string>
     <string name="permission_lock_screen">Muncul di layar kunci</string>
-    <string name="permission_lock_screen_hint">Supaya tetap kelihatan waktu HP terkunci.</string>
+    <string name="permission_lock_screen_hint">Supaya layarnya nyala dan penuh waktu HP terkunci. Kalau di halaman yang kebuka ada \"Tampilkan di layar kunci\" dan \"Tampilkan jendela pop-up saat berjalan di latar belakang\", nyalain dua-duanya.</string>
     <string name="permission_battery">Bebas dari hemat baterai</string>
     <string name="permission_battery_hint">Supaya aplikasi nggak dimatikan di belakang layar.</string>
 
