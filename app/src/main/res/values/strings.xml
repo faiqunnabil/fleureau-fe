@@ -26,6 +26,10 @@
         <item>Siang-siang gini enaknya minum air (^_^)</item>
         <item>Lagi sibuk ya? Minum dulu bentar yuk</item>
     </string-array>
+    <string-array name="takeover_afternoon">
+        <item>Udah sore, minum dulu biar seger (^o^)/</item>
+        <item>Sore-sore santai, sambil minum yuk &lt;3</item>
+    </string-array>
     <string-array name="takeover_evening">
         <item>Udah malam, minum dulu yuk &lt;3</item>
         <item>Sambil santai, minum dulu yuk (^_^)</item>
