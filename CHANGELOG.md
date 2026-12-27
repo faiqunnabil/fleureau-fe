@@ -14,6 +14,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - A volume button silences a reminder that is ringing
 - The sound setting says that it follows the alarm volume and stays quiet while the phone is silenced
+- The advice on when to see a doctor stands out from the other cards and reads as a list
+- Shorter explanations throughout the app
 
 ### Fixed
 
