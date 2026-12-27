@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.ui
 
+import android.content.res.Resources
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +52,7 @@ import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderEngine
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.time.LocalTime
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -62,6 +65,7 @@ private val SCREEN_ON = 30.seconds
  * The animal that will not move until you drink.
  *
  * [onAnswer] fires at most once, on the tap. [onDone] fires after the goodbye message.
+ * An answer while [isTrial] promises nothing, since nothing is stored.
  */
 @Composable
 fun TakeoverScreen(
@@ -69,10 +73,13 @@ fun TakeoverScreen(
     onAnswer: (ReminderAction) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    now: () -> LocalTime = LocalTime::now
+    isTrial: () -> Boolean = { false },
+    now: () -> ZonedDateTime = ZonedDateTime::now
 ) {
     var time by remember { mutableStateOf(now()) }
     var answer by remember { mutableStateOf<ReminderAction?>(null) }
+    var goodbye by remember { mutableStateOf("") }
+    val resources = LocalResources.current
     val currentOnDone by rememberUpdatedState(onDone)
     val currentNow by rememberUpdatedState(now)
 
@@ -92,28 +99,20 @@ fun TakeoverScreen(
 
     val choose = { action: ReminderAction ->
         if (answer == null) {
+            goodbye = resources.goodbye(action, isTrial(), settings, now())
             answer = action
             onAnswer(action)
         }
     }
-    val message = when (answer) {
-        null -> stringResource(R.string.takeover_ask)
-
-        ReminderAction.DRANK -> stringResource(R.string.takeover_drank)
-
-        ReminderAction.CLOSE -> stringResource(R.string.takeover_closed)
-
-        ReminderAction.SNOOZE -> stringResource(
-            R.string.takeover_snoozed,
-            clockFormat.format(time.plus(ReminderEngine.RING_GAP))
-        )
-    }
+    val message = if (answer == null) stringResource(R.string.takeover_ask) else goodbye
 
     BoxWithConstraints(modifier.fillMaxSize().linen()) {
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Header(time, answer == null, { choose(ReminderAction.CLOSE) }, Modifier.safeDrawingPadding())
+                    Header(time.toLocalTime(), answer == null, {
+                        choose(ReminderAction.CLOSE)
+                    }, Modifier.safeDrawingPadding())
                     Spacer(Modifier.weight(1f))
                     Lounger(settings.animal, answer, Modifier.fillMaxWidth().weight(4f, fill = false))
                 }
@@ -122,7 +121,9 @@ fun TakeoverScreen(
         } else {
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f)) {
-                    Header(time, answer == null, { choose(ReminderAction.CLOSE) }, Modifier.safeDrawingPadding())
+                    Header(time.toLocalTime(), answer == null, {
+                        choose(ReminderAction.CLOSE)
+                    }, Modifier.safeDrawingPadding())
                 }
                 Box {
                     Answers(settings.portionMl, message, answer, choose, Modifier.fillMaxWidth().padding(top = 56.dp))
@@ -135,6 +136,24 @@ fun TakeoverScreen(
                 }
             }
         }
+    }
+}
+
+private fun Resources.goodbye(
+    action: ReminderAction,
+    trial: Boolean,
+    settings: ReminderSettings,
+    now: ZonedDateTime
+): String {
+    if (trial) return getString(R.string.takeover_tried)
+    return when (action) {
+        ReminderAction.DRANK -> getString(R.string.takeover_drank)
+
+        ReminderAction.CLOSE -> getString(R.string.takeover_closed)
+
+        ReminderAction.SNOOZE -> ReminderEngine(settings, now.zone).snoozedUntil(now.toInstant())
+            ?.let { getString(R.string.takeover_snoozed, clockFormat.format(it.atZone(now.zone))) }
+            ?: getString(R.string.takeover_bedtime)
     }
 }
 

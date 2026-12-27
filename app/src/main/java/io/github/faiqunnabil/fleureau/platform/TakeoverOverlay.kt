@@ -44,7 +44,8 @@ class TakeoverOverlay(private val context: Context) {
                             farewell = CompletableDeferred()
                             context.container.run { scope.launch { answer(action) } }
                         },
-                        onDone = { farewell?.complete(Unit) }
+                        onDone = { farewell?.complete(Unit) },
+                        isTrial = { context.container.rings.current.value?.trial == true }
                     )
                 }
             }

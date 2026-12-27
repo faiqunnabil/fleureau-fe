@@ -83,6 +83,14 @@ class ReminderEngineTest {
     }
 
     @Test
+    fun `a snooze promises the time it really comes back`() {
+        assertEquals(at("14:12"), engine.snoozedUntil(at("14:02")))
+        assertEquals(at("15:00"), engine.snoozedUntil(at("14:55")))
+        assertEquals(at("21:59"), engine.snoozedUntil(at("21:49")))
+        assertNull(engine.snoozedUntil(at("21:50")))
+    }
+
+    @Test
     fun `a snooze never rings inside quiet hours`() {
         val step = engine.onAlarm(Pending(at("21:00"), attempt = 0, dueAt = at("22:01")), at("22:01"), null)
         assertEquals(Signal.STOP, step.signal)

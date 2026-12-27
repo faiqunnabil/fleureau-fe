@@ -2,6 +2,8 @@ package io.github.faiqunnabil.fleureau.ui
 
 import android.app.Application
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,7 +34,7 @@ import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
+import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,7 +56,7 @@ class ScreensTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             FleureauTheme {
-                TakeoverScreen(ReminderSettings(), answers::add, { done++ }, now = { LocalTime.of(14, 0) })
+                TakeoverScreen(ReminderSettings(), answers::add, { done++ }, now = { at("14:00") })
             }
         }
         compose.onNodeWithText("14.00").assertIsDisplayed()
@@ -67,6 +69,33 @@ class ScreensTest {
         assertEquals(listOf(ReminderAction.SNOOZE), answers)
         assertEquals(1, done)
     }
+
+    @Test
+    fun `a snooze names the next slot or bedtime and a trial promises nothing`() {
+        var trial = false
+        var now = at("14:55")
+        var round by mutableIntStateOf(0)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            FleureauTheme {
+                key(round) { TakeoverScreen(ReminderSettings(), {}, {}, isTrial = { trial }, now = { now }) }
+            }
+        }
+        fun snooze(goodbye: String) {
+            compose.onNodeWithText("Bentar, 10 menit lagi").performClick()
+            compose.mainClock.advanceTimeBy(500)
+            compose.onNodeWithText(goodbye).assertIsDisplayed()
+            round++
+            compose.mainClock.advanceTimeBy(500)
+        }
+        snooze("Oke, aku balik lagi jam 15.00 ya (-_-)zzZ")
+        now = at("21:55")
+        snooze("Udah masuk jam tidur. Besok lagi ya (-_-)zzZ")
+        trial = true
+        snooze("Ini cuma coba-coba, jadi nggak ada yang kecatat ya (^_^)")
+    }
+
+    private fun at(time: String) = ZonedDateTime.parse("2027-01-04T$time:00+07:00")
 
     @Test
     fun `sound and vibration have their own switches`() {

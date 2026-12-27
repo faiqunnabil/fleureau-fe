@@ -35,7 +35,8 @@ class TakeoverActivity : ComponentActivity() {
                         answered = true
                         container.run { scope.launch { answer(action) } }
                     },
-                    onDone = ::finish
+                    onDone = ::finish,
+                    isTrial = { container.rings.current.value?.trial == true }
                 )
             }
         }

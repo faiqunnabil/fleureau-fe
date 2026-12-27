@@ -12,6 +12,8 @@
     <string name="takeover_ask">Aku nggak minggir sebelum kamu minum &gt;:3</string>
     <string name="takeover_drank">Yeay, makasih &lt;3 Aku minggir dulu ya.</string>
     <string name="takeover_snoozed">Oke, aku balik lagi jam %1$s ya (-_-)zzZ</string>
+    <string name="takeover_bedtime">Udah masuk jam tidur. Besok lagi ya (-_-)zzZ</string>
+    <string name="takeover_tried">Ini cuma coba-coba, jadi nggak ada yang kecatat ya (^_^)</string>
     <string name="takeover_closed">Yah, belum kecatat minum nih (._.)</string>
     <string name="takeover_snooze">Bentar, 10 menit lagi</string>
     <string name="takeover_close">Tutup tanpa mencatat</string>
