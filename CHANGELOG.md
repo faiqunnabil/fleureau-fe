@@ -4,6 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
+### Added
+
+- The garden of any month as a picture, saved to the gallery and ready to share (Android 10 or newer)
+- A reminder of the finished garden in the first week of a new month
+
 ## [0.7.1] - 2026-12-27
 
 ### Removed

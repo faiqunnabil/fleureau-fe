@@ -10,6 +10,7 @@ The name joins the French *fleur* (flower) and *eau* (water). The app's language
 - Splits a daily target into equal portions of at most 350 ml, and blocks rhythms that would need more at once.
 - Logs drinks from the reminder, the app, or a home screen widget, and shows the day so far.
 - Turns reached targets and points into a garden: 15 flowers and 32 objects on three lands, placed freely, one garden per month.
+- Saves the garden of any month as a picture and offers to share it (Android 10 or newer).
 - Charts days, weeks and months, and lists the reminders that are missed most.
 - Keeps an optional symptom diary with a summary to show to a doctor. It never leaves the phone.
 - Offers 10 cat and 6 hamster breeds, 75 looks in total, for you and your partner.
