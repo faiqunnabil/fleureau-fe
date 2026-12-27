@@ -36,8 +36,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -152,10 +154,20 @@ private fun FlareDetails(flare: Flare, modifier: Modifier = Modifier) {
 
 @Composable
 private fun DoctorAdvice() {
-    Panel {
+    Panel(color = Thread.PaleRose, seam = Thread.Rose) {
         Title(R.string.advice_title)
-        Text(stringResource(R.string.advice_soon), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.advice_now), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.advice_now),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.labelLarge
+        )
+        Text(stringResource(R.string.advice_soon), style = MaterialTheme.typography.labelLarge)
+        stringArrayResource(R.array.advice_signs).forEach { sign ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("\u2022", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium)
+                Text(sign, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         Hint(R.string.advice_source)
     }
 }
