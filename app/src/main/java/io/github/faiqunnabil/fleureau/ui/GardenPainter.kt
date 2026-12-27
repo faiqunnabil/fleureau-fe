@@ -16,9 +16,10 @@ import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.data.Plot
-import io.github.faiqunnabil.fleureau.garden.Garden
 import io.github.faiqunnabil.fleureau.garden.GardenGroup
 import io.github.faiqunnabil.fleureau.garden.GardenItem
+import io.github.faiqunnabil.fleureau.garden.Land
+import io.github.faiqunnabil.fleureau.garden.Place
 import io.github.faiqunnabil.fleureau.garden.gardenItem
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.floor
@@ -27,24 +28,13 @@ import kotlin.math.sin
 /** An animal in a picture. Only animals of connected phones carry a [name]. */
 data class Pet(val animal: Animal, val name: String? = null)
 
-/** Measures of the drawn garden, in its own units. Plots get deeper towards the front. */
-internal object GardenPlan {
-    const val WIDTH = 936f
-    const val HEIGHT = 560f
-    const val PLOT_WIDTH = WIDTH / Garden.COLUMNS
-
-    fun top(row: Int): Float = 150f + row * 50 + row * row * 1.3f
-
-    fun depth(row: Int): Float = top(row + 1) - top(row)
-}
-
 private const val PIXELS_PER_UNIT = 2
 private const val FLOWERS_ACROSS = 7
 private const val FLOWERS_DEEP = 4
 private const val FLOWERS_PER_PLOT = FLOWERS_ACROSS * FLOWERS_DEEP
 private val flowersByFullness = mapOf(1 to 10, 2 to 18, 3 to FLOWERS_PER_PLOT)
 
-/** Paints a whole month into one picture. Slow enough to need a background thread. */
+/** Paints a land into one picture. Slow enough to need a background thread. */
 internal class GardenPainter(private val context: Context) {
     private val pictures = ConcurrentHashMap<String, Bitmap>()
     private val smooth = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -64,94 +54,82 @@ internal class GardenPainter(private val context: Context) {
         fontVariationSettings = "'wght' 600"
     }
 
-    fun paint(plots: List<Plot>, pets: List<Pet>, showEmptyPlots: Boolean): Bitmap {
-        val bitmap = createBitmap(
-            GardenPlan.WIDTH.toInt() * PIXELS_PER_UNIT,
-            GardenPlan.HEIGHT.toInt() * PIXELS_PER_UNIT
-        )
+    fun paint(land: Land, plots: List<Plot>, pets: List<Pet>, showEmptyPlots: Boolean): Bitmap {
+        val bitmap = createBitmap(Land.WIDTH.toInt() * PIXELS_PER_UNIT, Land.HEIGHT.toInt() * PIXELS_PER_UNIT)
         val canvas = Canvas(bitmap)
         canvas.scale(PIXELS_PER_UNIT.toFloat(), PIXELS_PER_UNIT.toFloat())
         canvas.drawBitmap(
-            picture("garden/backdrop.webp"),
+            picture("garden/land_${land.name.lowercase()}.webp"),
             null,
-            area(0f, 0f, GardenPlan.WIDTH, GardenPlan.HEIGHT),
+            area(0f, 0f, Land.WIDTH, Land.HEIGHT),
             smooth
         )
 
         val filled = plots.associateBy { it.cell }
         val layers = mutableListOf<Pair<Float, () -> Unit>>()
-        repeat(Garden.CELLS) { cell ->
-            val plot = filled[cell]
+        land.places.forEach { place ->
+            val plot = filled[place.cell]
             val item = plot?.gardenItem
-            val left = cell % Garden.COLUMNS * GardenPlan.PLOT_WIDTH
-            val row = cell / Garden.COLUMNS
-            val top = GardenPlan.top(row)
             when {
-                item == null -> if (showEmptyPlots) layers += top to { canvas.drawEmpty(left, row) }
+                item == null -> if (showEmptyPlots) layers += place.top to { canvas.drawEmpty(place) }
 
                 item.group == GardenGroup.FLOWER -> {
-                    val behind = filled[cell - Garden.COLUMNS]?.gardenItem
-                    val low = behind != null && behind.group != GardenGroup.FLOWER
-                    layers += flowers(canvas, item, cell, plot.fullness, if (low) 2 else 0)
+                    val behind = land.places.find { it.row == place.row - 1 && it.column == place.column }
+                    val group = behind?.let { filled[it.cell]?.gardenItem?.group }
+                    val low = group != null && group != GardenGroup.FLOWER
+                    layers += flowers(canvas, item, place, plot.fullness, if (low) 2 else 0)
                 }
 
-                else -> layers += (if (item.flat) top else top + GardenPlan.depth(row) * .86f) to
-                    { canvas.drawObject(item, left, row) }
+                else -> layers += (if (item.flat) place.top else place.foot) to { canvas.drawObject(item, place) }
             }
         }
-        val gap = if (pets.any { it.name != null }) NAMED_PET_GAP else PET_GAP
-        pets.forEachIndexed { index, pet ->
-            val place = area(210f + index * gap, PET_LINE - PET_SIZE, PET_SIZE, PET_SIZE)
-            layers += PET_LINE to { canvas.drawBitmap(picture(pet.animal.asset(Pose.SITTING)), null, place, smooth) }
+        val centres = if (pets.size > 1) listOf(95f, 340f) else listOf(330f)
+        pets.zip(centres).forEach { (pet, x) ->
+            val at = area(x - PET_SIZE / 2, PET_LINE - PET_SIZE, PET_SIZE, PET_SIZE)
+            layers += PET_LINE to { canvas.drawBitmap(picture(pet.animal.asset(Pose.SITTING)), null, at, smooth) }
         }
         layers.sortedBy { it.first }.forEach { (_, draw) -> draw() }
-        pets.forEachIndexed { index, pet ->
-            pet.name?.let { canvas.drawName(it, 210f + index * gap + PET_SIZE / 2) }
-        }
+        pets.zip(centres).forEach { (pet, x) -> pet.name?.let { canvas.drawName(it, x) } }
         return bitmap
     }
 
     private fun Canvas.drawName(name: String, x: Float) {
-        val text = TextUtils.ellipsize(name, letters, NAMED_PET_GAP - 24, TextUtils.TruncateAt.END).toString()
+        val text = TextUtils.ellipsize(name, letters, NAME_WIDTH, TextUtils.TruncateAt.END).toString()
         val half = letters.measureText(text) / 2 + 9
         val bottom = PET_LINE - PET_SIZE + 4
         drawRoundRect(RectF(x - half, bottom - 32, x + half, bottom), 12f, 12f, cloth)
         drawText(text, x, bottom - 8, letters)
     }
 
-    private fun Canvas.drawEmpty(left: Float, row: Int) {
-        val x = left + GardenPlan.PLOT_WIDTH / 2
-        val y = GardenPlan.top(row) + GardenPlan.depth(row) * .6f
-        drawOval(x - 22, y - 9, x + 22, y + 9, seam)
+    private fun Canvas.drawEmpty(place: Place) {
+        val y = place.top + place.depth * .6f
+        drawOval(place.centre - 22, y - 9, place.centre + 22, y + 9, seam)
     }
 
-    private fun Canvas.drawObject(item: GardenItem, left: Float, row: Int) {
-        val wide = item.flat || item.group == GardenGroup.FENCE
-        val scale = (GardenPlan.PLOT_WIDTH + 2) / 76 * if (wide) 1f else .82f + row * .04f
-        val base = GardenPlan.top(row) + GardenPlan.depth(row) * .86f
-        drawItem(item, left + GardenPlan.PLOT_WIDTH / 2, base, scale)
+    private fun Canvas.drawObject(item: GardenItem, place: Place) {
+        val wide = item.flat || item.group == GardenGroup.FENCE || item.group == GardenGroup.CROP
+        val scale = (place.width + 2) / 76 * if (wide) 1f else .82f + place.row * .04f
+        drawItem(item, place.centre, place.foot, scale)
     }
 
     /** [firstLine] leaves the back of a patch empty, so flowers do not hide an object behind them. */
     private fun flowers(
         canvas: Canvas,
         item: GardenItem,
-        cell: Int,
+        place: Place,
         fullness: Int,
         firstLine: Int
     ): List<Pair<Float, () -> Unit>> {
-        val row = cell / Garden.COLUMNS
-        val left = cell % Garden.COLUMNS * GardenPlan.PLOT_WIDTH
         val count = flowersByFullness[fullness] ?: FLOWERS_PER_PLOT
         val picked = (firstLine * FLOWERS_ACROSS until FLOWERS_PER_PLOT).filter { it * 11 % FLOWERS_PER_PLOT < count }
         return picked.map { index ->
-            val seed = cell * FLOWERS_PER_PLOT + index
+            val seed = place.cell * FLOWERS_PER_PLOT + index
             val line = index / FLOWERS_ACROSS
             val shift = if (line % 2 == 1) .75f else .25f
-            val y = GardenPlan.top(row) + (line + .75f + noise(seed, 1) * .5f) / FLOWERS_DEEP * GardenPlan.depth(row)
-            val x = left + (index % FLOWERS_ACROSS + shift + (noise(seed, 2) - .5f) * .5f) / FLOWERS_ACROSS *
-                GardenPlan.PLOT_WIDTH
-            val scale = (.56f + row * .055f) * (.9f + noise(seed, 3) * .2f)
+            val y = place.top + (line + .75f + noise(seed, 1) * .5f) / FLOWERS_DEEP * place.depth
+            val x = place.left + (index % FLOWERS_ACROSS + shift + (noise(seed, 2) - .5f) * .5f) / FLOWERS_ACROSS *
+                place.width
+            val scale = (.56f + place.row * .055f) * (.9f + noise(seed, 3) * .2f)
             y to { canvas.drawItem(item, x, y, scale, lean = seed % 4) }
         }
     }
@@ -178,7 +156,6 @@ internal class GardenPainter(private val context: Context) {
     private companion object {
         const val PET_LINE = 158f
         const val PET_SIZE = 84f
-        const val PET_GAP = 78f
-        const val NAMED_PET_GAP = 190f
+        const val NAME_WIDTH = 160f
     }
 }

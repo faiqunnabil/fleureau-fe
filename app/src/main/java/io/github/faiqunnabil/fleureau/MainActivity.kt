@@ -172,7 +172,7 @@ class MainActivity : ComponentActivity() {
             Page.GARDEN -> GardenScreen(
                 journal = state.journal,
                 pets = pets,
-                canUndo = viewModel.canUndo.collectAsStateWithLifecycle().value,
+                lastChange = viewModel.lastChange.collectAsStateWithLifecycle().value,
                 onChange = viewModel::changeGarden,
                 onUndo = viewModel::undoGarden
             )

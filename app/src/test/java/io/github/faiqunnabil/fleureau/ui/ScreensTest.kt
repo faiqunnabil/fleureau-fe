@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -13,8 +12,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.pinch
 import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
@@ -26,6 +23,7 @@ import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.Flare
 import io.github.faiqunnabil.fleureau.data.Plot
 import io.github.faiqunnabil.fleureau.garden.GardenItem
+import io.github.faiqunnabil.fleureau.garden.Land
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
 import io.github.faiqunnabil.fleureau.progress.DayIntake
@@ -192,7 +190,7 @@ class ScreensTest {
     fun `a shared garden carries both names`() {
         val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()), listOf(Plot("2027-03", 0, "PINE", 1)))
         val pets = listOf("Ana", "Ben").map { Pet(Animal(Breed.BENGAL), it) }
-        compose.setContent { FleureauTheme { GardenScreen(journal, pets, false, { _, _ -> }, {}) } }
+        compose.setContent { FleureauTheme { GardenScreen(journal, pets, null, { _, _ -> }, {}) } }
         compose.onNodeWithText("Kebun Ana & Ben").assertIsDisplayed()
         compose.onNodeWithText("Maret 2027, udah 1 petak keisi").assertIsDisplayed()
     }
@@ -204,14 +202,14 @@ class ScreensTest {
         val changes = mutableListOf<Pair<Int, GardenItem?>>()
         compose.setContent {
             FleureauTheme {
-                GardenScreen(journal, emptyList(), false, { cell, item -> changes += cell to item }, {})
+                GardenScreen(journal, emptyList(), null, { cell, item -> changes += cell to item }, {})
             }
         }
         compose.onNodeWithContentDescription("Baris 1, petak 2: kosong").performClick()
-        compose.onNodeWithText("Lihat semua").performScrollTo().performClick()
-        compose.onNodeWithText("Pohon").performScrollTo().performClick()
-        compose.onNodeWithText("Cemara").performScrollTo().performClick()
-        compose.onNodeWithText("Lihat semua").assertExists()
+        compose.onNodeWithText("Lavender").performScrollTo().performClick()
+        compose.onNodeWithText("Pohon").performClick()
+        compose.onNodeWithText("Cemara").performClick()
+        compose.onNodeWithText("Mau naruh apa?").assertDoesNotExist()
         compose.onNodeWithContentDescription("Baris 2, petak 1: kosong").performScrollTo().performClick()
         compose.onNodeWithText("Cabut").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Baris 1, petak 1: kosong").performClick()
@@ -248,19 +246,20 @@ class ScreensTest {
     }
 
     @Test
-    fun `a zoomed garden still plants where it is touched`() {
+    fun `another land says how to open it and plants its own cells`() {
         val changes = mutableListOf<Int>()
-        val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()))
+        var plots by mutableStateOf(Land.FIELD.places.take(18).map { Plot("2027-03", it.cell, "PINE", 1) })
         compose.setContent {
-            FleureauTheme { GardenScreen(journal, emptyList(), false, { cell, _ -> changes += cell }, {}) }
+            FleureauTheme {
+                val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()), plots)
+                GardenScreen(journal, emptyList(), null, { cell, _ -> changes += cell }, {})
+            }
         }
-        val plot = compose.onNodeWithContentDescription("Baris 2, petak 2: kosong")
-        val before = plot.fetchSemanticsNode().boundsInRoot.width
-        plot.performTouchInput { pinch(center, center - Offset(60f, 0f), center, center + Offset(60f, 0f)) }
-        assertEquals(emptyList<Int>(), changes)
-        assertTrue(plot.fetchSemanticsNode().boundsInRoot.width > before)
-        plot.performClick()
-        assertEquals(listOf(14), changes)
+        compose.onNodeWithContentDescription("Lahan berikutnya").performScrollTo().performClick()
+        compose.onNodeWithText("Isi 2 petak lagi di Padang, nanti lahan ini kebuka sendiri.").assertIsDisplayed()
+        plots = Land.FIELD.places.take(20).map { Plot("2027-03", it.cell, "PINE", 1) }
+        compose.onNodeWithContentDescription("Baris 1, petak 1: kosong").performScrollTo().performClick()
+        assertEquals(listOf(7), changes)
     }
 
     @Test

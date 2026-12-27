@@ -53,8 +53,8 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val undone = MutableStateFlow(emptyList<GardenChange>())
-    val canUndo: StateFlow<Boolean> = undone.map { it.isNotEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    val lastChange: StateFlow<GardenChange?> = undone.map { it.lastOrNull() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
         viewModelScope.launch {

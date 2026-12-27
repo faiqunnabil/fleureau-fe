@@ -20,6 +20,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -81,7 +82,7 @@ class GardenTest {
 
     @Test
     fun `undo walks back one change at a time`() = runBlocking {
-        val changes = listOf(GardenItem.BENCH, GardenItem.PINE, null).map { garden.change(9, it)!! }
+        val changes = listOf(GardenItem.BENCH, GardenItem.PINE, null).map { garden.change(16, it)!! }
         garden.undo(changes[2])
         assertEquals("PINE", garden.plots.first().single().item)
         garden.undo(changes[1])
@@ -118,5 +119,28 @@ class GardenTest {
         assertEquals(0, wallet().points)
         assertNull(garden.change(5, GardenItem.PATH))
         assertNotNull(garden.change(1, null))
+    }
+
+    @Test
+    fun `every plot has its own cell and stays inside its land`() {
+        val places = Land.entries.flatMap { it.places }
+        assertEquals((0..120).toList(), places.map { it.cell }.sorted())
+        assertTrue(places.all { it.left >= 0 && it.left + it.width <= Land.WIDTH && it.top + it.depth <= Land.HEIGHT })
+    }
+
+    @Test
+    fun `a land opens with twenty plots in one month and stays open while something grows there`() = runBlocking {
+        val dao = database.garden()
+        val field = Land.FIELD.places.map { it.cell }
+        field.take(19).forEach { dao.save(Plot("2027-03", it, "PATH", 1, mine = false)) }
+        dao.save(Plot("2027-02", field[20], "PATH", 1))
+        assertEquals(1, Land.RIVERSIDE.missing(garden.plots.first()))
+        assertNull(garden.change(7, GardenItem.PATH))
+        dao.save(Plot("2027-03", field[19], "PATH", 1, mine = false))
+        assertNotNull(garden.change(7, GardenItem.PATH))
+        dao.clearPartner()
+        assertEquals(0, Land.RIVERSIDE.missing(garden.plots.first()))
+        assertNull(garden.change(91, GardenItem.PATH))
+        assertNull(garden.change(121, GardenItem.PATH))
     }
 }
