@@ -29,7 +29,7 @@ data class GardenCard(val title: String, val month: String, val plots: List<Plot
 }
 
 /** Slow enough to need a background thread. */
-internal fun GardenCard.paint(context: Context): Bitmap {
+internal fun GardenCard.paint(context: Context, dayTime: DayTime): Bitmap {
     val spots = spots(lands.size)
     val bitmap = createBitmap((LAND_WIDTH + 2 * MARGIN).toInt(), (spots.maxOf { it.bottom } + MARGIN).toInt())
     val canvas = Canvas(bitmap)
@@ -59,7 +59,7 @@ internal fun GardenCard.paint(context: Context): Bitmap {
                 emptyList()
             },
             showEmptyPlots = false,
-            DayTime.DAY
+            dayTime
         )
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {

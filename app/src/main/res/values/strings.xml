@@ -200,6 +200,12 @@
     <string name="garden_album">Kenang-kenangan bulan lalu. Udah nggak bisa diubah, tapi bisa disimpan &lt;3</string>
     <string name="garden_finished">Kebun %1$s udah jadi kenang-kenangan. Simpan gambarnya, yuk!</string>
     <string name="garden_save_picture">Simpan &amp; bagikan gambar</string>
+    <string name="garden_picture_time">Mau suasana yang mana?</string>
+    <string name="garden_picture_save">Simpan &amp; bagikan</string>
+    <string name="time_morning">Pagi</string>
+    <string name="time_day">Siang</string>
+    <string name="time_afternoon">Sore</string>
+    <string name="time_night">Malam</string>
     <string name="garden_picture_saved">Udah disimpan di galeri, album Fleureau.</string>
     <string name="garden_picture_failed">Gambarnya gagal disimpan. Cek memori HP kamu, terus coba lagi ya.</string>
     <string name="garden_mine">Kebunku</string>

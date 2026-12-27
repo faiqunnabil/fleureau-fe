@@ -15,7 +15,7 @@ import kotlinx.coroutines.delay
  * Skies and land are drawn for each time. Flowers and objects are drawn once and multiplied by [light], and animals
  * by the softer [petLight], so that their colours stay recognisable.
  */
-internal enum class DayTime(
+enum class DayTime(
     val light: Color,
     val petLight: Color,
     @param:DrawableRes val sky: Int,

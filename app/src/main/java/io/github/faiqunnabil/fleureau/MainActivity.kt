@@ -51,6 +51,7 @@ import io.github.faiqunnabil.fleureau.platform.saveToGallery
 import io.github.faiqunnabil.fleureau.reminder.Tone
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
 import io.github.faiqunnabil.fleureau.ui.CoupleScreen
+import io.github.faiqunnabil.fleureau.ui.DayTime
 import io.github.faiqunnabil.fleureau.ui.FlareEditScreen
 import io.github.faiqunnabil.fleureau.ui.FlaresScreen
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
@@ -290,11 +291,11 @@ class MainActivity : ComponentActivity() {
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun savePicture(card: GardenCard) {
+    private fun savePicture(card: GardenCard, dayTime: DayTime) {
         if (savingPicture?.isActive == true) return
         savingPicture = lifecycleScope.launch {
             try {
-                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity) }
+                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity, dayTime) }
                 val uri =
                     withContext(Dispatchers.IO) {
                         saveToGallery(picture, "Fleureau ${card.month} ${Instant.now().epochSecond}")
