@@ -45,11 +45,13 @@ import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 @Composable
 fun AnimalScreen(
     settings: ReminderSettings,
+    paired: Boolean,
     onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var partner by rememberSaveable { mutableStateOf(false) }
+    var choosingPartner by rememberSaveable { mutableStateOf(false) }
+    val partner = choosingPartner && !paired
     val animal = if (partner) settings.partnerAnimal else settings.animal
     val pick = { picked: Animal ->
         onUpdate { if (partner) it.copy(partnerAnimal = picked) else it.copy(animal = picked) }
@@ -65,9 +67,13 @@ fun AnimalScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ScreenBar(R.string.animals_title, onBack)
-            Choices {
-                Choice(R.string.animals_mine, !partner) { partner = false }
-                Choice(R.string.animals_partner, partner) { partner = true }
+            if (paired) {
+                Hint(R.string.animals_paired)
+            } else {
+                Choices {
+                    Choice(R.string.animals_mine, !partner) { choosingPartner = false }
+                    Choice(R.string.animals_partner, partner) { choosingPartner = true }
+                }
             }
             AnimalImage(animal, Pose.SITTING, animalName(animal), Modifier.width(200.dp))
             Text(animalName(animal), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)

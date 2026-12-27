@@ -12,12 +12,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Breed
+import io.github.faiqunnabil.fleureau.couple.Couple
+import io.github.faiqunnabil.fleureau.couple.Invite
+import io.github.faiqunnabil.fleureau.couple.Partner
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.Flare
 import io.github.faiqunnabil.fleureau.data.Plot
@@ -71,7 +75,7 @@ class ScreensTest {
         var settings by mutableStateOf(ReminderSettings())
         compose.setContent {
             FleureauTheme {
-                SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, {})
+                SettingsScreen(settings, { settings = it(settings) }, {}, null, {}, {}, {})
             }
         }
         compose.onNodeWithText("Suara").performScrollTo().performClick()
@@ -108,7 +112,11 @@ class ScreensTest {
         val removed = mutableListOf<Drink>()
         val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
         compose.setContent {
-            FleureauTheme { HomeScreen(today, false, logged::add, { logged += 0 }, removed::add, {}, {}, {}) }
+            FleureauTheme {
+                HomeScreen(today, null, CoupleTask(), false, logged::add, {
+                    logged += 0
+                }, removed::add, {}, {}, {}, {}, {})
+            }
         }
         compose.onNodeWithText("0,96 L").assertIsDisplayed()
         compose.onNodeWithText("dari 2 L").assertIsDisplayed()
@@ -123,7 +131,7 @@ class ScreensTest {
     @Test
     fun `each person gets their own animal`() {
         var settings by mutableStateOf(ReminderSettings())
-        compose.setContent { FleureauTheme { AnimalScreen(settings, { settings = it(settings) }, {}) } }
+        compose.setContent { FleureauTheme { AnimalScreen(settings, false, { settings = it(settings) }, {}) } }
         compose.onNodeWithText("Bengal").performScrollTo().performClick()
         compose.onNodeWithText("Hewan si dia").performScrollTo().performClick()
         compose.onNodeWithText("Kucing").performScrollTo().performClick()
@@ -210,7 +218,9 @@ class ScreensTest {
     fun `home pauses after a drink and says when it is ready`() {
         val drink = Drink(id = 1, at = Instant.now().toEpochMilli(), ml = 950)
         val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
-        compose.setContent { FleureauTheme { HomeScreen(today, false, {}, {}, {}, {}, {}, {}) } }
+        compose.setContent {
+            FleureauTheme { HomeScreen(today, null, CoupleTask(), false, {}, {}, {}, {}, {}, {}, {}, {}) }
+        }
         compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Jumlah lain").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Sejam ini udah banyak banget", substring = true).assertExists()
@@ -226,5 +236,44 @@ class ScreensTest {
         compose.onNodeWithText("Sembuh kapan?").assertExists()
         compose.onNodeWithText("Simpan").performScrollTo().performClick()
         assertEquals(today.toEpochDay(), saved.single().endedOn)
+    }
+
+    @Test
+    fun `pairing needs a name and a whole code`() {
+        val joined = mutableListOf<Pair<String, String>>()
+        val couple = Couple(invite = Invite("AB23CD", Instant.now().plusSeconds(600)))
+        compose.setContent {
+            FleureauTheme {
+                CoupleScreen(couple, CoupleTask(), {}, { name, code -> joined += name to code }, {}, {})
+            }
+        }
+        compose.onNodeWithText("AB23CD").assertExists()
+        compose.onNodeWithText("Buat kode baru").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Nama panggilanmu").performScrollTo().performTextInput(" Ana ")
+        compose.onNodeWithText("Kode 6 huruf atau angka").performScrollTo().performTextInput("xy 45")
+        compose.onNodeWithText("Sambungin").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Kode 6 huruf atau angka").performTextInput("zw9")
+        compose.onNodeWithText("Sambungin").performScrollTo().performClick()
+        assertEquals("Ana", joined.single().first)
+        assertEquals(6, joined.single().second.length)
+    }
+
+    @Test
+    fun `home shows the partner's day and pauses pokes`() {
+        val now = Instant.now()
+        val partner = Partner("Ben", "", 1_200, 2_000, 4, now, now.plusSeconds(3_600))
+        var couple by mutableStateOf(Couple(id = 1, partner = partner))
+        var pokes = 0
+        compose.setContent { FleureauTheme { PartnerPanel(couple, CoupleTask(), {}, { pokes++ }) } }
+        compose.onNodeWithText("1,2 L dari 2 L").assertExists()
+        compose.onNodeWithText("Streak 4 hari").assertExists()
+        compose.onNodeWithText("Colek Ben").performClick()
+        assertEquals(1, pokes)
+        couple = couple.copy(
+            partner = partner.copy(dayEndsAt = now.minusSeconds(1)),
+            pokeReadyAt = now.plusSeconds(600)
+        )
+        compose.onNodeWithText("Belum ada kabar hari ini.").assertExists()
+        compose.onNodeWithText("Colek Ben").assertIsNotEnabled()
     }
 }

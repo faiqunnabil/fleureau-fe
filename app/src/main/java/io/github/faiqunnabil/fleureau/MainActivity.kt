@@ -31,13 +31,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.PhoneBrand
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
+import io.github.faiqunnabil.fleureau.ui.CoupleScreen
 import io.github.faiqunnabil.fleureau.ui.FlareEditScreen
 import io.github.faiqunnabil.fleureau.ui.FlaresScreen
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
@@ -69,6 +72,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         missing = Permission.missing(this)
         setContent { FleureauTheme { App() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.stayInTouch() } }
     }
 
     override fun onResume() {
@@ -116,16 +120,25 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Content(page: Page, state: MainUiState, onOpen: (Page) -> Unit, onBack: () -> Unit) {
         var flareId by rememberSaveable { mutableLongStateOf(0) }
+        val coupleTask by viewModel.coupleTask.collectAsStateWithLifecycle()
+        val openCouple = {
+            viewModel.forgetCoupleProblem()
+            onOpen(Page.COUPLE)
+        }
         when (page) {
             Page.HOME -> HomeScreen(
                 today = state.today,
+                couple = state.couple,
+                coupleTask = coupleTask,
                 permissionsMissing = missing.isNotEmpty(),
                 onLog = viewModel::log,
                 onLogPortion = viewModel::logPortion,
                 onRemove = viewModel::remove,
                 onOpenSettings = { onOpen(Page.SETTINGS) },
                 onOpenAnimals = { onOpen(Page.ANIMALS) },
-                onOpenSetup = { onOpen(Page.SETUP) }
+                onOpenSetup = { onOpen(Page.SETUP) },
+                onOpenCouple = openCouple,
+                onPoke = viewModel::poke
             )
 
             Page.GARDEN -> GardenScreen(
@@ -171,12 +184,27 @@ class MainActivity : ComponentActivity() {
                 settings = state.today.settings,
                 onUpdate = viewModel::update,
                 onTryNow = viewModel::tryNow,
+                onOpenCouple = if (state.couple == null) null else openCouple,
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onPinWidget = ::pinWidget,
                 onBack = onBack
             )
 
-            Page.ANIMALS -> AnimalScreen(state.today.settings, viewModel::update, onBack)
+            Page.ANIMALS -> AnimalScreen(
+                state.today.settings,
+                paired = state.couple?.paired == true,
+                viewModel::update,
+                onBack
+            )
+
+            Page.COUPLE -> CoupleScreen(
+                couple = state.couple ?: return,
+                task = coupleTask,
+                onInvite = viewModel::invite,
+                onJoin = viewModel::join,
+                onLeave = viewModel::leave,
+                onBack = onBack
+            )
 
             Page.SETUP -> SetupScreen(
                 missing = missing,
@@ -203,7 +231,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Page { HOME, GARDEN, HISTORY, FLARES, FLARE, SUMMARY, SETTINGS, ANIMALS, SETUP }
+private enum class Page { HOME, GARDEN, HISTORY, FLARES, FLARE, SUMMARY, SETTINGS, ANIMALS, COUPLE, SETUP }
 
 private enum class Tab(val page: Page, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     HOME(Page.HOME, R.string.home_title, R.drawable.ic_today),

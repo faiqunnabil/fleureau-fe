@@ -51,6 +51,7 @@ import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Pose
+import io.github.faiqunnabil.fleureau.couple.Couple
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.reminder.Allowance
 import java.text.DecimalFormat
@@ -71,6 +72,8 @@ internal fun litres(ml: Int): String =
 @Composable
 fun HomeScreen(
     today: Today,
+    couple: Couple?,
+    coupleTask: CoupleTask,
     permissionsMissing: Boolean,
     onLog: (Int) -> Unit,
     onLogPortion: () -> Unit,
@@ -78,6 +81,8 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenAnimals: () -> Unit,
     onOpenSetup: () -> Unit,
+    onOpenCouple: () -> Unit,
+    onPoke: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -101,6 +106,7 @@ fun HomeScreen(
             if (permissionsMissing) SetupBanner(onOpenSetup)
             LogButtons(today, onLog, onLogPortion)
             NextReminder(today)
+            couple?.let { PartnerPanel(it, coupleTask, onOpenCouple, onPoke) }
             DrinkList(today.drinks, onRemove)
         }
     }

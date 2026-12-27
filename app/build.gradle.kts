@@ -12,6 +12,13 @@ val keystoreProperties =
         if (keystoreFile.exists()) keystoreFile.inputStream().use(::load)
     }
 
+val serverUrl =
+    Properties()
+        .apply {
+            val file = rootProject.file("server.properties")
+            if (file.exists()) file.inputStream().use(::load)
+        }.getProperty("url", "")
+
 android {
     namespace = "io.github.faiqunnabil.fleureau"
     compileSdk {
@@ -25,8 +32,10 @@ android {
         applicationId = "io.github.faiqunnabil.fleureau"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
+        buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
+        manifestPlaceholders["cleartext"] = serverUrl.startsWith("http://")
     }
 
     signingConfigs {
@@ -58,6 +67,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -106,11 +116,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.datastore.preferences)
     implementation(libs.glance.appwidget)
-    constraints {
-        implementation(libs.work.runtime) {
-            because("the version Glance asks for crashes at startup once R8 has shrunk it")
-        }
-    }
+    implementation(libs.work.runtime)
     implementation(libs.room.runtime)
     implementation(libs.coroutines.android)
     ksp(libs.room.compiler)

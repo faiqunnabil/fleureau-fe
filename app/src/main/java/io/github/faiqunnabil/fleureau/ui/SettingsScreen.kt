@@ -71,6 +71,7 @@ fun SettingsScreen(
     settings: ReminderSettings,
     onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
     onTryNow: () -> Unit,
+    onOpenCouple: (() -> Unit)?,
     onOpenSetup: () -> Unit,
     onPinWidget: () -> Unit,
     onBack: () -> Unit,
@@ -108,8 +109,9 @@ fun SettingsScreen(
                     R.string.flares_show_hint
                 )
             }
-            WideButton(R.string.setup_open, onOpenSetup)
-            WideButton(R.string.widget_pin, onPinWidget)
+            onOpenCouple?.let { WideButton(R.string.couple_title, onClick = it) }
+            WideButton(R.string.setup_open, onClick = onOpenSetup)
+            WideButton(R.string.widget_pin, onClick = onPinWidget)
             Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
         }
     }
@@ -172,9 +174,10 @@ private fun IntervalPanel(settings: ReminderSettings, onUpdate: ((ReminderSettin
 }
 
 @Composable
-private fun WideButton(@StringRes label: Int, onClick: () -> Unit) {
+internal fun WideButton(@StringRes label: Int, enabled: Boolean = true, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         shape = MaterialTheme.shapes.medium
     ) {

@@ -1,0 +1,4 @@
+# Copy to server.properties (ignored by git) to connect two phones through your own server,
+# see https://github.com/faiqunnabil/fleureau-be. Without it, the app hides everything about pairing.
+# An http:// address also allows unencrypted traffic, so use it only for local tests.
+url=
