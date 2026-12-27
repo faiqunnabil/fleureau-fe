@@ -62,10 +62,16 @@ class CoupleSync(
         store.update { it.copy(pokeReadyAt = now().plusSeconds(wait)) }
     }
 
-    /** Both phones keep their garden, the server forgets everything. */
+    /** Each phone keeps what its owner planted, the server forgets everything. */
     suspend fun leave(): CoupleResult = guarded {
         store.couple.first().token?.let { api.call("DELETE", "device", it, null) }
-        store.update { Couple(name = it.name) }
+        part(token = null)
+    }
+
+    /** The partner still has their own plants, so they return when the same two phones connect again. */
+    private suspend fun part(token: String?) {
+        garden.clearPartner()
+        store.update { Couple(name = it.name, token = token) }
     }
 
     private suspend fun register(name: String): String {
@@ -99,10 +105,11 @@ class CoupleSync(
 
         val id = answer.longOrNull("couple")
         if (id == null) {
-            if (couple.paired) store.update { Couple(name = it.name, token = it.token) }
+            if (couple.paired) part(token)
             return false
         }
         if (id != couple.id) {
+            garden.clearPartner()
             garden.markAll()
             store.update { Couple(name = it.name, token = it.token, id = id, merging = true) }
             return true
@@ -140,7 +147,7 @@ class CoupleSync(
                 HTTP_TOO_MANY -> CoupleResult.TOO_SOON
 
                 HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                    store.update { Couple(name = it.name) }
+                    part(token = null)
                     CoupleResult.FAILED
                 }
 

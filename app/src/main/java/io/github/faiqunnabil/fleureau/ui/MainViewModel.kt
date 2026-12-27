@@ -56,6 +56,12 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     val canUndo: StateFlow<Boolean> = undone.map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    init {
+        viewModelScope.launch {
+            container.couple?.couple?.map { it.id }?.distinctUntilChanged()?.collect { undone.value = emptyList() }
+        }
+    }
+
     private val _coupleTask = MutableStateFlow(CoupleTask())
     val coupleTask: StateFlow<CoupleTask> = _coupleTask
 

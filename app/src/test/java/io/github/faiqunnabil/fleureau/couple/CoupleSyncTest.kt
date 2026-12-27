@@ -198,23 +198,51 @@ class CoupleSyncTest {
         assertTrue(garden.changes().first().isEmpty())
     }
 
+    private val own = Plot("2027-01", 1, "DAISY", 1)
+
+    private suspend fun plantTogether() {
+        garden.save(own)
+        garden.save(Plot("2027-01", 2, "PINE", 1, mine = false))
+        garden.save(Plot("2026-12", 3, "BENCH", 1, mine = false))
+    }
+
     @Test
-    fun `when the partner leaves the garden stays`() = runBlocking {
+    fun `when the partner leaves only their plants go`() = runBlocking {
         pair()
-        garden.save(Plot("2027-01", 1, "IRIS", 1, mine = false))
+        plantTogether()
         answer = { _, _ -> reply(couple = null) }
         sync.sync()
-        assertFalse(store.couple.first().paired)
-        assertEquals("Ana", store.couple.first().name)
-        assertEquals(1, garden.plots().first().size)
+        assertEquals(Couple(name = "Ana", token = "t"), store.couple.first())
+        assertEquals(listOf(own), garden.plots().first())
+    }
+
+    @Test
+    fun `leaving removes the partner's plants too`() = runBlocking {
+        pair()
+        plantTogether()
+        assertEquals(CoupleResult.DONE, sync.leave())
+        assertEquals(listOf(own), garden.plots().first())
     }
 
     @Test
     fun `a phone the server forgot starts over`() = runBlocking {
         pair()
+        plantTogether()
         answer = { _, _ -> throw Refusal(401, 0) }
         assertEquals(CoupleResult.FAILED, sync.sync())
-        assertNull(store.couple.first().token)
+        assertEquals(Couple(name = "Ana"), store.couple.first())
+        assertEquals(listOf(own), garden.plots().first())
+    }
+
+    @Test
+    fun `a new partner is not told about plants of the last one`() = runBlocking {
+        pair()
+        plantTogether()
+        answer = { _, _ -> reply(couple = 8) }
+        sync.sync()
+        val sent = calls.last().second!!.getJSONArray("plots")
+        assertEquals(1, sent.length())
+        assertEquals(1, sent.getJSONObject(0).getInt("cell"))
     }
 
     @Test

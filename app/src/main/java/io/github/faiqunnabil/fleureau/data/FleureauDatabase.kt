@@ -87,6 +87,9 @@ interface GardenDao {
     @Query("DELETE FROM plot WHERE month = :month AND cell = :cell")
     suspend fun clear(month: String, cell: Int)
 
+    @Query("DELETE FROM plot WHERE mine = 0")
+    suspend fun clearPartner()
+
     @Query("SELECT * FROM plot ORDER BY month, cell")
     fun plots(): Flow<List<Plot>>
 
