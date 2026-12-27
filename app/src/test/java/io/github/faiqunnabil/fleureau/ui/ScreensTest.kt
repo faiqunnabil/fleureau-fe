@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -348,5 +349,15 @@ class ScreensTest {
         )
         compose.onNodeWithText("Belum ada kabar hari ini.").assertExists()
         compose.onNodeWithText("Colek Ben").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the opening waits for the app and then leaves`() {
+        var ready by mutableStateOf(false)
+        compose.setContent { FleureauTheme { Opening(ready) } }
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.onNodeWithText("Fleureau").assertExists()
+        ready = true
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Fleureau").fetchSemanticsNodes().isEmpty() }
     }
 }

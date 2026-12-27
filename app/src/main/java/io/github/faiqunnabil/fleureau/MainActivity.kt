@@ -51,6 +51,7 @@ import io.github.faiqunnabil.fleureau.ui.HistoryScreen
 import io.github.faiqunnabil.fleureau.ui.HomeScreen
 import io.github.faiqunnabil.fleureau.ui.MainUiState
 import io.github.faiqunnabil.fleureau.ui.MainViewModel
+import io.github.faiqunnabil.fleureau.ui.Opening
 import io.github.faiqunnabil.fleureau.ui.Pet
 import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
@@ -75,7 +76,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         missing = Permission.missing(this)
-        setContent { FleureauTheme { App() } }
+        setContent {
+            FleureauTheme {
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                Box {
+                    state?.let { App(it) }
+                    Opening(ready = state != null)
+                }
+            }
+        }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.stayInTouch() } }
     }
 
@@ -87,8 +96,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun App() {
-        val state = viewModel.state.collectAsStateWithLifecycle().value ?: return
+    private fun App(state: MainUiState) {
         var open by rememberSaveable {
             mutableStateOf(
                 if (state.setupSeen ||
