@@ -53,9 +53,12 @@ enum class GardenItem(val group: GardenGroup, val cost: Int, val flat: Boolean =
 
 val Plot.gardenItem: GardenItem? get() = GardenItem.entries.find { it.name == item }
 
-/** What is left to spend. Every day with the target reached gives a flower, more flowers cost points. */
+/** What is left to spend, counting only what the owner of this phone planted. Every day with the target reached gives a flower, more flowers cost points. */
 class Wallet(progress: Progress, plots: List<Plot>) {
-    private val placed = plots.mapNotNull { it.gardenItem }.partition { it.group == GardenGroup.FLOWER }
+    private val placed = plots.filter { it.mine }.mapNotNull { it.gardenItem }.partition {
+        it.group ==
+            GardenGroup.FLOWER
+    }
     private val balance = WELCOME_POINTS + progress.points -
         placed.second.sumOf(GardenItem::cost) -
         (placed.first.size - progress.daysReached).coerceAtLeast(0) * FLOWER_COST
@@ -87,17 +90,13 @@ class Garden(private val dao: GardenDao, private val progress: Flow<Progress>) {
         val month = YearMonth.from(progress.today).toString()
         val before = all.find { it.month == month && it.cell == cell }
         if (cell !in 0 until CELLS || before?.gardenItem == item) return null
-        if (item == null) {
-            dao.clear(month, cell)
-        } else {
-            if (!Wallet(progress, all - setOfNotNull(before)).affords(item)) return null
-            dao.save(Plot(month, cell, item.name, fullness(progress.streak)))
-        }
+        if (item != null && !Wallet(progress, all - setOfNotNull(before)).affords(item)) return null
+        dao.change(month, cell, item?.let { Plot(month, cell, it.name, fullness(progress.streak)) })
         GardenChange(month, cell, before)
     }
 
     suspend fun undo(change: GardenChange) = mutex.withLock {
-        if (change.before == null) dao.clear(change.month, change.cell) else dao.save(change.before)
+        dao.change(change.month, change.cell, change.before)
     }
 
     companion object {

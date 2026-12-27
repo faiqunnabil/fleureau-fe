@@ -103,6 +103,14 @@ class GardenTest {
     }
 
     @Test
+    fun `the partner's plants cost nothing here`() = runBlocking {
+        database.garden().save(Plot("2027-03", 1, "COTTAGE", 1, mine = false))
+        assertEquals(20, wallet().points)
+        garden.undo(garden.change(1, GardenItem.PATH)!!)
+        assertEquals(false, garden.plots.first().single().mine)
+    }
+
+    @Test
     fun `points never show below zero`() = runBlocking {
         progress.value = reached(days = 2)
         repeat(2) { garden.change(it, GardenItem.COTTAGE) }
