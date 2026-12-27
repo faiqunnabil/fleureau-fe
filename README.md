@@ -13,13 +13,14 @@ The name joins the French *fleur* (flower) and *eau* (water). The app's language
 - Charts days, weeks and months, and lists the reminders that are missed most.
 - Keeps an optional symptom diary with a summary to show to a doctor. It never leaves the phone.
 - Offers 10 cat and 6 hamster breeds, 75 looks in total, for you and your partner.
+- Connects two phones, if you run your own server: see each other's day, plant one garden together, and poke each other at most every 30 minutes.
 - Covers whatever app is open, or shows only a notification if you prefer.
 - Sound and vibration have separate switches. With both off the screen appears in silence.
 - Repeats after 10 and 20 minutes, then records the reminder as missed. "Later" waits 10 minutes.
 - Survives restarts, app updates, and clock or time-zone changes.
 - Checks the permissions it needs and explains the extra settings on Xiaomi, Samsung, Infinix, OPPO and vivo phones.
 
-Everything stays on the phone. The app has no internet permission.
+Without a server, everything stays on the phone. Once two phones are paired, the server gets a nickname, the chosen animal, today's amount and target, the streak, the time of the last drink, and the garden. Drink history and the symptom diary are never sent.
 
 ## Requirements
 
@@ -38,6 +39,8 @@ Point Gradle at the SDK with `ANDROID_HOME` or a `local.properties` file (`sdk.d
 
 To build a signed release, copy `keystore.properties.example` to `keystore.properties`, fill it in, and run `./gradlew assembleRelease`. Keep the keystore safe: an update signed with another key cannot be installed over the app.
 
+To connect two phones, run [fleureau-be](https://github.com/faiqunnabil/fleureau-be), copy `server.properties.example` to `server.properties` and set its address. A build without it hides everything about pairing.
+
 ## Checks
 
 ```sh
@@ -54,13 +57,14 @@ To build a signed release, copy `keystore.properties.example` to `keystore.prope
 | `reminder/ReminderCoordinator` | Runs one event at a time and stores the result |
 | `progress/` | Points, streak, missed times and patterns, all derived from the log |
 | `garden/` | What can be planted, what it costs, and undo |
+| `couple/` | Pairing and sync. The phone stays the source of truth and works offline |
 | `data/` | Settings in DataStore, everything else in Room |
 | `animal/` | The catalogue behind the pictures in `assets/animals` |
 | `platform/` | Exact alarm, foreground service, overlay, lock-screen activity, sound |
 | `ui/` | Jetpack Compose screens |
 | `widget/` | Home screen widget, built with Glance |
 
-A single exact alarm always points at the next decision, so nothing runs between reminders.
+A single exact alarm always points at the next decision, so nothing runs between reminders. A paired phone also syncs after a change, while the app is open, and about every 15 minutes in the background.
 
 ## Credits
 

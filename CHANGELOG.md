@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+### Added
+
+- Pairing of two phones with a six-character code, through your own server
+- The partner's day on the home screen, one shared garden, and pokes
+- Button on the home screen to change animals
+
+### Changed
+
+- "Urungkan" in the garden is now "Batalkan"
+- Reminder style, sound and vibration cannot be changed while reminders are off
+- The button to change animals moved out of the settings
+
 ## [0.3.0] - 2026-12-27
 
 ### Added
