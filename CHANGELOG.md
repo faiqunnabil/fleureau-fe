@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-27
+
+### Added
+
+- A poke arrives within seconds through Firebase, if the build and the server are set up for it. The server then also gets an identifier of the phone from Google
+
+### Changed
+
+- The permission screen lists the same steps on every phone instead of steps per brand
+
+### Fixed
+
+- On Xiaomi, Redmi and POCO phones the reminder did not cover a locked screen, and the app did not notice. It now asks for the two switches these phones need
+
 ## [0.8.0] - 2026-12-27
 
 ### Added

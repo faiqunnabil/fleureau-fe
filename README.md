@@ -19,9 +19,9 @@ The name joins the French *fleur* (flower) and *eau* (water). The app's language
 - Sound and vibration have separate switches. With both off the screen appears in silence.
 - Repeats after 10 and 20 minutes, then records the reminder as missed. "Later" waits 10 minutes.
 - Survives restarts, app updates, and clock or time-zone changes.
-- Checks the permissions it needs and explains the extra settings on Xiaomi, Samsung, Infinix, OPPO and vivo phones.
+- Checks the permissions it needs, including the lock screen switches of Xiaomi phones, and explains what else keeps a phone from stopping it.
 
-Without a server, everything stays on the phone. Once two phones are paired, the server gets a nickname, the chosen animal, today's amount and target, the streak, the time of the last drink, and the garden. Drink history and the symptom diary are never sent.
+Without a server, everything stays on the phone. Once two phones are paired, the server gets a nickname, the chosen animal, today's amount and target, the streak, the time of the last drink, and the garden. With Firebase set up, it also gets the identifier Google gives this installation, and Google sees when a phone is woken, but not why. Drink history and the symptom diary are never sent.
 
 ## Requirements
 
@@ -41,6 +41,8 @@ Point Gradle at the SDK with `ANDROID_HOME` or a `local.properties` file (`sdk.d
 To build a signed release, copy `keystore.properties.example` to `keystore.properties`, fill it in, and run `./gradlew assembleRelease`. Keep the keystore safe: an update signed with another key cannot be installed over the app.
 
 To connect two phones, run [fleureau-be](https://github.com/faiqunnabil/fleureau-be), copy `server.properties.example` to `server.properties` and set its address. A build without it hides everything about pairing.
+
+Pokes arrive within seconds if you also fill in the `firebase.*` values from the `google-services.json` of your own Firebase project and give the server its service account. Without them, a phone finds a poke at its next sync.
 
 ## Checks
 
