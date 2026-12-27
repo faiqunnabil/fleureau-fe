@@ -1,35 +1,52 @@
 # Fleureau
 
-A drink-water reminder for Android that is hard to ignore: a stitched cat or hamster lies down on your screen and does not move until you have had a glass.
+> A drink-water reminder for Android that is hard to ignore: a stitched cat or hamster lies down on your screen and does not move until you have had a glass.
 
-The name joins the French *fleur* (flower) and *eau* (water). The app's language is Indonesian.
+[![CI](https://github.com/faiqunnabil/fleureau-fe/actions/workflows/ci.yml/badge.svg)](https://github.com/faiqunnabil/fleureau-fe/actions/workflows/ci.yml)
+![Android 8.0 or newer](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin 2.5](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack-Compose-4285F4?logo=jetpackcompose&logoColor=white)
 
-## What it does today
+![Four screens of Fleureau: a cat lying across a reminder, the riverside garden, the partner's day, and a week of drinking](.github/assets/screens.png)
 
-- Rings on a fixed rhythm (every 1, 1.5, 2, 3 or 4 hours) outside your sleeping hours.
-- Splits a daily target into equal portions of at most 350 ml, and blocks rhythms that would need more at once.
-- Logs drinks from the reminder, the app, or a home screen widget, and shows the day so far.
-- Turns reached targets and points into a garden: 15 flowers and 32 objects on three lands, placed freely, one garden per month.
-- Saves the garden of any month as a picture and offers to share it (Android 10 or newer).
-- Charts days, weeks and months, and lists the reminders that are missed most.
-- Keeps an optional symptom diary with a summary to show to a doctor. It never leaves the phone.
-- Offers 10 cat and 6 hamster breeds, 75 looks in total, for you and your partner.
-- Connects two phones, if you run your own server: see each other's day, plant one garden together, and poke each other at most every 30 minutes.
-- Covers whatever app is open, or shows only a notification if you prefer.
-- Sound and vibration have separate switches. With both off the screen appears in silence.
-- Repeats after 10 and 20 minutes, then records the reminder as missed. "Later" waits 10 minutes.
-- Survives restarts, app updates, and clock or time-zone changes.
-- Checks the permissions it needs, including the lock screen switches of Xiaomi phones, and explains what else keeps a phone from stopping it.
+**Fleureau** joins the French *fleur* (flower) and *eau* (water): the water you drink makes a garden grow. Say it "fluh-ROH", /flœ.ʁo/.
 
-Without a server, everything stays on the phone. Once two phones are paired, the server gets a nickname, the chosen animal, today's amount and target, the streak, the time of the last drink, and the garden. With Firebase set up, it also gets the identifier Google gives this installation, and Google sees when a phone is woken, but not why. Drink history and the symptom diary are never sent.
+The app is made for two people who remind each other, and works just as well alone. Its language is Indonesian.
 
-## Requirements
+## Features
+
+- **A reminder that stays:** it covers whatever app is open and lights up a locked screen. It repeats after 10 and 20 minutes, then counts as missed. "Later" waits 10 minutes.
+- **As loud as you like:** sound and vibration have separate switches, and a notification can replace the full screen. Sleeping hours stay quiet.
+- **Realistic portions:** a daily target is split over a rhythm of 1, 1.5, 2, 3 or 4 hours, at most 350 ml at a time. Rhythms that would need more are blocked.
+- **Quick logging** from the reminder, the app, or a home screen widget.
+- **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture (Android 10 or newer).
+- **History:** charts per day, week and month, and the reminders that are missed most.
+- **Animals:** 10 cat and 6 hamster breeds, 75 looks in total.
+- **Two phones, one garden:** see each other's day, plant together, and poke each other at most every 30 minutes. This needs [your own server](#connect-two-phones).
+- **Symptom diary**, optional, with a summary to show to a doctor.
+- **Hard to stop:** survives restarts, app updates, and clock or time-zone changes, and checks every permission it needs, including the lock screen switches of Xiaomi phones.
+
+## Privacy
+
+There are no accounts, ads or analytics. Without a server, everything stays on the phone.
+
+| Data | Alone | Two phones connected |
+|---|---|---|
+| Nickname, animal, today's amount and target, streak, time of the last drink | On the phone | Also on your server |
+| Garden | On the phone | Also on your server |
+| Identifier Google gives this installation | Not created | On your server, if Firebase is set up |
+| Drink history | On the phone | On the phone |
+| Symptom diary | On the phone | On the phone |
+
+With Firebase, Google sees when a phone is woken, but not why.
+
+## Getting started
+
+You need:
 
 - JDK 17 or newer
 - Android SDK with platform 37.2
 - A phone or emulator with Android 8.0 (API 26) or newer
-
-## Build
 
 ```sh
 git config core.hooksPath .githooks   # format check before each commit
@@ -40,17 +57,21 @@ Point Gradle at the SDK with `ANDROID_HOME` or a `local.properties` file (`sdk.d
 
 To build a signed release, copy `keystore.properties.example` to `keystore.properties`, fill it in, and run `./gradlew assembleRelease`. Keep the keystore safe: an update signed with another key cannot be installed over the app.
 
-To connect two phones, run [fleureau-be](https://github.com/faiqunnabil/fleureau-be), copy `server.properties.example` to `server.properties` and set its address. A build without it hides everything about pairing.
+### Connect two phones
+
+Run [fleureau-be](https://github.com/faiqunnabil/fleureau-be), then copy `server.properties.example` to `server.properties` and set its address. A build without it hides everything about pairing.
 
 Pokes arrive within seconds if you also fill in the `firebase.*` values from the `google-services.json` of your own Firebase project and give the server its service account. Without them, a phone finds a poke at its next sync.
 
-## Checks
+## Development
 
 ```sh
 ./gradlew spotlessCheck lintDebug testDebugUnitTest
 ```
 
-`./gradlew spotlessApply` fixes formatting. Dependencies are locked in `app/gradle.lockfile`; after changing a version run `./gradlew :app:dependencies --write-locks`.
+CI runs the same checks, builds the app, and looks for known vulnerabilities in the dependencies. `./gradlew spotlessApply` fixes formatting. Dependencies are locked in `app/gradle.lockfile`; after changing a version run `./gradlew :app:dependencies --write-locks`.
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## How it works
 
@@ -68,6 +89,16 @@ Pokes arrive within seconds if you also fill in the `firebase.*` values from the
 | `widget/` | Home screen widget, built with Glance |
 
 A single exact alarm always points at the next decision, so nothing runs between reminders. A paired phone also syncs after a change, while the app is open, and about every 15 minutes in the background.
+
+### Why these choices
+
+- **Exact alarm instead of WorkManager** for reminders: background work may be delayed by many minutes, a reminder may not.
+- **Room and DataStore on the phone, server optional:** reminders and logging never depend on a connection.
+- **Your own server instead of a hosted database:** the shared data is small, and you decide where it lives. Firebase only wakes the phone, and the app works without it.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
