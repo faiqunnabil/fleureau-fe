@@ -43,7 +43,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.faiqunnabil.fleureau.platform.Permission
-import io.github.faiqunnabil.fleureau.platform.PhoneBrand
+import io.github.faiqunnabil.fleureau.platform.openBackgroundSettings
 import io.github.faiqunnabil.fleureau.platform.saveToGallery
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
 import io.github.faiqunnabil.fleureau.ui.CoupleScreen
@@ -260,9 +260,8 @@ class MainActivity : ComponentActivity() {
 
             Page.SETUP -> SetupScreen(
                 missing = missing,
-                brand = PhoneBrand.of(Build.MANUFACTURER, Build.BRAND),
                 onRequest = ::request,
-                onOpenBrandSettings = { it.openSettings(this) },
+                onOpenBackgroundSettings = { openBackgroundSettings(this) },
                 onDone = onBack
             )
         }

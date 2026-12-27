@@ -26,7 +26,6 @@ import io.github.faiqunnabil.fleureau.data.Plot
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.garden.Land
 import io.github.faiqunnabil.fleureau.platform.Permission
-import io.github.faiqunnabil.fleureau.platform.PhoneBrand
 import io.github.faiqunnabil.fleureau.progress.DayIntake
 import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
@@ -92,16 +91,19 @@ class ScreensTest {
     }
 
     @Test
-    fun `setup lists only what is missing and the brand steps`() {
+    fun `setup asks for what is missing and gives every phone the same steps`() {
         val requested = mutableListOf<Permission>()
+        var opened = 0
         compose.setContent {
             FleureauTheme {
-                SetupScreen(setOf(Permission.OVERLAY), PhoneBrand.XIAOMI, requested::add, {}, {})
+                SetupScreen(setOf(Permission.OVERLAY), requested::add, { opened++ }, {})
             }
         }
         compose.onNodeWithText("Nyalain").performClick()
         assertEquals(listOf(Permission.OVERLAY), requested)
-        compose.onNodeWithText("Khusus HP Xiaomi, Redmi, POCO").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Mulai otomatis", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Buka pengaturan").performScrollTo().performClick()
+        assertEquals(1, opened)
     }
 
     @Test

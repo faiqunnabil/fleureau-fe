@@ -326,33 +326,12 @@
     <string name="permission_battery">Bebas dari hemat baterai</string>
     <string name="permission_battery_hint">Supaya aplikasi nggak dimatikan di belakang layar.</string>
 
-    <string name="brand_title">Khusus HP %1$s</string>
-    <string name="brand_note">Yang ini nggak bisa kucek otomatis, dan nama menunya bisa sedikit beda.</string>
-    <string-array name="brand_xiaomi">
+    <string name="background_title">Terakhir, biar nggak dimatikan HP</string>
+    <string name="background_note">Yang ini nggak bisa kucek otomatis, dan nama menunya bisa beda. Kalau di HP-mu nggak ada, lewati aja.</string>
+    <string-array name="background_steps">
         <item>Nyalain \"Mulai otomatis\" buat Fleureau.</item>
-        <item>Di Izin lainnya, nyalain \"Tampilkan di layar kunci\" dan \"Tampilkan jendela pop-up saat berjalan di latar belakang\".</item>
-        <item>Di Penghemat baterai, pilih \"Tidak ada batasan\".</item>
-        <item>Buka aplikasi terbaru, tahan Fleureau, lalu ketuk gembok.</item>
-    </string-array>
-    <string-array name="brand_samsung">
-        <item>Di Baterai, buka Batas penggunaan latar belakang.</item>
-        <item>Masukkan Fleureau ke \"Aplikasi yang tidak pernah tidur\".</item>
-        <item>Di info aplikasi, pilih Baterai lalu \"Tidak dibatasi\".</item>
-    </string-array>
-    <string-array name="brand_transsion">
-        <item>Di Phone Master, buka Mulai otomatis dan nyalain Fleureau.</item>
-        <item>Di info aplikasi, buka Baterai dan izinkan aktivitas latar belakang.</item>
-        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
-    </string-array>
-    <string-array name="brand_oppo">
-        <item>Di info aplikasi, buka Penggunaan baterai.</item>
-        <item>Nyalain \"Izinkan mulai otomatis\" dan \"Izinkan aktivitas latar belakang\".</item>
-        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
-    </string-array>
-    <string-array name="brand_vivo">
-        <item>Di Pengaturan, buka Aplikasi, lalu Mulai otomatis. Nyalain Fleureau.</item>
-        <item>Di Baterai, izinkan konsumsi daya latar belakang yang tinggi buat Fleureau.</item>
-        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
+        <item>Di info aplikasi, buka Baterai, lalu pilih \"Tidak dibatasi\".</item>
+        <item>Buka aplikasi terbaru, tahan Fleureau, lalu kunci.</item>
     </string-array>
 
     <string name="species_cat">Kucing</string>

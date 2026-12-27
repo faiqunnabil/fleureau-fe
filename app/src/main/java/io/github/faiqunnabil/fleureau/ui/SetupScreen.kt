@@ -28,14 +28,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.platform.Permission
-import io.github.faiqunnabil.fleureau.platform.PhoneBrand
 
 @Composable
 fun SetupScreen(
     missing: Set<Permission>,
-    brand: PhoneBrand?,
     onRequest: (Permission) -> Unit,
-    onOpenBrandSettings: (PhoneBrand) -> Unit,
+    onOpenBackgroundSettings: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -63,7 +61,7 @@ fun SetupScreen(
                     PermissionRow(permission, permission !in missing, { onRequest(permission) })
                 }
             }
-            if (brand != null) BrandPanel(brand, { onOpenBrandSettings(brand) })
+            BackgroundPanel(onOpenBackgroundSettings)
             Button(
                 onClick = onDone,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -100,16 +98,13 @@ private fun PermissionRow(permission: Permission, granted: Boolean, onRequest: (
     }
 }
 
+/** The same for every phone. Android has no way to check these. */
 @Composable
-private fun BrandPanel(brand: PhoneBrand, onOpenSettings: () -> Unit) {
+private fun BackgroundPanel(onOpenSettings: () -> Unit) {
     Panel {
-        Text(
-            stringResource(R.string.brand_title, brand.label),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium
-        )
-        Hint(R.string.brand_note)
-        stringArrayResource(brand.steps).forEachIndexed { index, step ->
+        Title(R.string.background_title)
+        Hint(R.string.background_note)
+        stringArrayResource(R.array.background_steps).forEachIndexed { index, step ->
             Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)
         }
         OutlinedButton(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) {
