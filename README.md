@@ -104,4 +104,8 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 - Sound: made from ["water drop 1" by beskhu](https://freesound.org/people/beskhu/sounds/273870/) (CC0 1.0)
 - Fonts: [Grandstander](licenses/Grandstander-OFL.txt) and [Albert Sans](licenses/AlbertSans-OFL.txt) (SIL OFL 1.1)
-- Illustrations: drawn for this project
+- Illustrations: drawn for this project, see below
+
+## License
+
+The source code is under the [MIT License](LICENSE). The illustrations, the app icon and the name "Fleureau" are [not covered](licenses/Artwork.txt): build the app with them for yourself, but replace them in anything you publish. The fonts and the sound keep their own licenses, listed above.

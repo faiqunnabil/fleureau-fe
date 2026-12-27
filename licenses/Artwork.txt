@@ -1,0 +1,17 @@
+Fleureau artwork, name and icon
+Copyright (c) 2026 faiqunnabil. All rights reserved.
+
+The MIT License in the LICENSE file of this repository covers the source code.
+It does not cover:
+
+- the illustrations in app/src/main/assets/animals and app/src/main/assets/garden
+- the images in app/src/main/res/drawable-nodpi
+- the app icon, including app/src/main/res/drawable/ic_launcher_drop.xml and
+  app/src/main/res/mipmap-anydpi/ic_launcher.xml
+- the screenshots in .github/assets
+- the name "Fleureau"
+
+You may build and run the app with them for yourself, and keep them in a fork
+of this repository. You may not publish them in another app or product, or use
+them in any other way, without written permission. If you publish an app based
+on this code, replace the artwork, the icon and the name.
