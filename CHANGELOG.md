@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-27
+
+### Removed
+
+- Backup to a file and restoring from it
+
 ## [0.7.0] - 2026-12-27
 
 ### Added
