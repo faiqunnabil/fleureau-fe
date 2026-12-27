@@ -48,7 +48,19 @@ internal fun GardenCard.paint(context: Context): Bitmap {
 
     val painter = GardenPainter(context)
     lands.zip(spots).forEachIndexed { index, (land, spot) ->
-        val picture = painter.paint(land, plots, if (index == 0) pets else emptyList(), showEmptyPlots = false)
+        val picture = painter.paint(
+            land,
+            plots,
+            if (index ==
+                0
+            ) {
+                pets
+            } else {
+                emptyList()
+            },
+            showEmptyPlots = false,
+            DayTime.DAY
+        )
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
                 val scale = spot.width() / picture.width
