@@ -120,8 +120,9 @@ class AppContainer(context: Context) {
                 }
             },
             onPoke = { partner ->
-                val asleep = ReminderSchedule(store.settings.first()).isQuiet(LocalTime.now())
-                notifier.postPoke(partner, quiet = asleep)
+                val settings = store.settings.first()
+                val quiet = settings.isHushed(Instant.now()) || ReminderSchedule(settings).isQuiet(LocalTime.now())
+                notifier.postPoke(partner, quiet)
             },
             pushAddress = Push::address
         )

@@ -14,6 +14,8 @@ import io.github.faiqunnabil.fleureau.garden.GardenChange
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -132,7 +134,12 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun tryNow() {
-        state.value?.let { container.rings.tryOut(it.today.settings) }
+        state.value?.let { container.rings.tryOut(it.today.settings.ringingAt(Instant.now())) }
+    }
+
+    /** Reminders stay silent for [hours], or make noise again with null. */
+    fun hush(hours: Int?) = update { settings ->
+        settings.copy(hushedUntil = hours?.let { Instant.now() + Duration.ofHours(it.toLong()) })
     }
 
     /** [ownName] comes with a sound that was just added. */

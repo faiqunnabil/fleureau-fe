@@ -194,7 +194,8 @@ class MainActivity : ComponentActivity() {
                 onOpenAnimals = { onOpen(Page.ANIMALS) },
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onOpenCouple = openCouple,
-                onHideInvite = viewModel::hideInvite
+                onHideInvite = viewModel::hideInvite,
+                onHush = viewModel::hush
             )
 
             Page.GARDEN -> GardenScreen(

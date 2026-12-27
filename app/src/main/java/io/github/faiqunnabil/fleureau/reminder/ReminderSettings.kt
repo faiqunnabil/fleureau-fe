@@ -3,6 +3,8 @@ package io.github.faiqunnabil.fleureau.reminder
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Breed
 import io.github.faiqunnabil.fleureau.animal.Coat
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalTime
 
 /** The times of a fasting day: drinking from [iftar] until [imsak], with sleep from [bed] to [sahur]. */
@@ -33,7 +35,9 @@ data class ReminderSettings(
     val partnerAnimal: Animal = Animal(Breed.SYRIAN, Coat.GOLD),
     val showFlares: Boolean = true,
     val fasting: Boolean = false,
-    val fastingHours: FastingHours = FastingHours()
+    val fastingHours: FastingHours = FastingHours(),
+    /** Reminders make no noise before this moment. */
+    val hushedUntil: Instant? = null
 ) {
     val slotsPerDay: Int get() = ReminderSchedule(this).slotsPerDay
 
@@ -47,6 +51,13 @@ data class ReminderSettings(
 
     fun allows(interval: Int): Boolean = neededPortion(interval) <= MAX_PORTION_ML
 
+    /** Whether "be quiet for now" still counts. A longer rest than can be chosen means that the clock was moved. */
+    fun isHushed(now: Instant): Boolean =
+        hushedUntil != null && now < hushedUntil && hushedUntil <= now + Duration.ofHours(HUSH_HOURS.last.toLong())
+
+    /** How a reminder rings at [now]. */
+    fun ringingAt(now: Instant): ReminderSettings = if (isHushed(now)) copy(sound = false, vibration = false) else this
+
     /** Shortens an interval that would need too much water at once. Fasting has its own rhythm. */
     fun fitted(): ReminderSettings = if (fasting || allows(intervalMinutes)) {
         this
@@ -56,6 +67,7 @@ data class ReminderSettings(
 
     companion object {
         val INTERVALS = listOf(60, 90, 120, 180, 240)
+        val HUSH_HOURS = 1..3
         val TARGETS_ML = 1_000..4_000
         const val MAX_PORTION_ML = 350
         private const val PORTION_STEP_ML = 10

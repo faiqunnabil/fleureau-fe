@@ -40,6 +40,12 @@
     <string name="takeover_animal">Hewanmu rebahan di layar</string>
 
     <string name="reminder_next">Minum lagi jam</string>
+    <string name="hush">Diam dulu</string>
+    <string name="hush_title">Diam berapa lama?</string>
+    <string name="hush_hint">Pengingatnya tetap muncul, cuma nggak bunyi dan nggak getar. Nanti nyala lagi sendiri.</string>
+    <string name="hush_hours">%1$d jam</string>
+    <string name="hushed_until">Diam sampai jam %1$s</string>
+    <string name="hush_end">Nyalain lagi</string>
     <string name="reminder_off">Pengingat lagi mati</string>
     <string name="reminder_enabled">Ingetin aku minum</string>
     <string name="reminder_interval">Ingetin tiap berapa jam?</string>

@@ -177,7 +177,7 @@ class ScreensTest {
             FleureauTheme {
                 HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, logged::add, {
                     logged += 0
-                }, removed::add, {}, {}, {}, {}, {})
+                }, removed::add, {}, {}, {}, {}, {}, {})
             }
         }
         compose.onNodeWithText("0,96 L").assertIsDisplayed()
@@ -224,7 +224,8 @@ class ScreensTest {
                     {},
                     {},
                     { opened++ },
-                    { hidden++ }
+                    { hidden++ },
+                    {}
                 )
             }
         }
@@ -360,7 +361,7 @@ class ScreensTest {
         compose.setContent {
             FleureauTheme {
                 HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, {
-                }, {}, {}, {}, {}, {}, {}, {})
+                }, {}, {}, {}, {}, {}, {}, {}, {})
             }
         }
         compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().assertIsNotEnabled()
@@ -440,6 +441,26 @@ class ScreensTest {
         compose.onNodeWithText("Fleureau").assertExists()
         ready = true
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Fleureau").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun `home can be quiet for a while`() {
+        var today by mutableStateOf(Today(ReminderSettings(), Instant.now(), emptyList(), Instant.now()))
+        val asked = mutableListOf<Int?>()
+        compose.setContent {
+            FleureauTheme {
+                HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, {
+                }, {}, {}, {}, {}, {}, {}, {}, asked::add)
+            }
+        }
+        compose.onNodeWithText("Diam dulu").performScrollTo().performClick()
+        compose.onNodeWithText("2 jam").performClick()
+        today = today.copy(settings = ReminderSettings(hushedUntil = Instant.now().plusSeconds(3_600)))
+        compose.onNodeWithText("Diam sampai jam", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Nyalain lagi").performScrollTo().performClick()
+        assertEquals(listOf(2, null), asked)
+        today = today.copy(settings = ReminderSettings(sound = false, vibration = false))
+        compose.onNodeWithText("Diam dulu").assertDoesNotExist()
     }
 
     @Test

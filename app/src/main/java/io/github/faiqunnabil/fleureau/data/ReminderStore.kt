@@ -48,6 +48,12 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             stored[FASTING_BED] = settings.fastingHours.bed.toMinutes()
             stored[SAHUR] = settings.fastingHours.sahur.toMinutes()
             stored[IMSAK] = settings.fastingHours.imsak.toMinutes()
+            val hushedUntil = settings.hushedUntil
+            if (hushedUntil == null) {
+                stored.remove(HUSHED_UNTIL)
+            } else {
+                stored[HUSHED_UNTIL] = hushedUntil.toEpochMilli()
+            }
         }
     }
 
@@ -95,7 +101,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
                 bed = stored[FASTING_BED]?.toTime() ?: default.fastingHours.bed,
                 sahur = stored[SAHUR]?.toTime() ?: default.fastingHours.sahur,
                 imsak = stored[IMSAK]?.toTime() ?: default.fastingHours.imsak
-            )
+            ),
+            hushedUntil = stored[HUSHED_UNTIL]?.let(Instant::ofEpochMilli)
         ).fitted()
     }
 
@@ -131,6 +138,7 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val FASTING_BED = intPreferencesKey("fasting_bed_minute")
         val SAHUR = intPreferencesKey("sahur_minute")
         val IMSAK = intPreferencesKey("imsak_minute")
+        val HUSHED_UNTIL = longPreferencesKey("hushed_until")
         val SETUP_SEEN = booleanPreferencesKey("setup_seen")
         val INVITE_HIDDEN = booleanPreferencesKey("invite_hidden")
         val SLOT = longPreferencesKey("pending_slot")
