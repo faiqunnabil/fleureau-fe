@@ -4,6 +4,22 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+### Added
+
+- A choice of reminder sounds: water drops, a soft bell, a music box, a meow, or an audio file of your own. The file is copied to the phone's private app storage and goes nowhere else
+
+### Changed
+
+- A volume button silences a reminder that is ringing
+- The sound setting says that it follows the alarm volume and stays quiet while the phone is silenced
+
+### Fixed
+
+- A reminder on screen kept ringing during a phone call and covered it
+- The goodbye after a snooze named the wrong time when the next reminder came sooner, and a time that never came at bedtime or after "try it now"
+
 ## [0.9.0] - 2026-12-27
 
 ### Added
