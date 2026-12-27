@@ -7,6 +7,12 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import io.github.faiqunnabil.fleureau.animal.Animal
+import io.github.faiqunnabil.fleureau.couple.CoupleStore
+import io.github.faiqunnabil.fleureau.couple.CoupleSync
+import io.github.faiqunnabil.fleureau.couple.HttpCoupleApi
+import io.github.faiqunnabil.fleureau.couple.Partner
+import io.github.faiqunnabil.fleureau.couple.Push
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.FleureauDatabase
 import io.github.faiqunnabil.fleureau.data.ReminderStore
@@ -20,6 +26,7 @@ import io.github.faiqunnabil.fleureau.reminder.ReminderCoordinator
 import io.github.faiqunnabil.fleureau.reminder.ReminderSchedule
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +35,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -76,6 +85,46 @@ class AppContainer(context: Context) {
         .flowOn(Dispatchers.Default)
 
     val garden = Garden(database.garden(), progress)
+
+    private val ownDay: Flow<Partner> = combine(today, progress) { today, progress ->
+        Partner(
+            name = "",
+            animal = today.settings.animal.key,
+            drunkMl = today.totalMl,
+            targetMl = today.settings.dailyTargetMl,
+            streak = progress.streak,
+            lastDrinkAt = today.drinks.firstOrNull()?.let { Instant.ofEpochMilli(it.at) },
+            dayEndsAt = today.endsAt
+        )
+    }
+
+    /** Null in a build without a server. */
+    val couple: CoupleSync? = BuildConfig.SERVER_URL.ifEmpty { null }?.let { url ->
+        CoupleSync(
+            CoupleStore(
+                PreferenceDataStoreFactory.create(
+                    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                    scope = scope
+                ) { context.preferencesDataStoreFile("couple") }
+            ),
+            HttpCoupleApi(url),
+            database.garden(),
+            ownDay,
+            onPartner = { partner ->
+                Animal.ofKey(partner.animal)?.let { animal ->
+                    store.updateSettings { if (it.partnerAnimal == animal) it else it.copy(partnerAnimal = animal) }
+                }
+            },
+            onPoke = { partner ->
+                val asleep = ReminderSchedule(store.settings.first()).isQuiet(LocalTime.now())
+                notifier.postPoke(partner, quiet = asleep)
+            },
+            pushAddress = Push::address
+        )
+    }
+
+    /** Changes whenever the partner should hear something new. */
+    val unsent: Flow<Any> = combine(ownDay, database.garden().changes(), ::Pair).distinctUntilChanged()
     val flares = database.flares()
 
     @OptIn(ExperimentalCoroutinesApi::class)

@@ -3,6 +3,7 @@
     <string name="app_name" translatable="false">Fleureau</string>
 
     <string name="channel_reminder">Pengingat minum</string>
+    <string name="channel_poke">Colekan</string>
     <string name="notification_title">Waktunya minum!</string>
     <string name="notification_text">%1$d ml dulu yuk &lt;3</string>
     <string name="action_drank">Udah minum %1$d ml</string>
@@ -31,6 +32,7 @@
     <string name="mode_full_hint">Nutupin aplikasi yang lagi dibuka sampai kamu jawab.</string>
     <string name="mode_notification">Notifikasi aja</string>
     <string name="mode_notification_hint">Cuma muncul di atas layar sebentar.</string>
+    <string name="style_off">Nyalain dulu pengingatnya buat ubah ini.</string>
     <string name="sound">Suara</string>
     <string name="sound_hint">Bunyi tetesan air, 30 detik.</string>
     <string name="vibration">Getar</string>
@@ -45,7 +47,8 @@
 
     <string name="home_title">Hari ini</string>
     <string name="home_settings">Pengaturan</string>
-    <string name="home_scene">Hewan kalian di tengah kebun bunga</string>
+    <string name="home_scene">Hewanmu di tengah kebun bunga</string>
+    <string name="home_scene_together">%1$s dan %2$s di tengah kebun bunga</string>
     <string name="home_change_animals">Ganti hewan</string>
     <string name="litres">%1$s L</string>
     <string name="millilitres">%1$d ml</string>
@@ -68,23 +71,89 @@
     <string name="target_high">Di atas 3 L? Pastiin sesuai saran dokter ya.</string>
     <string name="target_unreachable">Jam bangunnya kependekan buat target ini. Porsinya tetap dibatasi 350 ml biar aman.</string>
 
-    <string name="animals_title">Hewan kalian</string>
-    <string name="animals_mine">Hewanmu</string>
-    <string name="animals_partner">Hewan si dia</string>
+    <string name="animals_title">Hewanmu</string>
     <string name="animals_breed">Jenis</string>
     <string name="animals_coat">Warna</string>
+
+    <string name="animals_paired">Hewan si dia ngikutin pilihan di HP-nya.</string>
+
+    <string name="couple_title">Sambungin HP</string>
+    <string name="couple_tab">Si dia</string>
+    <string name="couple_card">Minum bareng si dia, yuk</string>
+    <string name="couple_benefits">Kalau HP kalian udah nyambung:</string>
+    <string name="couple_benefit_day">Hewan si dia ikut nongol di halaman utama, dan kalian bisa saling lihat udah minum berapa.</string>
+    <string name="couple_benefit_garden">Kebun kalian jadi satu, bisa dihias bareng.</string>
+    <string name="couple_benefit_poke">Kalian bisa saling colek biar nggak lupa minum.</string>
+    <string name="couple_later">Nanti aja</string>
+    <string name="couple_open">Sambungin sama si dia</string>
+    <string name="couple_name">Nama panggilanmu</string>
+    <string name="couple_invite_title">Kamu yang ngajak</string>
+    <string name="couple_invite">Buat kode</string>
+    <string name="couple_invite_again">Buat kode baru</string>
+    <string name="couple_code_until">Ketik kode ini di HP si dia sebelum jam %1$s.</string>
+    <string name="couple_code_expired">Kodenya udah kedaluwarsa, buat yang baru ya.</string>
+    <string name="couple_join_title">Kamu dapat kode dari si dia</string>
+    <string name="couple_code">Kode 6 huruf atau angka</string>
+    <string name="couple_join">Sambungin</string>
+    <string name="couple_ask_sent">Apa yang dikirim?</string>
+    <string-array name="couple_sent">
+        <item>Nama panggilan dan hewanmu</item>
+        <item>Minummu hari ini: jumlah, target, streak, dan jam terakhir</item>
+        <item>Isi kebunmu</item>
+        <item>Penanda HP-mu dari Google, biar colekan langsung sampai</item>
+    </string-array>
+    <string name="couple_not_sent">Catatan ISK dan riwayat minummu nggak dikirim.</string>
+    <string name="couple_ask_garden">Kebunnya jadi gimana?</string>
+    <string-array name="couple_garden">
+        <item>Kebun kalian digabung jadi satu</item>
+        <item>Kalau petaknya sama, yang duluan masuk yang tinggal, dan poin yang satunya balik</item>
+        <item>Kalau putus sambungan, kalian cuma nyimpan tanaman masing-masing</item>
+    </string-array>
+    <string name="couple_leave">Putusin sambungan</string>
+    <string name="couple_leave_ask">Yakin mau putusin sambungan?</string>
+    <string name="couple_leave_hint">Tanaman si dia hilang dari kebunmu, dan tanamanmu hilang dari kebunnya. Kalau nyambung lagi, kebunnya gabung lagi.</string>
+    <string name="couple_leave_yes">Putusin</string>
+    <string name="couple_offline">Lagi nggak bisa nyambung ke server. Cek internetnya, terus coba lagi ya.</string>
+    <string name="couple_wrong_code">Kodenya salah atau udah kedaluwarsa. Minta kode baru ke si dia ya.</string>
+    <string name="couple_too_soon">Kebanyakan nyoba. Tunggu semenit, terus coba lagi ya.</string>
+    <string name="couple_failed">Ada yang gagal di server. Coba lagi sebentar lagi ya.</string>
+    <string name="partner_unnamed">Si dia</string>
+    <string name="partner_waiting">Nunggu kabar pertama dari HP si dia.</string>
+    <string name="partner_amount">%1$s L dari %2$s L</string>
+    <string name="partner_no_news">Belum ada kabar hari ini.</string>
+    <string name="partner_last_drink">Terakhir minum jam %1$s</string>
+    <string name="partner_not_yet">Belum minum hari ini.</string>
+    <string name="partner_streak">Streak %1$d hari</string>
+    <string name="poke">Colek %1$s</string>
+    <string name="poke_again">Udah dicolek. Bisa lagi jam %1$s.</string>
+    <string name="poke_title">%1$s nyolek kamu!</string>
+    <string-array name="poke_texts">
+        <item>Minum dulu yuk &lt;3</item>
+        <item>Sayangggg, ayo mim</item>
+        <item>Mim bareng aku yuk, sayang (^o^)/</item>
+        <item>Udah mim belum? Seteguk dulu yaa</item>
+        <item>Kangen kamu, tapi mim dulu ya &lt;3</item>
+    </string-array>
 
     <string name="widget_description">Lihat progres dan catat minum dari layar utama.</string>
     <string name="widget_next">Lagi jam %1$s</string>
     <string name="widget_pin">Pasang widget</string>
     <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
+    <string name="widget_pinned">Widget udah terpasang</string>
 
     <string name="tab_garden">Kebun</string>
     <string name="tab_flares">ISK</string>
 
     <string name="garden_older">Kebun bulan sebelumnya</string>
     <string name="garden_newer">Kebun bulan berikutnya</string>
-    <string name="garden_album">Kebun bulan lalu udah jadi kenang-kenangan, cuma bisa dilihat &lt;3</string>
+    <string name="garden_album">Kebun bulan lalu udah jadi kenang-kenangan. Nggak bisa diubah lagi, tapi bisa disimpan &lt;3</string>
+    <string name="garden_finished">Kebun %1$s udah jadi kenang-kenangan. Simpan gambarnya, yuk!</string>
+    <string name="garden_save_picture">Simpan &amp; bagikan gambar</string>
+    <string name="garden_picture_saved">Udah disimpan di galeri, album Fleureau.</string>
+    <string name="garden_picture_failed">Gambarnya gagal disimpan. Cek memori HP kamu, terus coba lagi ya.</string>
+    <string name="garden_mine">Kebunku</string>
+    <string name="garden_together">Kebun %1$s &amp; %2$s</string>
+    <string name="garden_together_plots">%1$s, udah %2$d petak keisi</string>
     <string name="garden_streak">hari streak</string>
     <string name="garden_points">poin</string>
     <string name="garden_flowers">bunga</string>
@@ -92,19 +161,27 @@
     <string name="garden_poor">Kurang %1$d poin lagi buat %2$s. Minum lagi yuk!</string>
     <string name="garden_remove_hint">Ketuk yang mau dicabut. Poin atau bunganya balik lagi.</string>
     <string name="garden_remove">Cabut</string>
-    <string name="garden_remove_done">Selesai cabut</string>
     <string name="garden_pick">Mau naruh apa?</string>
-    <string name="garden_all">Lihat semua</string>
-    <string name="garden_less">Ringkas</string>
-    <string name="garden_undo">Urungkan</string>
+    <string name="garden_choose">Ganti yang mau ditanam</string>
+    <string name="garden_wallet">%1$d poin, %2$d bunga gratis</string>
+    <string name="land_field">Padang</string>
+    <string name="land_riverside">Tepi sungai</string>
+    <string name="land_hill">Bukit</string>
+    <string name="land_number">Lahan %1$d dari %2$d</string>
+    <string name="land_previous">Lahan sebelumnya</string>
+    <string name="land_next">Lahan berikutnya</string>
+    <string name="land_locked">Belum kebuka</string>
+    <string name="land_locked_hint">Isi %1$d petak lagi di %2$s, nanti lahan ini kebuka sendiri.</string>
+    <string name="garden_undo">Batalkan</string>
     <string name="garden_free">Gratis</string>
     <string name="garden_cost">%1$d poin</string>
     <string name="garden_empty">kosong</string>
     <string name="garden_plot">Baris %1$d, petak %2$d: %3$s</string>
     <string name="garden_group_flower">Bunga</string>
     <string name="garden_group_tree">Pohon</string>
+    <string name="garden_group_crop">Panen</string>
     <string name="garden_group_fence">Pagar</string>
-    <string name="garden_group_stone">Batu dan air</string>
+    <string name="garden_group_nature">Alam</string>
     <string name="garden_group_ornament">Hiasan</string>
     <string name="item_lavender">Lavender</string>
     <string name="item_white_rose">Mawar putih</string>
@@ -138,6 +215,21 @@
     <string name="item_windmill">Kincir angin</string>
     <string name="item_cottage">Pondok</string>
     <string name="item_fountain">Air mancur</string>
+    <string name="item_sunflower">Bunga matahari</string>
+    <string name="item_jasmine">Melati</string>
+    <string name="item_edelweiss">Edelweis</string>
+    <string name="item_lemon_tree">Pohon lemon</string>
+    <string name="item_bamboo">Bambu</string>
+    <string name="item_strawberry">Stroberi</string>
+    <string name="item_pumpkin">Labu</string>
+    <string name="item_carrot">Wortel</string>
+    <string name="item_wheat">Gandum</string>
+    <string name="item_duck_pond">Kolam bebek</string>
+    <string name="item_reeds">Rumput air</string>
+    <string name="item_beehive">Sarang lebah</string>
+    <string name="item_scarecrow">Orang-orangan sawah</string>
+    <string name="item_birdhouse">Rumah burung</string>
+    <string name="item_picnic">Tikar piknik</string>
 
     <string name="history_title">Riwayat</string>
     <string name="history_day">Hari</string>
@@ -230,37 +322,16 @@
     <string name="permission_alarm">Alarm tepat waktu</string>
     <string name="permission_alarm_hint">Supaya bunyinya pas di jamnya.</string>
     <string name="permission_lock_screen">Muncul di layar kunci</string>
-    <string name="permission_lock_screen_hint">Supaya tetap kelihatan waktu HP terkunci.</string>
+    <string name="permission_lock_screen_hint">Supaya layarnya nyala dan penuh waktu HP terkunci. Kalau di halaman yang kebuka ada \"Tampilkan di layar kunci\" dan \"Tampilkan jendela pop-up saat berjalan di latar belakang\", nyalain dua-duanya.</string>
     <string name="permission_battery">Bebas dari hemat baterai</string>
     <string name="permission_battery_hint">Supaya aplikasi nggak dimatikan di belakang layar.</string>
 
-    <string name="brand_title">Khusus HP %1$s</string>
-    <string name="brand_note">Yang ini nggak bisa kucek otomatis, dan nama menunya bisa sedikit beda.</string>
-    <string-array name="brand_xiaomi">
+    <string name="background_title">Terakhir, biar nggak dimatikan HP</string>
+    <string name="background_note">Yang ini nggak bisa kucek otomatis, dan nama menunya bisa beda. Kalau di HP-mu nggak ada, lewati aja.</string>
+    <string-array name="background_steps">
         <item>Nyalain \"Mulai otomatis\" buat Fleureau.</item>
-        <item>Di Izin lainnya, nyalain \"Tampilkan di layar kunci\" dan \"Tampilkan jendela pop-up saat berjalan di latar belakang\".</item>
-        <item>Di Penghemat baterai, pilih \"Tidak ada batasan\".</item>
-        <item>Buka aplikasi terbaru, tahan Fleureau, lalu ketuk gembok.</item>
-    </string-array>
-    <string-array name="brand_samsung">
-        <item>Di Baterai, buka Batas penggunaan latar belakang.</item>
-        <item>Masukkan Fleureau ke \"Aplikasi yang tidak pernah tidur\".</item>
-        <item>Di info aplikasi, pilih Baterai lalu \"Tidak dibatasi\".</item>
-    </string-array>
-    <string-array name="brand_transsion">
-        <item>Di Phone Master, buka Mulai otomatis dan nyalain Fleureau.</item>
-        <item>Di info aplikasi, buka Baterai dan izinkan aktivitas latar belakang.</item>
-        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
-    </string-array>
-    <string-array name="brand_oppo">
-        <item>Di info aplikasi, buka Penggunaan baterai.</item>
-        <item>Nyalain \"Izinkan mulai otomatis\" dan \"Izinkan aktivitas latar belakang\".</item>
-        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
-    </string-array>
-    <string-array name="brand_vivo">
-        <item>Di Pengaturan, buka Aplikasi, lalu Mulai otomatis. Nyalain Fleureau.</item>
-        <item>Di Baterai, izinkan konsumsi daya latar belakang yang tinggi buat Fleureau.</item>
-        <item>Buka aplikasi terbaru lalu kunci Fleureau.</item>
+        <item>Di info aplikasi, buka Baterai, lalu pilih \"Tidak dibatasi\".</item>
+        <item>Buka aplikasi terbaru, tahan Fleureau, lalu kunci.</item>
     </string-array>
 
     <string name="species_cat">Kucing</string>

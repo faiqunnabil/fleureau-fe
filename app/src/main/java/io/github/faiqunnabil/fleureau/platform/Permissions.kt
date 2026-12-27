@@ -39,14 +39,16 @@ enum class Permission(@param:StringRes val title: Int, @param:StringRes val hint
         }
     },
     LOCK_SCREEN(R.string.permission_lock_screen, R.string.permission_lock_screen_hint) {
-        override fun isGranted(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
-            context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+        override fun isGranted(context: Context) = androidAllows(context) && XiaomiLock.isOpen(context)
 
-        override fun request(context: Context) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, context.packageUri())
+        override fun request(context: Context) = if (androidAllows(context)) {
+            XiaomiLock.settings(context)
         } else {
-            appDetails(context)
+            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, context.packageUri())
         }
+
+        private fun androidAllows(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+            context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
     },
     BATTERY(R.string.permission_battery, R.string.permission_battery_hint) {
         override fun isGranted(context: Context) =

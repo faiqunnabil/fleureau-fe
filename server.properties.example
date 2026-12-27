@@ -1,0 +1,14 @@
+# Copy to server.properties (ignored by git) to connect two phones through your own server,
+# see https://github.com/faiqunnabil/fleureau-be. Without it, the app hides everything about pairing.
+# An http:// address also allows unencrypted traffic, so use it only for local tests.
+url=
+
+# Optional. Wakes the phone at once for a poke. The values are in google-services.json from the Firebase console.
+# project_info.project_id
+firebase.project=
+# client.client_info.mobilesdk_app_id
+firebase.app=
+# client.api_key.current_key
+firebase.key=
+# project_info.project_number
+firebase.sender=

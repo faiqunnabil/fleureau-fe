@@ -5,32 +5,95 @@ import androidx.lifecycle.viewModelScope
 import io.github.faiqunnabil.fleureau.AppContainer
 import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.Today
+import io.github.faiqunnabil.fleureau.couple.Couple
+import io.github.faiqunnabil.fleureau.couple.CoupleResult
+import io.github.faiqunnabil.fleureau.couple.CoupleSync
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.Flare
 import io.github.faiqunnabil.fleureau.garden.GardenChange
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class MainUiState(val today: Today, val setupSeen: Boolean, val journal: Journal)
+/** [couple] is null in a build without a server. */
+data class MainUiState(
+    val today: Today,
+    val setupSeen: Boolean,
+    val journal: Journal,
+    val couple: Couple?,
+    val inviteHidden: Boolean
+)
+
+/** What the pairing screen is waiting for, or what went wrong last. */
+data class CoupleTask(val busy: Boolean = false, val problem: CoupleResult? = null)
 
 class MainViewModel(private val container: AppContainer) : ViewModel() {
     /** Null until the stored settings are read. */
     val state: StateFlow<MainUiState?> =
-        combine(container.today, container.store.setupSeen, container.journal, ::MainUiState)
+        combine(
+            container.today,
+            container.store.setupSeen,
+            container.journal,
+            container.couple?.couple ?: flowOf(null),
+            container.store.inviteHidden,
+            ::MainUiState
+        )
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val undone = MutableStateFlow(emptyList<GardenChange>())
-    val canUndo: StateFlow<Boolean> = undone.map { it.isNotEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    val lastChange: StateFlow<GardenChange?> = undone.map { it.lastOrNull() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        viewModelScope.launch {
+            container.couple?.couple?.map { it.id }?.distinctUntilChanged()?.collect { undone.value = emptyList() }
+        }
+    }
+
+    private val _coupleTask = MutableStateFlow(CoupleTask())
+    val coupleTask: StateFlow<CoupleTask> = _coupleTask
+
+    fun invite(name: String) = askServer { invite(name) }
+
+    fun join(name: String, code: String) = askServer { join(name, code) }
+
+    fun poke() = askServer { poke() }
+
+    fun leave() = askServer { leave() }
+
+    fun forgetCoupleProblem() = _coupleTask.update { it.copy(problem = null) }
+
+    /** Keeps the partner's day fresh while the app is on screen. */
+    suspend fun stayInTouch() {
+        val sync = container.couple ?: return
+        sync.couple.map { !it.paired && it.invite != null }.distinctUntilChanged().collectLatest { waiting ->
+            while (true) {
+                sync.sync()
+                delay(if (waiting) 3_000 else 30_000)
+            }
+        }
+    }
+
+    private fun askServer(work: suspend CoupleSync.() -> CoupleResult) {
+        val sync = container.couple ?: return
+        if (_coupleTask.getAndUpdate { CoupleTask(busy = true) }.busy) return
+        container.scope.launch {
+            val result = sync.work()
+            _coupleTask.value = CoupleTask(problem = result.takeIf { it != CoupleResult.DONE })
+        }
+    }
 
     fun changeGarden(cell: Int, item: GardenItem?) {
         container.scope.launch {
@@ -69,6 +132,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun tryNow() {
         state.value?.let { container.rings.tryOut(it.today.settings) }
+    }
+
+    fun hideInvite() {
+        container.scope.launch { container.store.hideInvite() }
     }
 
     fun finishSetup() {

@@ -4,4 +4,7 @@
         <item name="android:windowBackground">@color/linen</item>
         <item name="android:colorAccent">@color/lavender_deep</item>
     </style>
+    <style name="Theme.Fleureau.Opening">
+        <item name="android:windowBackground">@drawable/opening</item>
+    </style>
 </resources>

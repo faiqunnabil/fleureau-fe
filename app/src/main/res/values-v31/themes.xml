@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Fleureau.Opening">
+        <item name="android:windowBackground">@drawable/opening</item>
+        <item name="android:windowSplashScreenBackground">@color/linen</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_cat</item>
+    </style>
+</resources>

@@ -1,8 +1,12 @@
 package io.github.faiqunnabil.fleureau
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -10,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,31 +36,46 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.faiqunnabil.fleureau.platform.Permission
-import io.github.faiqunnabil.fleureau.platform.PhoneBrand
+import io.github.faiqunnabil.fleureau.platform.openBackgroundSettings
+import io.github.faiqunnabil.fleureau.platform.saveToGallery
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
+import io.github.faiqunnabil.fleureau.ui.CoupleScreen
 import io.github.faiqunnabil.fleureau.ui.FlareEditScreen
 import io.github.faiqunnabil.fleureau.ui.FlaresScreen
 import io.github.faiqunnabil.fleureau.ui.FleureauTheme
+import io.github.faiqunnabil.fleureau.ui.GardenCard
 import io.github.faiqunnabil.fleureau.ui.GardenScreen
 import io.github.faiqunnabil.fleureau.ui.HistoryScreen
 import io.github.faiqunnabil.fleureau.ui.HomeScreen
 import io.github.faiqunnabil.fleureau.ui.MainUiState
 import io.github.faiqunnabil.fleureau.ui.MainViewModel
+import io.github.faiqunnabil.fleureau.ui.Opening
+import io.github.faiqunnabil.fleureau.ui.Pet
 import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
 import io.github.faiqunnabil.fleureau.ui.SummaryScreen
+import io.github.faiqunnabil.fleureau.ui.paint
 import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
+import java.io.IOException
+import java.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels {
         viewModelFactory { initializer { MainViewModel(container) } }
     }
+    private var savingPicture: Job? = null
+    private var widgetPinned by mutableStateOf(false)
     private var missing by mutableStateOf(emptySet<Permission>())
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         missing = Permission.missing(this)
@@ -68,18 +88,27 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         missing = Permission.missing(this)
-        setContent { FleureauTheme { App() } }
+        setContent {
+            FleureauTheme {
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                Box {
+                    state?.let { App(it) }
+                    Opening(ready = state != null)
+                }
+            }
+        }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.stayInTouch() } }
     }
 
     override fun onResume() {
         super.onResume()
+        checkWidget()
         missing = Permission.missing(this)
         container.scope.launch { container.coordinator.reconcile() }
     }
 
     @Composable
-    private fun App() {
-        val state = viewModel.state.collectAsStateWithLifecycle().value ?: return
+    private fun App(state: MainUiState) {
         var open by rememberSaveable {
             mutableStateOf(
                 if (state.setupSeen ||
@@ -97,7 +126,13 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = open.size > 1, onBack = back)
         val page = open.last()
-        val tabs = Tab.entries.filter { it != Tab.FLARES || state.today.settings.showFlares }
+        val tabs = Tab.entries.filter {
+            when (it) {
+                Tab.COUPLE -> state.couple?.paired == true
+                Tab.FLARES -> state.today.settings.showFlares
+                else -> true
+            }
+        }
         val tab = tabs.find { it.page == page }
         Column(Modifier.fillMaxSize()) {
             Box(
@@ -109,31 +144,58 @@ class MainActivity : ComponentActivity() {
             ) {
                 Content(page, state, { open += it }, back)
             }
-            if (tab != null) Tabs(tabs, tab) { open = listOf(Page.HOME, it.page).distinct() }
+            if (tab != null) {
+                Tabs(tabs, tab) {
+                    viewModel.forgetCoupleProblem()
+                    open = listOf(Page.HOME, it.page).distinct()
+                }
+            }
         }
     }
 
     @Composable
     private fun Content(page: Page, state: MainUiState, onOpen: (Page) -> Unit, onBack: () -> Unit) {
         var flareId by rememberSaveable { mutableLongStateOf(0) }
+        val coupleTask by viewModel.coupleTask.collectAsStateWithLifecycle()
+        val settings = state.today.settings
+        val couple = state.couple
+        val pets = if (couple?.paired == true) {
+            val partner = couple.partner?.name ?: stringResource(R.string.partner_unnamed)
+            listOf(Pet(settings.animal, couple.name), Pet(settings.partnerAnimal, partner))
+        } else {
+            listOf(Pet(settings.animal))
+        }
+        val openCouple = {
+            viewModel.forgetCoupleProblem()
+            onOpen(Page.COUPLE)
+        }
         when (page) {
             Page.HOME -> HomeScreen(
                 today = state.today,
+                pets = pets,
+                couple = couple,
+                showInvite = couple?.paired == false && !state.inviteHidden,
                 permissionsMissing = missing.isNotEmpty(),
                 onLog = viewModel::log,
                 onLogPortion = viewModel::logPortion,
                 onRemove = viewModel::remove,
-                onOpenSettings = { onOpen(Page.SETTINGS) },
+                onOpenSettings = {
+                    checkWidget()
+                    onOpen(Page.SETTINGS)
+                },
                 onOpenAnimals = { onOpen(Page.ANIMALS) },
-                onOpenSetup = { onOpen(Page.SETUP) }
+                onOpenSetup = { onOpen(Page.SETUP) },
+                onOpenCouple = openCouple,
+                onHideInvite = viewModel::hideInvite
             )
 
             Page.GARDEN -> GardenScreen(
                 journal = state.journal,
-                pets = listOf(state.today.settings.animal, state.today.settings.partnerAnimal),
-                canUndo = viewModel.canUndo.collectAsStateWithLifecycle().value,
+                pets = pets,
+                lastChange = viewModel.lastChange.collectAsStateWithLifecycle().value,
                 onChange = viewModel::changeGarden,
-                onUndo = viewModel::undoGarden
+                onUndo = viewModel::undoGarden,
+                onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null
             )
 
             Page.HISTORY -> HistoryScreen(
@@ -171,27 +233,68 @@ class MainActivity : ComponentActivity() {
                 settings = state.today.settings,
                 onUpdate = viewModel::update,
                 onTryNow = viewModel::tryNow,
-                onOpenAnimals = { onOpen(Page.ANIMALS) },
+                onOpenCouple = openCouple.takeIf { couple?.paired == false && state.inviteHidden },
+                widgetPinned = widgetPinned,
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onPinWidget = ::pinWidget,
                 onBack = onBack
             )
 
-            Page.ANIMALS -> AnimalScreen(state.today.settings, viewModel::update, onBack)
+            Page.ANIMALS -> AnimalScreen(
+                state.today.settings,
+                paired = state.couple?.paired == true,
+                viewModel::update,
+                onBack
+            )
+
+            Page.COUPLE -> CoupleScreen(
+                couple = couple ?: return,
+                task = coupleTask,
+                partnerAnimal = settings.partnerAnimal,
+                onInvite = viewModel::invite,
+                onJoin = viewModel::join,
+                onPoke = viewModel::poke,
+                onLeave = viewModel::leave,
+                onBack = onBack
+            )
 
             Page.SETUP -> SetupScreen(
                 missing = missing,
-                brand = PhoneBrand.of(Build.MANUFACTURER, Build.BRAND),
                 onRequest = ::request,
-                onOpenBrandSettings = { it.openSettings(this) },
+                onOpenBackgroundSettings = { openBackgroundSettings(this) },
                 onDone = onBack
             )
         }
     }
 
+    private fun checkWidget() {
+        val widget = ComponentName(this, DrinkWidgetReceiver::class.java)
+        widgetPinned = AppWidgetManager.getInstance(this).getAppWidgetIds(widget).isNotEmpty()
+    }
+
     private fun pinWidget() {
         lifecycleScope.launch {
             GlanceAppWidgetManager(this@MainActivity).requestPinGlanceAppWidget(DrinkWidgetReceiver::class.java)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun savePicture(card: GardenCard) {
+        if (savingPicture?.isActive == true) return
+        savingPicture = lifecycleScope.launch {
+            try {
+                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity) }
+                val uri =
+                    withContext(Dispatchers.IO) {
+                        saveToGallery(picture, "Fleureau ${card.month} ${Instant.now().epochSecond}")
+                    }
+                Toast.makeText(this@MainActivity, R.string.garden_picture_saved, Toast.LENGTH_LONG).show()
+                val share = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                startActivity(Intent.createChooser(share, null))
+            } catch (_: IOException) {
+                Toast.makeText(this@MainActivity, R.string.garden_picture_failed, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -204,10 +307,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Page { HOME, GARDEN, HISTORY, FLARES, FLARE, SUMMARY, SETTINGS, ANIMALS, SETUP }
+private enum class Page { HOME, GARDEN, HISTORY, FLARES, FLARE, SUMMARY, SETTINGS, ANIMALS, COUPLE, SETUP }
 
 private enum class Tab(val page: Page, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     HOME(Page.HOME, R.string.home_title, R.drawable.ic_today),
+    COUPLE(Page.COUPLE, R.string.couple_tab, R.drawable.ic_heart),
     GARDEN(Page.GARDEN, R.string.tab_garden, R.drawable.ic_flower),
     HISTORY(Page.HISTORY, R.string.history_title, R.drawable.ic_history),
     FLARES(Page.FLARES, R.string.tab_flares, R.drawable.ic_notes)

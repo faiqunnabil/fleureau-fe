@@ -12,6 +12,13 @@ val keystoreProperties =
         if (keystoreFile.exists()) keystoreFile.inputStream().use(::load)
     }
 
+val serverProperties =
+    Properties().apply {
+        val file = rootProject.file("server.properties")
+        if (file.exists()) file.inputStream().use(::load)
+    }
+val serverUrl: String = serverProperties.getProperty("url", "")
+
 android {
     namespace = "io.github.faiqunnabil.fleureau"
     compileSdk {
@@ -25,8 +32,14 @@ android {
         applicationId = "io.github.faiqunnabil.fleureau"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 11
+        versionName = "0.9.0"
+        buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
+        listOf("project", "app", "key", "sender").forEach {
+            val value = serverProperties.getProperty("firebase.$it", "")
+            buildConfigField("String", "FIREBASE_${it.uppercase()}", "\"$value\"")
+        }
+        manifestPlaceholders["cleartext"] = serverUrl.startsWith("http://")
     }
 
     signingConfigs {
@@ -58,6 +71,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -106,14 +120,15 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.datastore.preferences)
     implementation(libs.glance.appwidget)
-    constraints {
-        implementation(libs.work.runtime) {
-            because("the version Glance asks for crashes at startup once R8 has shrunk it")
-        }
-    }
+    implementation(libs.work.runtime)
     implementation(libs.room.runtime)
     implementation(libs.coroutines.android)
+    implementation(libs.firebase.messaging)
     ksp(libs.room.compiler)
+
+    constraints {
+        implementation(libs.fragment) { because("Firebase brings 1.1.0, which breaks activity results") }
+    }
 
     debugImplementation(libs.compose.ui.test.manifest)
 

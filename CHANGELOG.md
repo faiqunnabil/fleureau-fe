@@ -4,6 +4,72 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-27
+
+### Added
+
+- A poke arrives within seconds through Firebase, if the build and the server are set up for it. The server then also gets an identifier of the phone from Google
+
+### Changed
+
+- The permission screen lists the same steps on every phone instead of steps per brand
+
+### Fixed
+
+- On Xiaomi, Redmi and POCO phones the reminder did not cover a locked screen, and the app did not notice. It now asks for the two switches these phones need
+
+## [0.8.0] - 2026-12-27
+
+### Added
+
+- The garden of any month as a picture, saved to the gallery and ready to share (Android 10 or newer)
+- A reminder of the finished garden in the first week of a new month
+
+## [0.7.1] - 2026-12-27
+
+### Removed
+
+- Backup to a file and restoring from it
+
+## [0.7.0] - 2026-12-27
+
+### Added
+
+- Backup of everything on the phone to a file of your choice, and restoring from it
+
+## [0.6.0] - 2026-12-27
+
+### Added
+
+- Three lands in the garden, each with its own layout: a field, a riverside and a hill. The next one opens once 20 plots of the one before are filled
+- Fifteen things to plant or place, with crops as a new kind
+- Opening with the cat and growing flowers
+
+### Changed
+
+- Each land fits on the screen, with buttons to move between lands instead of dragging and zooming
+- What to plant is chosen in a sheet with a picture for every kind
+- A poke during quiet hours arrives without a sound
+
+## [0.5.1] - 2026-12-27
+
+### Added
+
+- Pairing of two phones with a six-character code, through your own server
+- The partner's day on the home screen and in its own tab, one shared garden, and pokes with a random message
+- Both nicknames above the animals and on the garden once two phones are connected
+- Card on the home screen that explains pairing and can be put away
+- Button on the home screen to change animals
+- Disconnecting removes the partner's plants from each phone, and connecting again brings them back
+
+### Changed
+
+- "Urungkan" in the garden is now "Batalkan"
+- Reminder style, sound and vibration cannot be changed while reminders are off
+- The button to change animals moved out of the settings
+- Only your own animal is shown until two phones are connected
+- The button to add the widget is disabled while the widget is on the home screen
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

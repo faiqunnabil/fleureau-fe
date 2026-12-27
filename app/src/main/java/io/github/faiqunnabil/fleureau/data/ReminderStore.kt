@@ -23,6 +23,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
     val pending: Flow<Pending?> = preferences.data.map(::readPending).distinctUntilChanged()
     val setupSeen: Flow<Boolean> = preferences.data.map { it[SETUP_SEEN] ?: false }.distinctUntilChanged()
 
+    val inviteHidden: Flow<Boolean> = preferences.data.map { it[INVITE_HIDDEN] ?: false }.distinctUntilChanged()
+
     suspend fun updateSettings(transform: (ReminderSettings) -> ReminderSettings) {
         preferences.edit { stored ->
             val settings = transform(readSettings(stored))
@@ -56,6 +58,10 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
 
     suspend fun markSetupSeen() {
         preferences.edit { it[SETUP_SEEN] = true }
+    }
+
+    suspend fun hideInvite() {
+        preferences.edit { it[INVITE_HIDDEN] = true }
     }
 
     private fun readSettings(stored: Preferences): ReminderSettings {
@@ -99,6 +105,7 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val PARTNER_ANIMAL = stringPreferencesKey("partner_animal")
         val SHOW_FLARES = booleanPreferencesKey("show_flares")
         val SETUP_SEEN = booleanPreferencesKey("setup_seen")
+        val INVITE_HIDDEN = booleanPreferencesKey("invite_hidden")
         val SLOT = longPreferencesKey("pending_slot")
         val ATTEMPT = intPreferencesKey("pending_attempt")
         val DUE_AT = longPreferencesKey("pending_due_at")

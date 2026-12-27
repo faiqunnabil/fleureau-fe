@@ -43,6 +43,16 @@ class MigrationTest {
         database.close()
     }
 
+    @Test
+    fun `version 3 keeps its garden as the owner's own`() = runBlocking {
+        val database = upgradedFrom(3) { execSQL("INSERT INTO plot VALUES ('2027-03', 4, 'DAISY', 2)") }
+        assertEquals(listOf(Plot("2027-03", 4, "DAISY", 2, mine = true)), database.garden().plots().first())
+        assertEquals(emptyList<PlotChange>(), database.garden().changes().first())
+        database.garden().markAll()
+        assertEquals(4, database.garden().changes().first().single().cell)
+        database.close()
+    }
+
     private fun upgradedFrom(version: Int, fill: SQLiteDatabase.() -> Unit): FleureauDatabase {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = context.getDatabasePath("old$version.db").apply { parentFile?.mkdirs() }
