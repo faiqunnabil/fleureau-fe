@@ -108,18 +108,20 @@ class ScreensTest {
                 }, {}, { settings = settings.copy(tone = it) }, { picks++ }, null, false, {}, {}, {})
             }
         }
-        compose.onNodeWithText("Meong").performScrollTo().performClick()
+        compose.onNodeWithText("Pilihan suara").performScrollTo().performClick()
+        compose.onNodeWithText("Meong").performClick()
         assertEquals(Tone.MEOW, settings.tone)
         compose.onNodeWithText("Audio sendiri").performScrollTo().performClick()
         assertEquals(1 to Tone.MEOW, picks to settings.tone)
         settings = settings.copy(ownTone = "sayang.m4a")
         compose.onNodeWithText("Audio sendiri").performScrollTo().performClick()
         assertEquals(1 to Tone.OWN, picks to settings.tone)
-        compose.onNodeWithText("sayang.m4a").assertExists()
-        compose.onNodeWithText("Ganti audio").performScrollTo().performClick()
+        compose.onNodeWithText("Ganti").performScrollTo().performClick()
         assertEquals(2, picks)
+        compose.onNodeWithText("Selesai").performClick()
+        compose.onNodeWithText("sayang.m4a").assertExists()
         settings = settings.copy(sound = false)
-        compose.onNodeWithText("Meong").assertDoesNotExist()
+        compose.onNodeWithText("Pilihan suara").assertDoesNotExist()
     }
 
     @Test

@@ -2,6 +2,7 @@ package io.github.faiqunnabil.fleureau.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -22,6 +23,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -43,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -241,7 +245,7 @@ private fun StylePanel(
             R.string.sound_hint,
             enabled = settings.enabled
         )
-        if (settings.sound) TonePicker(settings, onChooseTone, onPickTone)
+        if (settings.sound) ToneRow(settings, onChooseTone, onPickTone)
         SwitchRow(
             R.string.vibration,
             settings.vibration,
@@ -252,40 +256,74 @@ private fun StylePanel(
     }
 }
 
+/** The current sound. Tapping it opens the list, which stays open so that sounds can be compared. */
 @Composable
-private fun TonePicker(settings: ReminderSettings, onChoose: (Tone) -> Unit, onPickOwn: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(
-            Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Tone.entries.forEach { tone ->
-                FilterChip(
-                    selected = settings.tone == tone,
-                    onClick = { if (tone == Tone.OWN && settings.ownTone == null) onPickOwn() else onChoose(tone) },
-                    label = { Text(stringResource(toneLabels.getValue(tone))) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    enabled = settings.enabled
-                )
-            }
+private fun ToneRow(settings: ReminderSettings, onChoose: (Tone) -> Unit, onPickOwn: () -> Unit) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val own = settings.ownTone.takeIf { settings.tone == Tone.OWN }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .clickable(settings.enabled, role = Role.Button) { choosing = true }
+            .dimmedUnless(settings.enabled),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.tone_title), style = MaterialTheme.typography.bodyLarge)
+            ToneName(own ?: stringResource(toneLabels.getValue(settings.tone)))
         }
-        if (settings.tone == Tone.OWN && settings.ownTone != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    settings.ownTone,
-                    Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                TextButton(onClick = onPickOwn, enabled = settings.enabled) {
-                    Text(stringResource(R.string.tone_replace))
+        Icon(painterResource(R.drawable.ic_next), contentDescription = null)
+    }
+    if (choosing) ToneDialog(settings, onChoose, onPickOwn, onClose = { choosing = false })
+}
+
+@Composable
+private fun ToneDialog(
+    settings: ReminderSettings,
+    onChoose: (Tone) -> Unit,
+    onPickOwn: () -> Unit,
+    onClose: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.tone_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                Tone.entries.forEach { tone ->
+                    val own = tone == Tone.OWN
+                    val selected = settings.tone == tone
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).selectable(selected, role = Role.RadioButton) {
+                            if (own && settings.ownTone == null) onPickOwn() else onChoose(tone)
+                        },
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected, onClick = null)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(toneLabels.getValue(tone)), style = MaterialTheme.typography.bodyLarge)
+                            if (own) ToneName(settings.ownTone ?: stringResource(R.string.tone_own_hint))
+                        }
+                        if (own && settings.ownTone != null) {
+                            TextButton(onClick = onPickOwn) { Text(stringResource(R.string.tone_replace)) }
+                        }
+                    }
                 }
             }
-        }
-        Hint(R.string.tone_own_hint)
-    }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.tone_done)) } }
+    )
+}
+
+@Composable
+private fun ToneName(name: String) {
+    Text(
+        name,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.bodySmall
+    )
 }
 
 private fun Modifier.dimmedUnless(enabled: Boolean) = alpha(if (enabled) 1f else .5f)
@@ -380,11 +418,17 @@ private fun SwitchRow(
 }
 
 @Composable
-internal fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun Panel(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surface,
+    seam: Color = Thread.Seam,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Surface(
         modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, Thread.Seam)
+        color = color,
+        border = BorderStroke(1.dp, seam)
     ) {
         Column(
             Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
