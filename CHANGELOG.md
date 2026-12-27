@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-28
+
+### Added
+
+- Morning, day, afternoon and night in the home scene, the garden and the full-screen reminder. Garden lamps glow at night. A saved garden picture always shows the day
+
 ## [0.11.0] - 2026-12-27
 
 ### Added
