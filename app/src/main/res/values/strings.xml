@@ -9,7 +9,27 @@
     <string name="action_drank">Udah minum %1$d ml</string>
     <string name="action_snooze">10 menit lagi</string>
 
-    <string name="takeover_ask">Aku nggak minggir sebelum kamu minum &gt;:3</string>
+    <string-array name="takeover_any">
+        <item>Aku nggak minggir sebelum kamu minum &gt;:3</item>
+        <item>Minum dulu, baru aku geser &lt;3</item>
+        <item>Seteguk dulu yuk, aku temenin (^_^)</item>
+        <item>Gelasmu udah kangen tuh :3</item>
+        <item>Aku rebahan di sini dulu ya :3</item>
+        <item>Kebunmu juga nungguin airnya nih &lt;3</item>
+        <item>Istirahat bentar, minum dulu ya</item>
+    </string-array>
+    <string-array name="takeover_morning">
+        <item>Pagi! Mulai hari pakai air dulu yuk (^o^)/</item>
+        <item>Masih ngantuk? Minum dulu, biar seger</item>
+    </string-array>
+    <string-array name="takeover_day">
+        <item>Siang-siang gini enaknya minum air (^_^)</item>
+        <item>Lagi sibuk ya? Minum dulu bentar yuk</item>
+    </string-array>
+    <string-array name="takeover_evening">
+        <item>Udah malam, minum dulu yuk &lt;3</item>
+        <item>Sambil santai, minum dulu yuk (^_^)</item>
+    </string-array>
     <string name="takeover_drank">Yeay, makasih &lt;3 Aku minggir dulu ya.</string>
     <string name="takeover_snoozed">Oke, aku balik lagi jam %1$s ya (-_-)zzZ</string>
     <string name="takeover_bedtime">Udah masuk jam tidur. Besok lagi ya (-_-)zzZ</string>

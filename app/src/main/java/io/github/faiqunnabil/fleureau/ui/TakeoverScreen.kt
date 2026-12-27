@@ -104,7 +104,8 @@ fun TakeoverScreen(
             onAnswer(action)
         }
     }
-    val message = if (answer == null) stringResource(R.string.takeover_ask) else goodbye
+    val plea = remember { resources.plea(now().hour) }
+    val message = if (answer == null) plea else goodbye
 
     BoxWithConstraints(modifier.fillMaxSize().linen()) {
         if (maxWidth > maxHeight) {
@@ -155,6 +156,16 @@ private fun Resources.goodbye(
             ?.let { getString(R.string.takeover_snoozed, clockFormat.format(it.atZone(now.zone))) }
             ?: getString(R.string.takeover_bedtime)
     }
+}
+
+/** What the animal says. It changes, because a sentence seen every hour is no longer read. */
+private fun Resources.plea(hour: Int): String {
+    val timely = when (hour) {
+        in 3..10 -> R.array.takeover_morning
+        in 11..17 -> R.array.takeover_day
+        else -> R.array.takeover_evening
+    }
+    return (getStringArray(R.array.takeover_any) + getStringArray(timely)).random()
 }
 
 @Composable
