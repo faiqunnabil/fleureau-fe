@@ -2,8 +2,10 @@ package io.github.faiqunnabil.fleureau
 
 import android.Manifest
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -42,9 +44,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.faiqunnabil.fleureau.platform.OwnTone
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.openBackgroundSettings
 import io.github.faiqunnabil.fleureau.platform.saveToGallery
+import io.github.faiqunnabil.fleureau.reminder.Tone
 import io.github.faiqunnabil.fleureau.ui.AnimalScreen
 import io.github.faiqunnabil.fleureau.ui.CoupleScreen
 import io.github.faiqunnabil.fleureau.ui.FlareEditScreen
@@ -82,6 +86,10 @@ class MainActivity : ComponentActivity() {
         val blocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         if (!granted && blocked) Permission.NOTIFICATIONS.openSettings(this)
+    }
+
+    private val askTone = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(::addTone)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -233,6 +241,8 @@ class MainActivity : ComponentActivity() {
                 settings = state.today.settings,
                 onUpdate = viewModel::update,
                 onTryNow = viewModel::tryNow,
+                onChooseTone = viewModel::chooseTone,
+                onPickTone = ::pickTone,
                 onOpenCouple = openCouple.takeIf { couple?.paired == false && state.inviteHidden },
                 widgetPinned = widgetPinned,
                 onOpenSetup = { onOpen(Page.SETUP) },
@@ -294,6 +304,24 @@ class MainActivity : ComponentActivity() {
                 startActivity(Intent.createChooser(share, null))
             } catch (_: IOException) {
                 Toast.makeText(this@MainActivity, R.string.garden_picture_failed, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun pickTone() = try {
+        askTone.launch(arrayOf("audio/*", "application/ogg"))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.tone_no_picker, Toast.LENGTH_LONG).show()
+    }
+
+    private fun addTone(uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                viewModel.chooseTone(Tone.OWN, container.ownTone.import(uri))
+            } catch (_: OwnTone.TooBig) {
+                Toast.makeText(this@MainActivity, R.string.tone_too_big, Toast.LENGTH_LONG).show()
+            } catch (_: IOException) {
+                Toast.makeText(this@MainActivity, R.string.tone_unreadable, Toast.LENGTH_LONG).show()
             }
         }
     }

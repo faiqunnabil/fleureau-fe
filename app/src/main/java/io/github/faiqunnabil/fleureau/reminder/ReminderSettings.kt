@@ -7,6 +7,8 @@ import java.time.LocalTime
 
 enum class ReminderMode { FULL_SCREEN, NOTIFICATION }
 
+enum class Tone { WATER, BELL, MUSIC_BOX, MEOW, OWN }
+
 data class ReminderSettings(
     val enabled: Boolean = true,
     val intervalMinutes: Int = 60,
@@ -15,6 +17,9 @@ data class ReminderSettings(
     val mode: ReminderMode = ReminderMode.FULL_SCREEN,
     val sound: Boolean = true,
     val vibration: Boolean = true,
+    val tone: Tone = Tone.WATER,
+    /** The name of the user's own sound, or null when there is none. */
+    val ownTone: String? = null,
     val dailyTargetMl: Int = 2_000,
     val animal: Animal = Animal(Breed.DOMESTIC, Coat.ORANGE_WHITE),
     val partnerAnimal: Animal = Animal(Breed.SYRIAN, Coat.GOLD),

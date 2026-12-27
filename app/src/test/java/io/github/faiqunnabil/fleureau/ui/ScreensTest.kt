@@ -32,6 +32,7 @@ import io.github.faiqunnabil.fleureau.progress.DayIntake
 import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.reminder.Tone
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -98,11 +99,35 @@ class ScreensTest {
     private fun at(time: String) = ZonedDateTime.parse("2027-01-04T$time:00+07:00")
 
     @Test
+    fun `the own sound asks for a file until there is one`() {
+        var settings by mutableStateOf(ReminderSettings())
+        var picks = 0
+        compose.setContent {
+            FleureauTheme {
+                SettingsScreen(settings, {
+                }, {}, { settings = settings.copy(tone = it) }, { picks++ }, null, false, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("Meong").performScrollTo().performClick()
+        assertEquals(Tone.MEOW, settings.tone)
+        compose.onNodeWithText("Audio sendiri").performScrollTo().performClick()
+        assertEquals(1 to Tone.MEOW, picks to settings.tone)
+        settings = settings.copy(ownTone = "sayang.m4a")
+        compose.onNodeWithText("Audio sendiri").performScrollTo().performClick()
+        assertEquals(1 to Tone.OWN, picks to settings.tone)
+        compose.onNodeWithText("sayang.m4a").assertExists()
+        compose.onNodeWithText("Ganti audio").performScrollTo().performClick()
+        assertEquals(2, picks)
+        settings = settings.copy(sound = false)
+        compose.onNodeWithText("Meong").assertDoesNotExist()
+    }
+
+    @Test
     fun `sound and vibration have their own switches`() {
         var settings by mutableStateOf(ReminderSettings())
         compose.setContent {
             FleureauTheme {
-                SettingsScreen(settings, { settings = it(settings) }, {}, null, false, {}, {}, {})
+                SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, null, false, {}, {}, {})
             }
         }
         compose.onNodeWithText("Suara").performScrollTo().performClick()
@@ -210,7 +235,7 @@ class ScreensTest {
     fun `a pinned widget cannot be pinned again`() {
         var pinned by mutableStateOf(false)
         compose.setContent {
-            FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, null, pinned, {}, {}, {}) }
+            FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, {}, {}, null, pinned, {}, {}, {}) }
         }
         compose.onNodeWithText("Pasang widget").assertExists()
         pinned = true

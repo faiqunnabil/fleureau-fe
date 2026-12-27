@@ -11,6 +11,7 @@ import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.reminder.Pending
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.reminder.Tone
 import java.time.Instant
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +36,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             stored[MODE] = settings.mode.name
             stored[SOUND] = settings.sound
             stored[VIBRATION] = settings.vibration
+            stored[TONE] = settings.tone.name
+            settings.ownTone?.let { stored[OWN_TONE] = it }
             stored[TARGET] = settings.dailyTargetMl
             stored[ANIMAL] = settings.animal.key
             stored[PARTNER_ANIMAL] = settings.partnerAnimal.key
@@ -74,6 +77,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             mode = ReminderMode.entries.find { it.name == stored[MODE] } ?: default.mode,
             sound = stored[SOUND] ?: default.sound,
             vibration = stored[VIBRATION] ?: default.vibration,
+            tone = Tone.entries.find { it.name == stored[TONE] } ?: default.tone,
+            ownTone = stored[OWN_TONE],
             dailyTargetMl = stored[TARGET]?.takeIf { it in ReminderSettings.TARGETS_ML } ?: default.dailyTargetMl,
             animal = Animal.ofKey(stored[ANIMAL]) ?: default.animal,
             partnerAnimal = Animal.ofKey(stored[PARTNER_ANIMAL]) ?: default.partnerAnimal,
@@ -100,6 +105,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val MODE = stringPreferencesKey("mode")
         val SOUND = booleanPreferencesKey("sound")
         val VIBRATION = booleanPreferencesKey("vibration")
+        val TONE = stringPreferencesKey("tone")
+        val OWN_TONE = stringPreferencesKey("own_tone")
         val TARGET = intPreferencesKey("daily_target_ml")
         val ANIMAL = stringPreferencesKey("animal")
         val PARTNER_ANIMAL = stringPreferencesKey("partner_animal")

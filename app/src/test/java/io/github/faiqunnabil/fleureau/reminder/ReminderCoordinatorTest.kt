@@ -109,6 +109,8 @@ class ReminderCoordinatorTest {
         assertFalse(settings.sound)
         assertEquals(ReminderMode.NOTIFICATION, settings.mode)
         assertEquals(at("14:00"), alarms.last())
+        coordinator.updateSettings { it.copy(tone = Tone.OWN, ownTone = "sayang.m4a") }
+        assertEquals(Tone.OWN to "sayang.m4a", store.settings.first().let { it.tone to it.ownTone })
         coordinator.updateSettings { it.copy(enabled = false) }
         assertEquals(null, alarms.last())
         assertEquals("stop", shown.last())

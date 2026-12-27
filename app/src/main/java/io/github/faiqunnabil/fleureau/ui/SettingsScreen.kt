@@ -48,10 +48,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.reminder.Tone
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
@@ -66,11 +68,21 @@ private val intervalLabels = mapOf(
     240 to R.string.interval_240
 )
 
+private val toneLabels = mapOf(
+    Tone.WATER to R.string.tone_water,
+    Tone.BELL to R.string.tone_bell,
+    Tone.MUSIC_BOX to R.string.tone_music_box,
+    Tone.MEOW to R.string.tone_meow,
+    Tone.OWN to R.string.tone_own
+)
+
 @Composable
 fun SettingsScreen(
     settings: ReminderSettings,
     onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
     onTryNow: () -> Unit,
+    onChooseTone: (Tone) -> Unit,
+    onPickTone: () -> Unit,
     onOpenCouple: (() -> Unit)?,
     widgetPinned: Boolean,
     onOpenSetup: () -> Unit,
@@ -92,7 +104,7 @@ fun SettingsScreen(
             Panel {
                 SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
             }
-            StylePanel(settings, onUpdate)
+            StylePanel(settings, onUpdate, onChooseTone, onPickTone)
             QuietHoursPanel(settings, onUpdate)
             Button(
                 onClick = onTryNow,
@@ -203,7 +215,12 @@ internal fun SetupBanner(onOpenSetup: () -> Unit) {
 }
 
 @Composable
-private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
+private fun StylePanel(
+    settings: ReminderSettings,
+    onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
+    onChooseTone: (Tone) -> Unit,
+    onPickTone: () -> Unit
+) {
     Panel {
         Title(R.string.reminder_style)
         if (!settings.enabled) Hint(R.string.style_off)
@@ -224,6 +241,7 @@ private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings)
             R.string.sound_hint,
             enabled = settings.enabled
         )
+        if (settings.sound) TonePicker(settings, onChooseTone, onPickTone)
         SwitchRow(
             R.string.vibration,
             settings.vibration,
@@ -231,6 +249,42 @@ private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings)
             enabled = settings.enabled
         )
         if (!settings.sound && !settings.vibration) Hint(R.string.silent_hint)
+    }
+}
+
+@Composable
+private fun TonePicker(settings: ReminderSettings, onChoose: (Tone) -> Unit, onPickOwn: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Tone.entries.forEach { tone ->
+                FilterChip(
+                    selected = settings.tone == tone,
+                    onClick = { if (tone == Tone.OWN && settings.ownTone == null) onPickOwn() else onChoose(tone) },
+                    label = { Text(stringResource(toneLabels.getValue(tone))) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    enabled = settings.enabled
+                )
+            }
+        }
+        if (settings.tone == Tone.OWN && settings.ownTone != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    settings.ownTone,
+                    Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(onClick = onPickOwn, enabled = settings.enabled) {
+                    Text(stringResource(R.string.tone_replace))
+                }
+            }
+        }
+        Hint(R.string.tone_own_hint)
     }
 }
 
