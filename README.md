@@ -16,8 +16,9 @@ The app is made for two people who remind each other, and works just as well alo
 ## Features
 
 - **A reminder that stays:** it covers whatever app is open and lights up a locked screen. It repeats after 10 and 20 minutes, then counts as missed. "Later" waits 10 minutes.
-- **As loud as you like:** sound and vibration have separate switches, the sound can be a meow or a recording of your own, and a notification can replace the full screen. Sleeping hours stay quiet, a volume button silences a ring, and a phone call sends the animal away.
+- **As loud as you like:** sound and vibration have separate switches, the sound can be a meow or a recording of your own, and a notification can replace the full screen. Sleeping hours stay quiet, one tap keeps the next one to three hours silent, a volume button silences a ring, and a phone call sends the animal away.
 - **Realistic portions:** a daily target is split over a rhythm of 1, 1.5, 2, 3 or 4 hours, at most 350 ml at a time. Rhythms that would need more are blocked.
+- **Fasting mode:** reminders move to the time between iftar and imsak, with a pause for sleep.
 - **Quick logging** from the reminder, the app, or a home screen widget.
 - **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture (Android 10 or newer).
 - **History:** charts per day, week and month, and the reminders that are missed most.
