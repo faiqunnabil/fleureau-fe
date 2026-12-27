@@ -75,7 +75,7 @@ class ScreensTest {
         var settings by mutableStateOf(ReminderSettings())
         compose.setContent {
             FleureauTheme {
-                SettingsScreen(settings, { settings = it(settings) }, {}, null, {}, {}, {})
+                SettingsScreen(settings, { settings = it(settings) }, {}, null, false, {}, {}, {})
             }
         }
         compose.onNodeWithText("Suara").performScrollTo().performClick()
@@ -113,7 +113,7 @@ class ScreensTest {
         val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
         compose.setContent {
             FleureauTheme {
-                HomeScreen(today, null, CoupleTask(), false, logged::add, {
+                HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, logged::add, {
                     logged += 0
                 }, removed::add, {}, {}, {}, {}, {})
             }
@@ -129,14 +129,72 @@ class ScreensTest {
     }
 
     @Test
-    fun `each person gets their own animal`() {
+    fun `only the own animal can be changed`() {
         var settings by mutableStateOf(ReminderSettings())
+        val partnerAnimal = settings.partnerAnimal
         compose.setContent { FleureauTheme { AnimalScreen(settings, false, { settings = it(settings) }, {}) } }
         compose.onNodeWithText("Bengal").performScrollTo().performClick()
-        compose.onNodeWithText("Hewan si dia").performScrollTo().performClick()
-        compose.onNodeWithText("Kucing").performScrollTo().performClick()
         assertEquals(Animal(Breed.BENGAL), settings.animal)
-        assertEquals(Animal(Breed.PERSIAN), settings.partnerAnimal)
+        assertEquals(partnerAnimal, settings.partnerAnimal)
+    }
+
+    @Test
+    fun `home invites until connected and then names both`() {
+        val now = Instant.now()
+        val partner = Partner("Ben", "", 1_200, 2_000, 4, now, now.plusSeconds(3_600))
+        val today = Today(ReminderSettings(), now, emptyList(), now)
+        var couple by mutableStateOf(Couple())
+        var hidden = 0
+        var opened = 0
+        compose.setContent {
+            val pets = if (couple.paired) listOf("Ana", "Ben") else listOf(null)
+            FleureauTheme {
+                HomeScreen(
+                    today,
+                    pets.map { Pet(today.settings.animal, it) },
+                    couple,
+                    !couple.paired,
+                    false,
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    { opened++ },
+                    { hidden++ }
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Hewanmu di tengah kebun bunga").assertExists()
+        compose.onNodeWithText("Nanti aja").performScrollTo().performClick()
+        assertEquals(1, hidden)
+        couple = Couple(id = 1, partner = partner)
+        compose.onNodeWithText("Nanti aja").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Ana dan Ben di tengah kebun bunga").assertExists()
+        compose.onNodeWithText("1,2 L dari 2 L").performScrollTo().performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `a pinned widget is explained instead of offered again`() {
+        var pinned by mutableStateOf(false)
+        compose.setContent {
+            FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, null, pinned, {}, {}, {}) }
+        }
+        compose.onNodeWithText("Pasang widget").assertExists()
+        pinned = true
+        compose.onNodeWithText("Pasang widget").assertDoesNotExist()
+        compose.onNodeWithText("Widget udah kepasang").assertExists()
+    }
+
+    @Test
+    fun `a shared garden carries both names`() {
+        val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()), listOf(Plot("2027-03", 0, "PINE", 1)))
+        val pets = listOf("Ana", "Ben").map { Pet(Animal(Breed.BENGAL), it) }
+        compose.setContent { FleureauTheme { GardenScreen(journal, pets, false, { _, _ -> }, {}) } }
+        compose.onNodeWithText("Kebun Ana & Ben").assertIsDisplayed()
+        compose.onNodeWithText("Maret 2027, udah 1 petak keisi").assertIsDisplayed()
     }
 
     @Test
@@ -219,7 +277,10 @@ class ScreensTest {
         val drink = Drink(id = 1, at = Instant.now().toEpochMilli(), ml = 950)
         val today = Today(ReminderSettings(), Instant.now(), listOf(drink), Instant.now())
         compose.setContent {
-            FleureauTheme { HomeScreen(today, null, CoupleTask(), false, {}, {}, {}, {}, {}, {}, {}, {}) }
+            FleureauTheme {
+                HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, {
+                }, {}, {}, {}, {}, {}, {}, {})
+            }
         }
         compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Jumlah lain").performScrollTo().assertIsNotEnabled()
@@ -244,7 +305,16 @@ class ScreensTest {
         val couple = Couple(invite = Invite("AB23CD", Instant.now().plusSeconds(600)))
         compose.setContent {
             FleureauTheme {
-                CoupleScreen(couple, CoupleTask(), {}, { name, code -> joined += name to code }, {}, {})
+                CoupleScreen(
+                    couple,
+                    CoupleTask(),
+                    Animal(Breed.BENGAL),
+                    {},
+                    { name, code -> joined += name to code },
+                    {},
+                    {},
+                    {}
+                )
             }
         }
         compose.onNodeWithText("AB23CD").assertExists()
@@ -259,15 +329,19 @@ class ScreensTest {
     }
 
     @Test
-    fun `home shows the partner's day and pauses pokes`() {
+    fun `the couple tab shows the partner's day and pauses pokes`() {
         val now = Instant.now()
         val partner = Partner("Ben", "", 1_200, 2_000, 4, now, now.plusSeconds(3_600))
         var couple by mutableStateOf(Couple(id = 1, partner = partner))
         var pokes = 0
-        compose.setContent { FleureauTheme { PartnerPanel(couple, CoupleTask(), {}, { pokes++ }) } }
+        compose.setContent {
+            FleureauTheme {
+                CoupleScreen(couple, CoupleTask(), Animal(Breed.BENGAL), {}, { _, _ -> }, { pokes++ }, {}, {})
+            }
+        }
         compose.onNodeWithText("1,2 L dari 2 L").assertExists()
         compose.onNodeWithText("Streak 4 hari").assertExists()
-        compose.onNodeWithText("Colek Ben").performClick()
+        compose.onNodeWithText("Colek Ben").performScrollTo().performClick()
         assertEquals(1, pokes)
         couple = couple.copy(
             partner = partner.copy(dayEndsAt = now.minusSeconds(1)),

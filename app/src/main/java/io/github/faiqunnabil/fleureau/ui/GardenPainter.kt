@@ -7,8 +7,12 @@ import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
+import android.text.TextPaint
+import android.text.TextUtils
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
+import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.data.Plot
@@ -19,6 +23,9 @@ import io.github.faiqunnabil.fleureau.garden.gardenItem
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.floor
 import kotlin.math.sin
+
+/** An animal in a picture. Only animals of connected phones carry a [name]. */
+data class Pet(val animal: Animal, val name: String? = null)
 
 /** Measures of the drawn garden, in its own units. Plots get deeper towards the front. */
 internal object GardenPlan {
@@ -48,7 +55,16 @@ internal class GardenPainter(private val context: Context) {
         pathEffect = DashPathEffect(floatArrayOf(5f, 4f), 0f)
     }
 
-    fun paint(plots: List<Plot>, pets: List<Animal>, showEmptyPlots: Boolean): Bitmap {
+    private val cloth = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Thread.Paper.toArgb() }
+    private val letters = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Thread.Navy.toArgb()
+        textAlign = Paint.Align.CENTER
+        textSize = 25f
+        typeface = context.resources.getFont(R.font.grandstander)
+        fontVariationSettings = "'wght' 600"
+    }
+
+    fun paint(plots: List<Plot>, pets: List<Pet>, showEmptyPlots: Boolean): Bitmap {
         val bitmap = createBitmap(
             GardenPlan.WIDTH.toInt() * PIXELS_PER_UNIT,
             GardenPlan.HEIGHT.toInt() * PIXELS_PER_UNIT
@@ -83,11 +99,24 @@ internal class GardenPainter(private val context: Context) {
                     { canvas.drawObject(item, left, row) }
             }
         }
+        val gap = if (pets.any { it.name != null }) NAMED_PET_GAP else PET_GAP
         pets.forEachIndexed { index, pet ->
-            layers += PET_LINE to { canvas.drawBitmap(picture(pet.asset(Pose.SITTING)), null, petArea(index), smooth) }
+            val place = area(210f + index * gap, PET_LINE - PET_SIZE, PET_SIZE, PET_SIZE)
+            layers += PET_LINE to { canvas.drawBitmap(picture(pet.animal.asset(Pose.SITTING)), null, place, smooth) }
         }
         layers.sortedBy { it.first }.forEach { (_, draw) -> draw() }
+        pets.forEachIndexed { index, pet ->
+            pet.name?.let { canvas.drawName(it, 210f + index * gap + PET_SIZE / 2) }
+        }
         return bitmap
+    }
+
+    private fun Canvas.drawName(name: String, x: Float) {
+        val text = TextUtils.ellipsize(name, letters, NAMED_PET_GAP - 24, TextUtils.TruncateAt.END).toString()
+        val half = letters.measureText(text) / 2 + 9
+        val bottom = PET_LINE - PET_SIZE + 4
+        drawRoundRect(RectF(x - half, bottom - 32, x + half, bottom), 12f, 12f, cloth)
+        drawText(text, x, bottom - 8, letters)
     }
 
     private fun Canvas.drawEmpty(left: Float, row: Int) {
@@ -137,8 +166,6 @@ internal class GardenPainter(private val context: Context) {
 
     private fun picture(asset: String): Bitmap = pictures.getOrPut(asset) { loadPicture(context, asset) }
 
-    private fun petArea(index: Int) = area(210f + index * 78, PET_LINE - 84, 84f, 84f)
-
     private fun area(left: Float, top: Float, width: Float, height: Float) =
         RectF(left, top, left + width, top + height)
 
@@ -150,5 +177,8 @@ internal class GardenPainter(private val context: Context) {
 
     private companion object {
         const val PET_LINE = 158f
+        const val PET_SIZE = 84f
+        const val PET_GAP = 78f
+        const val NAMED_PET_GAP = 190f
     }
 }

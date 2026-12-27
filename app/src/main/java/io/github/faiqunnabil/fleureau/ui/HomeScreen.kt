@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,18 +15,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,14 +44,15 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.Today
-import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.couple.Couple
 import io.github.faiqunnabil.fleureau.data.Drink
@@ -72,8 +75,9 @@ internal fun litres(ml: Int): String =
 @Composable
 fun HomeScreen(
     today: Today,
+    pets: List<Pet>,
     couple: Couple?,
-    coupleTask: CoupleTask,
+    showInvite: Boolean,
     permissionsMissing: Boolean,
     onLog: (Int) -> Unit,
     onLogPortion: () -> Unit,
@@ -82,7 +86,7 @@ fun HomeScreen(
     onOpenAnimals: () -> Unit,
     onOpenSetup: () -> Unit,
     onOpenCouple: () -> Unit,
-    onPoke: () -> Unit,
+    onHideInvite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -97,38 +101,62 @@ fun HomeScreen(
                     Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium
                 )
+                OutlinedButton(onClick = onOpenAnimals) { Text(stringResource(R.string.home_change_animals)) }
                 IconButton(onClick = onOpenSettings) {
                     Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings))
                 }
             }
-            Scene(today.settings.animal, today.settings.partnerAnimal, onOpenAnimals)
+            Scene(pets, onOpenAnimals)
             Progress(today)
+            if (couple?.paired == true) PartnerLine(couple.partner, onOpenCouple)
             if (permissionsMissing) SetupBanner(onOpenSetup)
             LogButtons(today, onLog, onLogPortion)
+            if (showInvite) InviteCard(onOpenCouple, onHideInvite)
             NextReminder(today)
-            couple?.let { PartnerPanel(it, coupleTask, onOpenCouple, onPoke) }
             DrinkList(today.drinks, onRemove)
         }
     }
 }
 
 @Composable
-private fun Scene(mine: Animal, partner: Animal, onOpenAnimals: () -> Unit) {
-    val description = stringResource(R.string.home_scene)
+private fun Scene(pets: List<Pet>, onOpenAnimals: () -> Unit) {
+    val names = pets.mapNotNull { it.name }
+    val description = if (names.size == 2) {
+        stringResource(R.string.home_scene_together, names[0], names[1])
+    } else {
+        stringResource(R.string.home_scene)
+    }
     BoxWithConstraints(
         Modifier.fillMaxWidth().aspectRatio(SCENE_WIDTH / SCENE_HEIGHT).clip(MaterialTheme.shapes.large)
             .clickable(onClickLabel = stringResource(R.string.home_change_animals), onClick = onOpenAnimals)
-            .semantics { contentDescription = description }
+            .clearAndSetSemantics { contentDescription = description }
     ) {
         val unit = maxWidth / SCENE_WIDTH
+        val places = if (pets.size == 1) listOf(96) else listOf(20, 172)
         Image(painterResource(R.drawable.home_back), null, Modifier.fillMaxSize())
-        listOf(mine to 20, partner to 172).forEach { (animal, left) ->
-            AnimalImage(animal, Pose.SITTING, null, Modifier.offset(unit * left, unit * 68).width(unit * 168))
+        pets.zip(places).forEach { (pet, left) ->
+            AnimalImage(pet.animal, Pose.SITTING, null, Modifier.offset(unit * left, unit * 68).width(unit * 168))
+            pet.name?.let {
+                Box(
+                    Modifier.offset(x = unit * left).size(unit * 168, unit * 80),
+                    contentAlignment = Alignment.BottomCenter
+                ) { NameTag(it) }
+            }
         }
         Image(painterResource(R.drawable.home_front), null, Modifier.fillMaxSize())
-        FilledTonalButton(onClick = onOpenAnimals, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-            Text(stringResource(R.string.home_change_animals))
-        }
+    }
+}
+
+@Composable
+private fun NameTag(name: String) {
+    Surface(Modifier.padding(horizontal = 4.dp), shape = MaterialTheme.shapes.small) {
+        Text(
+            name,
+            Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleMedium
+        )
     }
 }
 

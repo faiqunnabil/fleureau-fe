@@ -22,11 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -50,12 +46,8 @@ fun AnimalScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var choosingPartner by rememberSaveable { mutableStateOf(false) }
-    val partner = choosingPartner && !paired
-    val animal = if (partner) settings.partnerAnimal else settings.animal
-    val pick = { picked: Animal ->
-        onUpdate { if (partner) it.copy(partnerAnimal = picked) else it.copy(animal = picked) }
-    }
+    val animal = settings.animal
+    val pick = { picked: Animal -> onUpdate { it.copy(animal = picked) } }
     Column(
         modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
             .padding(16.dp),
@@ -67,14 +59,7 @@ fun AnimalScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ScreenBar(R.string.animals_title, onBack)
-            if (paired) {
-                Hint(R.string.animals_paired)
-            } else {
-                Choices {
-                    Choice(R.string.animals_mine, !partner) { choosingPartner = false }
-                    Choice(R.string.animals_partner, partner) { choosingPartner = true }
-                }
-            }
+            if (paired) Hint(R.string.animals_paired)
             AnimalImage(animal, Pose.SITTING, animalName(animal), Modifier.width(200.dp))
             Text(animalName(animal), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Choices {

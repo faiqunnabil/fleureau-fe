@@ -28,7 +28,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** [couple] is null in a build without a server. */
-data class MainUiState(val today: Today, val setupSeen: Boolean, val journal: Journal, val couple: Couple?)
+data class MainUiState(
+    val today: Today,
+    val setupSeen: Boolean,
+    val journal: Journal,
+    val couple: Couple?,
+    val inviteHidden: Boolean
+)
 
 /** What the pairing screen is waiting for, or what went wrong last. */
 data class CoupleTask(val busy: Boolean = false, val problem: CoupleResult? = null)
@@ -41,6 +47,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             container.store.setupSeen,
             container.journal,
             container.couple?.couple ?: flowOf(null),
+            container.store.inviteHidden,
             ::MainUiState
         )
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -119,6 +126,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun tryNow() {
         state.value?.let { container.rings.tryOut(it.today.settings) }
+    }
+
+    fun hideInvite() {
+        container.scope.launch { container.store.hideInvite() }
     }
 
     fun finishSetup() {

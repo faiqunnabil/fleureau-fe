@@ -72,12 +72,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.R
-import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.data.Plot
 import io.github.faiqunnabil.fleureau.garden.Garden
 import io.github.faiqunnabil.fleureau.garden.GardenGroup
@@ -100,7 +100,7 @@ private val monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", indonesian)
 @Composable
 fun GardenScreen(
     journal: Journal,
-    pets: List<Animal>,
+    pets: List<Pet>,
     canUndo: Boolean,
     onChange: (Int, GardenItem?) -> Unit,
     onUndo: () -> Unit,
@@ -118,6 +118,8 @@ fun GardenScreen(
     var removing by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var pickerTop by remember { mutableIntStateOf(0) }
+    val owners = pets.mapNotNull { it.name }
+    val plots = journal.plots.filter { it.month == month.toString() }
     val scroll = rememberScrollState()
     LaunchedEffect(expanded) {
         if (expanded) {
@@ -127,15 +129,25 @@ fun GardenScreen(
     }
 
     BoxWithConstraints(modifier.fillMaxSize().linen().safeDrawingPadding()) {
-        val gardenHeight = (maxHeight - SPACE_FOR_TOOLS.dp).coerceAtLeast(280.dp)
+        val gardenHeight = (
+            maxHeight - (
+                if (owners.size ==
+                    2
+                ) {
+                    SPACE_FOR_TOOLS + 24
+                } else {
+                    SPACE_FOR_TOOLS
+                }
+                ).dp
+            ).coerceAtLeast(280.dp)
         Column(
             Modifier.fillMaxSize().verticalScroll(scroll).padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            MonthBar(month, months, { shown = it })
+            MonthBar(month, months, owners, plots.size, { shown = it })
             Earnings(journal.progress.streak, wallet)
             GardenView(
-                plots = journal.plots.filter { it.month == month.toString() },
+                plots = plots,
                 pets = pets,
                 editable = editable,
                 height = gardenHeight,
@@ -166,14 +178,31 @@ fun GardenScreen(
 }
 
 @Composable
-private fun MonthBar(month: YearMonth, months: List<YearMonth>, onShow: (YearMonth) -> Unit) {
+private fun MonthBar(
+    month: YearMonth,
+    months: List<YearMonth>,
+    owners: List<String>,
+    filled: Int,
+    onShow: (YearMonth) -> Unit
+) {
+    val name = monthFormat.format(month)
     val index = months.indexOf(month)
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            monthFormat.format(month),
-            Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall
-        )
+        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+            Text(
+                if (owners.size == 2) stringResource(R.string.garden_together, owners[0], owners[1]) else name,
+                Modifier.semantics { heading() },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.headlineSmall
+            )
+            if (owners.size == 2) {
+                Text(
+                    stringResource(R.string.garden_together_plots, name, filled),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
         if (months.size > 1) {
             StepButton(R.drawable.ic_back, R.string.garden_older, index > 0) { onShow(months[index - 1]) }
             StepButton(R.drawable.ic_next, R.string.garden_newer, index < months.lastIndex) {
@@ -218,7 +247,7 @@ private fun Earning(amount: Int, @StringRes label: Int) {
 }
 
 @Composable
-private fun GardenView(plots: List<Plot>, pets: List<Animal>, editable: Boolean, height: Dp, onTap: (Int) -> Unit) {
+private fun GardenView(plots: List<Plot>, pets: List<Pet>, editable: Boolean, height: Dp, onTap: (Int) -> Unit) {
     val context = LocalContext.current
     val painter = remember(context) { GardenPainter(context) }
     val picture by produceState<ImageBitmap?>(null, plots, pets, editable) {

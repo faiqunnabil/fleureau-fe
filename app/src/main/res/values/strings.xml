@@ -47,7 +47,8 @@
 
     <string name="home_title">Hari ini</string>
     <string name="home_settings">Pengaturan</string>
-    <string name="home_scene">Hewan kalian di tengah kebun bunga</string>
+    <string name="home_scene">Hewanmu di tengah kebun bunga</string>
+    <string name="home_scene_together">%1$s dan %2$s di tengah kebun bunga</string>
     <string name="home_change_animals">Ganti hewan</string>
     <string name="litres">%1$s L</string>
     <string name="millilitres">%1$d ml</string>
@@ -70,16 +71,20 @@
     <string name="target_high">Di atas 3 L? Pastiin sesuai saran dokter ya.</string>
     <string name="target_unreachable">Jam bangunnya kependekan buat target ini. Porsinya tetap dibatasi 350 ml biar aman.</string>
 
-    <string name="animals_title">Hewan kalian</string>
-    <string name="animals_mine">Hewanmu</string>
-    <string name="animals_partner">Hewan si dia</string>
+    <string name="animals_title">Hewanmu</string>
     <string name="animals_breed">Jenis</string>
     <string name="animals_coat">Warna</string>
 
     <string name="animals_paired">Hewan si dia ngikutin pilihan di HP-nya.</string>
 
-    <string name="couple_title">Pasangan</string>
-    <string name="couple_intro">Sambungin HP kalian, biar bisa saling lihat minumnya, ngisi satu kebun bareng, dan saling colek.</string>
+    <string name="couple_title">Sambungin HP</string>
+    <string name="couple_tab">Berdua</string>
+    <string name="couple_card">Minum bareng si dia, yuk</string>
+    <string name="couple_benefits">Kalau HP kalian udah nyambung:</string>
+    <string name="couple_benefit_day">Hewan si dia ikut nongol di halaman utama, dan kalian bisa saling lihat udah minum berapa.</string>
+    <string name="couple_benefit_garden">Kebun kalian jadi satu, bisa dihias bareng.</string>
+    <string name="couple_benefit_poke">Kalian bisa saling colek biar nggak lupa minum.</string>
+    <string name="couple_later">Nanti aja</string>
     <string name="couple_open">Sambungin sama si dia</string>
     <string name="couple_name">Nama panggilanmu</string>
     <string name="couple_invite_title">Kamu yang ngajak</string>
@@ -92,7 +97,6 @@
     <string name="couple_join">Sambungin</string>
     <string name="couple_merge">Kebun kalian digabung jadi satu. Kalau petaknya sama, tanaman yang duluan masuk yang tinggal, dan poin yang satunya balik.</string>
     <string name="couple_privacy">Yang dikirim cuma nama panggilan, hewan, jumlah minum dan target hari ini, streak, jam terakhir minum, dan kebun. Catatan ISK nggak pernah dikirim.</string>
-    <string name="couple_paired">Udah nyambung sama %1$s &lt;3</string>
     <string name="couple_leave">Putusin sambungan</string>
     <string name="couple_leave_ask">Yakin mau putusin sambungan?</string>
     <string name="couple_leave_hint">Data kalian di server dihapus. Kebunnya tetap ada di HP masing-masing.</string>
@@ -111,12 +115,20 @@
     <string name="poke">Colek %1$s</string>
     <string name="poke_again">Udah dicolek. Bisa lagi jam %1$s.</string>
     <string name="poke_title">%1$s nyolek kamu!</string>
-    <string name="poke_text">Katanya: minum dulu yuk &lt;3</string>
+    <string-array name="poke_texts">
+        <item>Minum dulu yuk &lt;3</item>
+        <item>Sayangggg, ayo mim</item>
+        <item>Mim bareng aku yuk, sayang (^o^)/</item>
+        <item>Udah mim belum? Seteguk dulu yaa</item>
+        <item>Kangen kamu, tapi mim dulu ya &lt;3</item>
+    </string-array>
 
     <string name="widget_description">Lihat progres dan catat minum dari layar utama.</string>
     <string name="widget_next">Lagi jam %1$s</string>
     <string name="widget_pin">Pasang widget</string>
     <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
+    <string name="widget_pinned">Widget udah kepasang</string>
+    <string name="widget_remove_hint">Mau dicopot? Di layar utama HP, tahan widgetnya, terus geser ke Hapus. Android nggak ngebolehin aplikasi mencopotnya sendiri.</string>
 
     <string name="tab_garden">Kebun</string>
     <string name="tab_flares">ISK</string>
@@ -124,6 +136,8 @@
     <string name="garden_older">Kebun bulan sebelumnya</string>
     <string name="garden_newer">Kebun bulan berikutnya</string>
     <string name="garden_album">Kebun bulan lalu udah jadi kenang-kenangan, cuma bisa dilihat &lt;3</string>
+    <string name="garden_together">Kebun %1$s &amp; %2$s</string>
+    <string name="garden_together_plots">%1$s, udah %2$d petak keisi</string>
     <string name="garden_streak">hari streak</string>
     <string name="garden_points">poin</string>
     <string name="garden_flowers">bunga</string>

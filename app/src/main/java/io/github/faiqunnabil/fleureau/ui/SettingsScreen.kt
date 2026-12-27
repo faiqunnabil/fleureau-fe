@@ -72,6 +72,7 @@ fun SettingsScreen(
     onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
     onTryNow: () -> Unit,
     onOpenCouple: (() -> Unit)?,
+    widgetPinned: Boolean,
     onOpenSetup: () -> Unit,
     onPinWidget: () -> Unit,
     onBack: () -> Unit,
@@ -109,10 +110,17 @@ fun SettingsScreen(
                     R.string.flares_show_hint
                 )
             }
-            onOpenCouple?.let { WideButton(R.string.couple_title, onClick = it) }
+            onOpenCouple?.let { WideButton(R.string.couple_open, onClick = it) }
             WideButton(R.string.setup_open, onClick = onOpenSetup)
-            WideButton(R.string.widget_pin, onClick = onPinWidget)
-            Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
+            if (widgetPinned) {
+                Panel {
+                    Title(R.string.widget_pinned)
+                    Hint(R.string.widget_remove_hint)
+                }
+            } else {
+                WideButton(R.string.widget_pin, onClick = onPinWidget)
+                Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
+            }
         }
     }
 }

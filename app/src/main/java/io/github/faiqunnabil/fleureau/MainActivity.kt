@@ -1,6 +1,8 @@
 package io.github.faiqunnabil.fleureau
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -49,6 +51,7 @@ import io.github.faiqunnabil.fleureau.ui.HistoryScreen
 import io.github.faiqunnabil.fleureau.ui.HomeScreen
 import io.github.faiqunnabil.fleureau.ui.MainUiState
 import io.github.faiqunnabil.fleureau.ui.MainViewModel
+import io.github.faiqunnabil.fleureau.ui.Pet
 import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
 import io.github.faiqunnabil.fleureau.ui.SummaryScreen
@@ -59,6 +62,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels {
         viewModelFactory { initializer { MainViewModel(container) } }
     }
+    private var widgetPinned by mutableStateOf(false)
     private var missing by mutableStateOf(emptySet<Permission>())
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         missing = Permission.missing(this)
@@ -77,6 +81,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        checkWidget()
         missing = Permission.missing(this)
         container.scope.launch { container.coordinator.reconcile() }
     }
@@ -101,7 +106,13 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = open.size > 1, onBack = back)
         val page = open.last()
-        val tabs = Tab.entries.filter { it != Tab.FLARES || state.today.settings.showFlares }
+        val tabs = Tab.entries.filter {
+            when (it) {
+                Tab.COUPLE -> state.couple?.paired == true
+                Tab.FLARES -> state.today.settings.showFlares
+                else -> true
+            }
+        }
         val tab = tabs.find { it.page == page }
         Column(Modifier.fillMaxSize()) {
             Box(
@@ -113,7 +124,12 @@ class MainActivity : ComponentActivity() {
             ) {
                 Content(page, state, { open += it }, back)
             }
-            if (tab != null) Tabs(tabs, tab) { open = listOf(Page.HOME, it.page).distinct() }
+            if (tab != null) {
+                Tabs(tabs, tab) {
+                    viewModel.forgetCoupleProblem()
+                    open = listOf(Page.HOME, it.page).distinct()
+                }
+            }
         }
     }
 
@@ -121,6 +137,14 @@ class MainActivity : ComponentActivity() {
     private fun Content(page: Page, state: MainUiState, onOpen: (Page) -> Unit, onBack: () -> Unit) {
         var flareId by rememberSaveable { mutableLongStateOf(0) }
         val coupleTask by viewModel.coupleTask.collectAsStateWithLifecycle()
+        val settings = state.today.settings
+        val couple = state.couple
+        val pets = if (couple?.paired == true) {
+            val partner = couple.partner?.name ?: stringResource(R.string.partner_unnamed)
+            listOf(Pet(settings.animal, couple.name), Pet(settings.partnerAnimal, partner))
+        } else {
+            listOf(Pet(settings.animal))
+        }
         val openCouple = {
             viewModel.forgetCoupleProblem()
             onOpen(Page.COUPLE)
@@ -128,22 +152,26 @@ class MainActivity : ComponentActivity() {
         when (page) {
             Page.HOME -> HomeScreen(
                 today = state.today,
-                couple = state.couple,
-                coupleTask = coupleTask,
+                pets = pets,
+                couple = couple,
+                showInvite = couple?.paired == false && !state.inviteHidden,
                 permissionsMissing = missing.isNotEmpty(),
                 onLog = viewModel::log,
                 onLogPortion = viewModel::logPortion,
                 onRemove = viewModel::remove,
-                onOpenSettings = { onOpen(Page.SETTINGS) },
+                onOpenSettings = {
+                    checkWidget()
+                    onOpen(Page.SETTINGS)
+                },
                 onOpenAnimals = { onOpen(Page.ANIMALS) },
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onOpenCouple = openCouple,
-                onPoke = viewModel::poke
+                onHideInvite = viewModel::hideInvite
             )
 
             Page.GARDEN -> GardenScreen(
                 journal = state.journal,
-                pets = listOf(state.today.settings.animal, state.today.settings.partnerAnimal),
+                pets = pets,
                 canUndo = viewModel.canUndo.collectAsStateWithLifecycle().value,
                 onChange = viewModel::changeGarden,
                 onUndo = viewModel::undoGarden
@@ -184,7 +212,8 @@ class MainActivity : ComponentActivity() {
                 settings = state.today.settings,
                 onUpdate = viewModel::update,
                 onTryNow = viewModel::tryNow,
-                onOpenCouple = if (state.couple == null) null else openCouple,
+                onOpenCouple = openCouple.takeIf { couple?.paired == false && state.inviteHidden },
+                widgetPinned = widgetPinned,
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onPinWidget = ::pinWidget,
                 onBack = onBack
@@ -198,10 +227,12 @@ class MainActivity : ComponentActivity() {
             )
 
             Page.COUPLE -> CoupleScreen(
-                couple = state.couple ?: return,
+                couple = couple ?: return,
                 task = coupleTask,
+                partnerAnimal = settings.partnerAnimal,
                 onInvite = viewModel::invite,
                 onJoin = viewModel::join,
+                onPoke = viewModel::poke,
                 onLeave = viewModel::leave,
                 onBack = onBack
             )
@@ -214,6 +245,11 @@ class MainActivity : ComponentActivity() {
                 onDone = onBack
             )
         }
+    }
+
+    private fun checkWidget() {
+        val widget = ComponentName(this, DrinkWidgetReceiver::class.java)
+        widgetPinned = AppWidgetManager.getInstance(this).getAppWidgetIds(widget).isNotEmpty()
     }
 
     private fun pinWidget() {
@@ -235,6 +271,7 @@ private enum class Page { HOME, GARDEN, HISTORY, FLARES, FLARE, SUMMARY, SETTING
 
 private enum class Tab(val page: Page, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     HOME(Page.HOME, R.string.home_title, R.drawable.ic_today),
+    COUPLE(Page.COUPLE, R.string.couple_tab, R.drawable.ic_heart),
     GARDEN(Page.GARDEN, R.string.tab_garden, R.drawable.ic_flower),
     HISTORY(Page.HISTORY, R.string.history_title, R.drawable.ic_history),
     FLARES(Page.FLARES, R.string.tab_flares, R.drawable.ic_notes)

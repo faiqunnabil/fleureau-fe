@@ -83,7 +83,7 @@ class ReminderNotifier(private val context: Context) {
             .setSmallIcon(R.drawable.ic_drop)
             .setColor(context.getColor(R.color.lavender_deep))
             .setContentTitle(context.getString(R.string.poke_title, name))
-            .setContentText(context.getString(R.string.poke_text))
+            .setContentText(context.resources.getStringArray(R.array.poke_texts).random())
             .setContentIntent(open)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
