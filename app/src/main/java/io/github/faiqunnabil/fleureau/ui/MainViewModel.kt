@@ -13,6 +13,7 @@ import io.github.faiqunnabil.fleureau.data.Flare
 import io.github.faiqunnabil.fleureau.garden.GardenChange
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.reminder.Tone
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -132,6 +133,12 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun tryNow() {
         state.value?.let { container.rings.tryOut(it.today.settings) }
+    }
+
+    /** [ownName] comes with a sound that was just added. */
+    fun chooseTone(tone: Tone, ownName: String? = null) {
+        update { it.copy(tone = tone, ownTone = ownName ?: it.ownTone) }
+        container.ringer.preview(tone)
     }
 
     fun hideInvite() {

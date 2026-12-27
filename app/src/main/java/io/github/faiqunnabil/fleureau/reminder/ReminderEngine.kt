@@ -56,6 +56,10 @@ class ReminderEngine(private val settings: ReminderSettings, private val zone: Z
         return Step(freshAfter(now), Signal.STOP, listOf(SlotResult(pending.slot, outcome, now)))
     }
 
+    /** When a snooze taken [now] rings again, or null when that is already bedtime. */
+    fun snoozedUntil(now: Instant): Instant? = minOf(now + RING_GAP, slotAfter(now))
+        .takeUnless { schedule.isQuiet(it.atZone(zone).toLocalTime()) }
+
     /** Brings the state back in line after a restart, a clock change or new settings. */
     fun reconcile(pending: Pending?, now: Instant, lastDrinkAt: Instant?): Step = when {
         !settings.enabled -> Step(null, Signal.STOP)

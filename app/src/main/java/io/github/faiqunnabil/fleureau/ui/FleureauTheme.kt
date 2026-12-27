@@ -39,6 +39,8 @@ internal object Thread {
     val Green = Color(0xFF4F6E45)
     val Seam = Color(0xFFD9CBB2)
     val Error = Color(0xFF9C3348)
+    val PaleRose = Color(0xFFF6DFDD)
+    val Rose = Color(0xFFDDA9AC)
 }
 
 private val colors = lightColorScheme(

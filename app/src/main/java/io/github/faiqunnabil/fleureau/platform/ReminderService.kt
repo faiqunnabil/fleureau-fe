@@ -23,11 +23,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Rings, and keeps the takeover on top until the reminder is answered or missed. */
 class ReminderService : Service() {
     private lateinit var scope: CoroutineScope
-    private lateinit var ringer: Ringer
+    private val ringer get() = container.ringer
     private lateinit var overlay: TakeoverOverlay
     private var following: Job? = null
 
@@ -40,7 +41,6 @@ class ReminderService : Service() {
     override fun onCreate() {
         super.onCreate()
         scope = MainScope()
-        ringer = Ringer(this)
         overlay = TakeoverOverlay(this)
         ContextCompat.registerReceiver(
             this,
@@ -80,12 +80,20 @@ class ReminderService : Service() {
         }
         if (ring.fullScreen) showTakeover(ring.settings) else overlay.hide()
         ringer.start(ring.settings)
-        delay(if (ring.fullScreen) FULL_RING else SHORT_RING)
+        withTimeoutOrNull(if (ring.fullScreen) FULL_RING else SHORT_RING) { awaitCall() }
         ringer.stop()
         if (!ring.fullScreen) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
             stopSelf()
+            return
         }
+        awaitCall()
+        overlay.hide()
+    }
+
+    /** Android 11 and older cannot report the start of a call, so this has to look. */
+    private suspend fun awaitCall() {
+        while (!ringer.inCall()) delay(CALL_CHECK)
     }
 
     private fun showTakeover(settings: ReminderSettings) {
@@ -101,7 +109,7 @@ class ReminderService : Service() {
         !getSystemService(KeyguardManager::class.java).isKeyguardLocked
 
     private fun showOverlay(settings: ReminderSettings) {
-        if (Settings.canDrawOverlays(this)) overlay.show(settings)
+        if (Settings.canDrawOverlays(this) && !ringer.inCall()) overlay.show(settings)
     }
 
     override fun onDestroy() {
@@ -117,5 +125,6 @@ class ReminderService : Service() {
     private companion object {
         val FULL_RING = 30.seconds
         val SHORT_RING = 5.seconds
+        val CALL_CHECK = 1.seconds
     }
 }

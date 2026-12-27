@@ -16,7 +16,7 @@ The app is made for two people who remind each other, and works just as well alo
 ## Features
 
 - **A reminder that stays:** it covers whatever app is open and lights up a locked screen. It repeats after 10 and 20 minutes, then counts as missed. "Later" waits 10 minutes.
-- **As loud as you like:** sound and vibration have separate switches, and a notification can replace the full screen. Sleeping hours stay quiet.
+- **As loud as you like:** sound and vibration have separate switches, the sound can be a meow or a recording of your own, and a notification can replace the full screen. Sleeping hours stay quiet, a volume button silences a ring, and a phone call sends the animal away.
 - **Realistic portions:** a daily target is split over a rhythm of 1, 1.5, 2, 3 or 4 hours, at most 350 ml at a time. Rhythms that would need more are blocked.
 - **Quick logging** from the reminder, the app, or a home screen widget.
 - **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture (Android 10 or newer).
@@ -37,6 +37,7 @@ There are no accounts, ads or analytics. Without a server, everything stays on t
 | Identifier Google gives this installation | Not created | On your server, if Firebase is set up |
 | Drink history | On the phone | On the phone |
 | Symptom diary | On the phone | On the phone |
+| Your own reminder sound | On the phone | On the phone |
 
 With Firebase, Google sees when a phone is woken, but not why.
 
@@ -102,10 +103,10 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
-- Sound: made from ["water drop 1" by beskhu](https://freesound.org/people/beskhu/sounds/273870/) (CC0 1.0)
+- Sounds: water drops made from ["water drop 1" by beskhu](https://freesound.org/people/beskhu/sounds/273870/) (CC0 1.0), meow made from ["Cat Meow3" by steffcaffrey](https://freesound.org/people/steffcaffrey/sounds/262314/) (CC0 1.0). The bell and the music box are synthesized for this project and under its MIT License
 - Fonts: [Grandstander](licenses/Grandstander-OFL.txt) and [Albert Sans](licenses/AlbertSans-OFL.txt) (SIL OFL 1.1)
 - Illustrations: drawn for this project, see below
 
 ## License
 
-The source code is under the [MIT License](LICENSE). The illustrations, the app icon and the name "Fleureau" are [not covered](licenses/Artwork.txt): build the app with them for yourself, but replace them in anything you publish. The fonts and the sound keep their own licenses, listed above.
+The source code is under the [MIT License](LICENSE). The illustrations, the app icon and the name "Fleureau" are [not covered](licenses/Artwork.txt): build the app with them for yourself, but replace them in anything you publish. The fonts and the recorded sounds keep their own licenses, listed above.

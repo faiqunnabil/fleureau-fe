@@ -18,8 +18,10 @@ import io.github.faiqunnabil.fleureau.data.FleureauDatabase
 import io.github.faiqunnabil.fleureau.data.ReminderStore
 import io.github.faiqunnabil.fleureau.garden.Garden
 import io.github.faiqunnabil.fleureau.platform.ExactAlarmScheduler
+import io.github.faiqunnabil.fleureau.platform.OwnTone
 import io.github.faiqunnabil.fleureau.platform.ReminderNotifier
 import io.github.faiqunnabil.fleureau.platform.RingController
+import io.github.faiqunnabil.fleureau.platform.Ringer
 import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderCoordinator
@@ -46,7 +48,9 @@ import kotlinx.coroutines.flow.update
 class AppContainer(context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val notifier = ReminderNotifier(context)
-    val rings = RingController(context, notifier)
+    val ownTone = OwnTone(context)
+    val ringer = Ringer(context, ownTone.file)
+    val rings = RingController(context, notifier, ringer)
     val store = ReminderStore(
         PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },

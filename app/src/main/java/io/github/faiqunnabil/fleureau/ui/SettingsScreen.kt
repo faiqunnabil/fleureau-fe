@@ -2,10 +2,10 @@ package io.github.faiqunnabil.fleureau.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +21,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
@@ -43,20 +46,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.reminder.Tone
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
 private const val TARGET_STEP = 100
 private const val HIGH_TARGET = 3_000
+
+private val hours = DecimalFormat("0.#", DecimalFormatSymbols(indonesian))
 
 private val intervalLabels = mapOf(
     60 to R.string.interval_60,
@@ -66,11 +78,21 @@ private val intervalLabels = mapOf(
     240 to R.string.interval_240
 )
 
+private val toneLabels = mapOf(
+    Tone.WATER to R.string.tone_water,
+    Tone.BELL to R.string.tone_bell,
+    Tone.MUSIC_BOX to R.string.tone_music_box,
+    Tone.MEOW to R.string.tone_meow,
+    Tone.OWN to R.string.tone_own
+)
+
 @Composable
 fun SettingsScreen(
     settings: ReminderSettings,
     onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
     onTryNow: () -> Unit,
+    onChooseTone: (Tone) -> Unit,
+    onPickTone: () -> Unit,
     onOpenCouple: (() -> Unit)?,
     widgetPinned: Boolean,
     onOpenSetup: () -> Unit,
@@ -92,7 +114,7 @@ fun SettingsScreen(
             Panel {
                 SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
             }
-            StylePanel(settings, onUpdate)
+            StylePanel(settings, onUpdate, onChooseTone, onPickTone)
             QuietHoursPanel(settings, onUpdate)
             Button(
                 onClick = onTryNow,
@@ -153,15 +175,29 @@ private fun TargetPanel(settings: ReminderSettings, onChange: (Int) -> Unit, onF
 private fun IntervalPanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
     Panel {
         Title(R.string.reminder_interval)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ReminderSettings.INTERVALS.forEach { minutes ->
-                FilterChip(
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            ReminderSettings.INTERVALS.forEachIndexed { index, minutes ->
+                val label = stringResource(intervalLabels.getValue(minutes))
+                SegmentedButton(
                     selected = settings.intervalMinutes == minutes,
                     onClick = { onUpdate { it.copy(intervalMinutes = minutes) } },
-                    label = { Text(stringResource(intervalLabels.getValue(minutes))) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    enabled = settings.allows(minutes)
-                )
+                    shape = SegmentedButtonDefaults.itemShape(
+                        index,
+                        ReminderSettings.INTERVALS.size,
+                        MaterialTheme.shapes.medium
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
+                    enabled = settings.allows(minutes),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeBorderColor = Thread.Seam,
+                        inactiveBorderColor = Thread.Seam,
+                        disabledActiveBorderColor = Thread.Seam,
+                        disabledInactiveBorderColor = Thread.Seam
+                    ),
+                    icon = {}
+                ) {
+                    Text(hours.format(minutes / 60.0), Modifier.clearAndSetSemantics {})
+                }
             }
         }
         ReminderSettings.INTERVALS.firstOrNull { !settings.allows(it) }?.let { minutes ->
@@ -203,7 +239,12 @@ internal fun SetupBanner(onOpenSetup: () -> Unit) {
 }
 
 @Composable
-private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
+private fun StylePanel(
+    settings: ReminderSettings,
+    onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
+    onChooseTone: (Tone) -> Unit,
+    onPickTone: () -> Unit
+) {
     Panel {
         Title(R.string.reminder_style)
         if (!settings.enabled) Hint(R.string.style_off)
@@ -224,6 +265,7 @@ private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings)
             R.string.sound_hint,
             enabled = settings.enabled
         )
+        if (settings.sound) ToneRow(settings, onChooseTone, onPickTone)
         SwitchRow(
             R.string.vibration,
             settings.vibration,
@@ -232,6 +274,76 @@ private fun StylePanel(settings: ReminderSettings, onUpdate: ((ReminderSettings)
         )
         if (!settings.sound && !settings.vibration) Hint(R.string.silent_hint)
     }
+}
+
+/** The current sound. Tapping it opens the list, which stays open so that sounds can be compared. */
+@Composable
+private fun ToneRow(settings: ReminderSettings, onChoose: (Tone) -> Unit, onPickOwn: () -> Unit) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val own = settings.ownTone.takeIf { settings.tone == Tone.OWN }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .clickable(settings.enabled, role = Role.Button) { choosing = true }
+            .dimmedUnless(settings.enabled),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.tone_title), style = MaterialTheme.typography.bodyLarge)
+            ToneName(own ?: stringResource(toneLabels.getValue(settings.tone)))
+        }
+        Icon(painterResource(R.drawable.ic_next), contentDescription = null)
+    }
+    if (choosing) ToneDialog(settings, onChoose, onPickOwn, onClose = { choosing = false })
+}
+
+@Composable
+private fun ToneDialog(
+    settings: ReminderSettings,
+    onChoose: (Tone) -> Unit,
+    onPickOwn: () -> Unit,
+    onClose: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.tone_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                Tone.entries.forEach { tone ->
+                    val own = tone == Tone.OWN
+                    val selected = settings.tone == tone
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).selectable(selected, role = Role.RadioButton) {
+                            if (own && settings.ownTone == null) onPickOwn() else onChoose(tone)
+                        },
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected, onClick = null)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(toneLabels.getValue(tone)), style = MaterialTheme.typography.bodyLarge)
+                            if (own) ToneName(settings.ownTone ?: stringResource(R.string.tone_own_hint))
+                        }
+                        if (own && settings.ownTone != null) {
+                            TextButton(onClick = onPickOwn) { Text(stringResource(R.string.tone_replace)) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.tone_done)) } }
+    )
+}
+
+@Composable
+private fun ToneName(name: String) {
+    Text(
+        name,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.bodySmall
+    )
 }
 
 private fun Modifier.dimmedUnless(enabled: Boolean) = alpha(if (enabled) 1f else .5f)
@@ -265,19 +377,31 @@ private fun QuietHoursPanel(settings: ReminderSettings, onUpdate: ((ReminderSett
     Panel {
         Title(R.string.quiet_hours)
         Hint(R.string.quiet_hours_hint)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TimeButton(R.string.quiet_from, settings.quietStart) { time -> onUpdate { it.copy(quietStart = time) } }
-            TimeButton(R.string.quiet_to, settings.quietEnd) { time -> onUpdate { it.copy(quietEnd = time) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TimeButton(R.string.quiet_from, settings.quietStart, { time ->
+                onUpdate { it.copy(quietStart = time) }
+            }, Modifier.weight(1f))
+            TimeButton(R.string.quiet_to, settings.quietEnd, { time ->
+                onUpdate { it.copy(quietEnd = time) }
+            }, Modifier.weight(1f))
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TimeButton(@StringRes label: Int, time: LocalTime, onPick: (LocalTime) -> Unit) {
+private fun TimeButton(
+    @StringRes label: Int,
+    time: LocalTime,
+    onPick: (LocalTime) -> Unit,
+    modifier: Modifier = Modifier
+) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(onClick = { picking = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text("${stringResource(label)} ${clockFormat.format(time)}")
+    OutlinedButton(onClick = { picking = true }, modifier = modifier, shape = MaterialTheme.shapes.medium) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
+            Text(clockFormat.format(time), style = MaterialTheme.typography.titleMedium)
+        }
     }
     if (picking) {
         val picker = rememberTimePickerState(time.hour, time.minute, is24Hour = true)
@@ -326,11 +450,17 @@ private fun SwitchRow(
 }
 
 @Composable
-internal fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun Panel(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surface,
+    seam: Color = Thread.Seam,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Surface(
         modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, Thread.Seam)
+        color = color,
+        border = BorderStroke(1.dp, seam)
     ) {
         Column(
             Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

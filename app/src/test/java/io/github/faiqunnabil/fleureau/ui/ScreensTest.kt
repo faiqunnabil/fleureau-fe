@@ -2,6 +2,8 @@ package io.github.faiqunnabil.fleureau.ui
 
 import android.app.Application
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
@@ -30,9 +32,10 @@ import io.github.faiqunnabil.fleureau.progress.DayIntake
 import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.reminder.Tone
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
+import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,7 +57,7 @@ class ScreensTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             FleureauTheme {
-                TakeoverScreen(ReminderSettings(), answers::add, { done++ }, now = { LocalTime.of(14, 0) })
+                TakeoverScreen(ReminderSettings(), answers::add, { done++ }, now = { at("14:00") })
             }
         }
         compose.onNodeWithText("14.00").assertIsDisplayed()
@@ -69,11 +72,64 @@ class ScreensTest {
     }
 
     @Test
+    fun `a snooze names the next slot or bedtime and a trial promises nothing`() {
+        var trial = false
+        var now = at("14:55")
+        var round by mutableIntStateOf(0)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            FleureauTheme {
+                key(round) { TakeoverScreen(ReminderSettings(), {}, {}, isTrial = { trial }, now = { now }) }
+            }
+        }
+        fun snooze(goodbye: String) {
+            compose.onNodeWithText("Bentar, 10 menit lagi").performClick()
+            compose.mainClock.advanceTimeBy(500)
+            compose.onNodeWithText(goodbye).assertIsDisplayed()
+            round++
+            compose.mainClock.advanceTimeBy(500)
+        }
+        snooze("Oke, aku balik lagi jam 15.00 ya (-_-)zzZ")
+        now = at("21:55")
+        snooze("Udah masuk jam tidur. Besok lagi ya (-_-)zzZ")
+        trial = true
+        snooze("Ini cuma coba-coba, jadi nggak ada yang kecatat ya (^_^)")
+    }
+
+    private fun at(time: String) = ZonedDateTime.parse("2027-01-04T$time:00+07:00")
+
+    @Test
+    fun `the own sound asks for a file until there is one`() {
+        var settings by mutableStateOf(ReminderSettings())
+        var picks = 0
+        compose.setContent {
+            FleureauTheme {
+                SettingsScreen(settings, {
+                }, {}, { settings = settings.copy(tone = it) }, { picks++ }, null, false, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("Pilihan suara").performScrollTo().performClick()
+        compose.onNodeWithText("Meong").performClick()
+        assertEquals(Tone.MEOW, settings.tone)
+        compose.onNodeWithText("Audio sendiri").performScrollTo().performClick()
+        assertEquals(1 to Tone.MEOW, picks to settings.tone)
+        settings = settings.copy(ownTone = "sayang.m4a")
+        compose.onNodeWithText("Audio sendiri").performScrollTo().performClick()
+        assertEquals(1 to Tone.OWN, picks to settings.tone)
+        compose.onNodeWithText("Ganti").performScrollTo().performClick()
+        assertEquals(2, picks)
+        compose.onNodeWithText("Selesai").performClick()
+        compose.onNodeWithText("sayang.m4a").assertExists()
+        settings = settings.copy(sound = false)
+        compose.onNodeWithText("Pilihan suara").assertDoesNotExist()
+    }
+
+    @Test
     fun `sound and vibration have their own switches`() {
         var settings by mutableStateOf(ReminderSettings())
         compose.setContent {
             FleureauTheme {
-                SettingsScreen(settings, { settings = it(settings) }, {}, null, false, {}, {}, {})
+                SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, null, false, {}, {}, {})
             }
         }
         compose.onNodeWithText("Suara").performScrollTo().performClick()
@@ -81,9 +137,9 @@ class ScreensTest {
         assertEquals(true, settings.vibration)
         compose.onNodeWithText("Getar").performScrollTo().performClick()
         assertFalse(settings.vibration)
-        compose.onNodeWithText("3 jam").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("3 jam").performScrollTo().performClick()
         assertEquals(180, settings.intervalMinutes)
-        compose.onNodeWithText("4 jam").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithContentDescription("4 jam").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Ingetin aku minum").performScrollTo().performClick()
         listOf("Suara", "Getar", "Notifikasi aja", "Coba sekarang").forEach {
             compose.onNodeWithText(it).performScrollTo().assertIsNotEnabled()
@@ -181,7 +237,7 @@ class ScreensTest {
     fun `a pinned widget cannot be pinned again`() {
         var pinned by mutableStateOf(false)
         compose.setContent {
-            FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, null, pinned, {}, {}, {}) }
+            FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, {}, {}, null, pinned, {}, {}, {}) }
         }
         compose.onNodeWithText("Pasang widget").assertExists()
         pinned = true

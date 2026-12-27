@@ -12,6 +12,8 @@
     <string name="takeover_ask">Aku nggak minggir sebelum kamu minum &gt;:3</string>
     <string name="takeover_drank">Yeay, makasih &lt;3 Aku minggir dulu ya.</string>
     <string name="takeover_snoozed">Oke, aku balik lagi jam %1$s ya (-_-)zzZ</string>
+    <string name="takeover_bedtime">Udah masuk jam tidur. Besok lagi ya (-_-)zzZ</string>
+    <string name="takeover_tried">Ini cuma coba-coba, jadi nggak ada yang kecatat ya (^_^)</string>
     <string name="takeover_closed">Yah, belum kecatat minum nih (._.)</string>
     <string name="takeover_snooze">Bentar, 10 menit lagi</string>
     <string name="takeover_close">Tutup tanpa mencatat</string>
@@ -20,7 +22,7 @@
     <string name="reminder_next">Minum lagi jam</string>
     <string name="reminder_off">Pengingat lagi mati</string>
     <string name="reminder_enabled">Ingetin aku minum</string>
-    <string name="reminder_interval">Ingetin tiap</string>
+    <string name="reminder_interval">Ingetin tiap berapa jam?</string>
     <string name="interval_60">1 jam</string>
     <string name="interval_90">1,5 jam</string>
     <string name="interval_120">2 jam</string>
@@ -34,9 +36,21 @@
     <string name="mode_notification_hint">Cuma muncul di atas layar sebentar.</string>
     <string name="style_off">Nyalain dulu pengingatnya buat ubah ini.</string>
     <string name="sound">Suara</string>
-    <string name="sound_hint">Bunyi tetesan air, 30 detik.</string>
+    <string name="sound_hint">Ikut volume alarm, dan ikut diam kalau HP-mu lagi senyap.</string>
+    <string name="tone_title">Pilihan suara</string>
+    <string name="tone_done">Selesai</string>
+    <string name="tone_water">Tetesan air</string>
+    <string name="tone_bell">Lonceng</string>
+    <string name="tone_music_box">Kotak musik</string>
+    <string name="tone_meow">Meong</string>
+    <string name="tone_own">Audio sendiri</string>
+    <string name="tone_replace">Ganti</string>
+    <string name="tone_own_hint">Rekaman pendek, maksimal 10 MB</string>
+    <string name="tone_too_big">Audionya kegedean. Pilih yang di bawah 10 MB ya.</string>
+    <string name="tone_unreadable">Audio ini nggak bisa diputar. Coba file lain ya.</string>
+    <string name="tone_no_picker">HP ini nggak punya aplikasi buat milih file.</string>
     <string name="vibration">Getar</string>
-    <string name="silent_hint">Mode hening: cuma muncul di layar, tanpa suara dan getar. Pas buat di kelas.</string>
+    <string name="silent_hint">Mode hening: cuma muncul di layar. Pas buat di kelas.</string>
     <string name="quiet_hours">Jam tidur</string>
     <string name="quiet_hours_hint">Nggak ada pengingat di jam ini.</string>
     <string name="quiet_from">Mulai</string>
@@ -57,7 +71,7 @@
     <string name="home_log">Barusan minum %1$d ml</string>
     <string name="log_pause">Udah kecatat ya. Tombol ini bisa dipakai lagi jam %1$s.</string>
     <string name="log_enough_hour">Sejam ini udah banyak banget. Pelan-pelan ya, bisa lagi jam %1$s.</string>
-    <string name="log_enough_today">Hari ini udah banyak banget. Cukup dulu ya, kebanyakan minum juga nggak baik.</string>
+    <string name="log_enough_today">Hari ini udah banyak banget. Cukup dulu ya, kebanyakan juga nggak baik.</string>
     <string name="home_log_other">Jumlah lain</string>
     <string name="home_drinks">Catatan hari ini</string>
     <string name="home_drinks_empty">Belum ada yang dicatat. Seteguk dulu yuk &lt;3</string>
@@ -69,7 +83,7 @@
     <string name="target_portion">%1$d ml sekali minum</string>
     <string name="target_slots">%1$d kali sehari</string>
     <string name="target_high">Di atas 3 L? Pastiin sesuai saran dokter ya.</string>
-    <string name="target_unreachable">Jam bangunnya kependekan buat target ini. Porsinya tetap dibatasi 350 ml biar aman.</string>
+    <string name="target_unreachable">Jam bangunnya kependekan, jadi porsinya mentok di 350 ml ya.</string>
 
     <string name="animals_title">Hewanmu</string>
     <string name="animals_breed">Jenis</string>
@@ -81,7 +95,7 @@
     <string name="couple_tab">Si dia</string>
     <string name="couple_card">Minum bareng si dia, yuk</string>
     <string name="couple_benefits">Kalau HP kalian udah nyambung:</string>
-    <string name="couple_benefit_day">Hewan si dia ikut nongol di halaman utama, dan kalian bisa saling lihat udah minum berapa.</string>
+    <string name="couple_benefit_day">Kalian bisa saling lihat hewan dan udah minum berapa.</string>
     <string name="couple_benefit_garden">Kebun kalian jadi satu, bisa dihias bareng.</string>
     <string name="couple_benefit_poke">Kalian bisa saling colek biar nggak lupa minum.</string>
     <string name="couple_later">Nanti aja</string>
@@ -111,7 +125,7 @@
     </string-array>
     <string name="couple_leave">Putusin sambungan</string>
     <string name="couple_leave_ask">Yakin mau putusin sambungan?</string>
-    <string name="couple_leave_hint">Tanaman si dia hilang dari kebunmu, dan tanamanmu hilang dari kebunnya. Kalau nyambung lagi, kebunnya gabung lagi.</string>
+    <string name="couple_leave_hint">Tanaman kalian bakal kepisah. Kalau nyambung lagi, kebunnya gabung lagi kok.</string>
     <string name="couple_leave_yes">Putusin</string>
     <string name="couple_offline">Lagi nggak bisa nyambung ke server. Cek internetnya, terus coba lagi ya.</string>
     <string name="couple_wrong_code">Kodenya salah atau udah kedaluwarsa. Minta kode baru ke si dia ya.</string>
@@ -146,7 +160,7 @@
 
     <string name="garden_older">Kebun bulan sebelumnya</string>
     <string name="garden_newer">Kebun bulan berikutnya</string>
-    <string name="garden_album">Kebun bulan lalu udah jadi kenang-kenangan. Nggak bisa diubah lagi, tapi bisa disimpan &lt;3</string>
+    <string name="garden_album">Kenang-kenangan bulan lalu. Udah nggak bisa diubah, tapi bisa disimpan &lt;3</string>
     <string name="garden_finished">Kebun %1$s udah jadi kenang-kenangan. Simpan gambarnya, yuk!</string>
     <string name="garden_save_picture">Simpan &amp; bagikan gambar</string>
     <string name="garden_picture_saved">Udah disimpan di galeri, album Fleureau.</string>
@@ -290,13 +304,21 @@
     <string name="symptom_back">Nyeri pinggang</string>
     <string name="symptom_fever">Demam atau menggigil</string>
     <string name="pattern_title">Minum sebelum kambuh</string>
-    <string name="pattern_none">Muncul setelah ada 3 kali kambuh yang minggu sebelumnya punya catatan minum.</string>
+    <string name="pattern_none">Nanti muncul kalau udah 3 kali kambuh dan minumnya kecatat.</string>
     <string name="pattern_before">7 hari sebelum kambuh</string>
     <string name="pattern_other">Hari lainnya</string>
     <string name="pattern_note">Rata-rata per hari. Ini cuma pola dari catatanmu, bukan diagnosis.</string>
     <string name="advice_title">Kapan harus ke dokter?</string>
-    <string name="advice_soon">Segera, kalau demam atau menggigil, nyeri perut bawah atau pinggang, ada darah di pipis, lagi hamil, punya diabetes, makin parah, atau belum membaik 2 hari setelah diobati. Juga kalau kambuh 2 kali dalam 6 bulan atau 3 kali dalam setahun.</string>
-    <string name="advice_now">Langsung ke IGD, kalau linglung, ngantuk berat, atau susah ngomong.</string>
+    <string name="advice_soon">Segera ke dokter kalau:</string>
+    <string name="advice_now">Langsung ke IGD kalau linglung, ngantuk berat, atau susah ngomong.</string>
+    <string-array name="advice_signs">
+        <item>Demam atau menggigil</item>
+        <item>Nyeri perut bawah atau pinggang</item>
+        <item>Ada darah di pipis</item>
+        <item>Lagi hamil atau punya diabetes</item>
+        <item>Makin parah, atau belum membaik 2 hari setelah diobati</item>
+        <item>Kambuh 2 kali dalam 6 bulan, atau 3 kali dalam setahun</item>
+    </string-array>
     <string name="advice_source">Diringkas dari panduan ISK di nhs.uk. Tetap ikuti saran doktermu.</string>
     <string name="summary_open">Ringkasan buat dokter</string>
     <string name="summary_title">Ringkasan buat dokter</string>
@@ -318,7 +340,7 @@
     <string name="permission_notifications">Notifikasi</string>
     <string name="permission_notifications_hint">Cadangan kalau layar penuh nggak bisa muncul.</string>
     <string name="permission_overlay">Tampil di atas aplikasi lain</string>
-    <string name="permission_overlay_hint">Supaya hewanmu bisa rebahan di layarmu. Kalau tombolnya abu-abu: buka info aplikasi Fleureau, ketuk titik tiga, pilih \"Izinkan setelan terbatas\".</string>
+    <string name="permission_overlay_hint">Biar hewanmu bisa rebahan di layar. Kalau tombolnya abu-abu, buka info aplikasi Fleureau, ketuk titik tiga, terus pilih \"Izinkan setelan terbatas\".</string>
     <string name="permission_alarm">Alarm tepat waktu</string>
     <string name="permission_alarm_hint">Supaya bunyinya pas di jamnya.</string>
     <string name="permission_lock_screen">Muncul di layar kunci</string>
@@ -327,7 +349,7 @@
     <string name="permission_battery_hint">Supaya aplikasi nggak dimatikan di belakang layar.</string>
 
     <string name="background_title">Terakhir, biar nggak dimatikan HP</string>
-    <string name="background_note">Yang ini nggak bisa kucek otomatis, dan nama menunya bisa beda. Kalau di HP-mu nggak ada, lewati aja.</string>
+    <string name="background_note">Nama menunya bisa beda ya. Kalau di HP-mu nggak ada, lewati aja.</string>
     <string-array name="background_steps">
         <item>Nyalain \"Mulai otomatis\" buat Fleureau.</item>
         <item>Di info aplikasi, buka Baterai, lalu pilih \"Tidak dibatasi\".</item>
