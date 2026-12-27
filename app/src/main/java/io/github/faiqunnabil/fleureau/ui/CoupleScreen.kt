@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.ui
 
+import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -103,7 +105,6 @@ fun CoupleScreen(
                 task.problem?.let { Problem(it) }
                 Pairing(couple, task.busy, onInvite, onJoin)
             }
-            Hint(R.string.couple_privacy, Modifier.padding(horizontal = 8.dp))
         }
     }
 }
@@ -151,7 +152,24 @@ private fun Pairing(couple: Couple, busy: Boolean, onInvite: (String) -> Unit, o
                 onJoin(name, code)
             }
         }
-        Hint(R.string.couple_merge, Modifier.padding(horizontal = 8.dp))
+        Question(R.string.couple_ask_sent, R.array.couple_sent) {
+            Text(stringResource(R.string.couple_not_sent), style = MaterialTheme.typography.labelLarge)
+        }
+        Question(R.string.couple_ask_garden, R.array.couple_garden)
+    }
+}
+
+@Composable
+private fun Question(@StringRes question: Int, @ArrayRes answers: Int, note: @Composable () -> Unit = {}) {
+    Panel {
+        Title(question)
+        stringArrayResource(answers).forEach {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("\u2022")
+                Text(it, Modifier.weight(1f))
+            }
+        }
+        note()
     }
 }
 

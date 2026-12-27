@@ -177,7 +177,7 @@ class ScreensTest {
     }
 
     @Test
-    fun `a pinned widget is explained instead of offered again`() {
+    fun `a pinned widget cannot be pinned again`() {
         var pinned by mutableStateOf(false)
         compose.setContent {
             FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, null, pinned, {}, {}, {}) }
@@ -185,7 +185,7 @@ class ScreensTest {
         compose.onNodeWithText("Pasang widget").assertExists()
         pinned = true
         compose.onNodeWithText("Pasang widget").assertDoesNotExist()
-        compose.onNodeWithText("Widget udah kepasang").assertExists()
+        compose.onNodeWithText("Widget udah terpasang").performScrollTo().assertIsNotEnabled()
     }
 
     @Test

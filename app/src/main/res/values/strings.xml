@@ -78,7 +78,7 @@
     <string name="animals_paired">Hewan si dia ngikutin pilihan di HP-nya.</string>
 
     <string name="couple_title">Sambungin HP</string>
-    <string name="couple_tab">Berdua</string>
+    <string name="couple_tab">Si dia</string>
     <string name="couple_card">Minum bareng si dia, yuk</string>
     <string name="couple_benefits">Kalau HP kalian udah nyambung:</string>
     <string name="couple_benefit_day">Hewan si dia ikut nongol di halaman utama, dan kalian bisa saling lihat udah minum berapa.</string>
@@ -95,11 +95,22 @@
     <string name="couple_join_title">Kamu dapat kode dari si dia</string>
     <string name="couple_code">Kode 6 huruf atau angka</string>
     <string name="couple_join">Sambungin</string>
-    <string name="couple_merge">Kebun kalian digabung jadi satu. Kalau petaknya sama, tanaman yang duluan masuk yang tinggal, dan poin yang satunya balik.</string>
-    <string name="couple_privacy">Yang dikirim cuma nama panggilan, hewan, jumlah minum dan target hari ini, streak, jam terakhir minum, dan kebun. Catatan ISK nggak pernah dikirim.</string>
+    <string name="couple_ask_sent">Apa yang dikirim?</string>
+    <string-array name="couple_sent">
+        <item>Nama panggilan dan hewanmu</item>
+        <item>Minummu hari ini: jumlah, target, streak, dan jam terakhir</item>
+        <item>Isi kebunmu</item>
+    </string-array>
+    <string name="couple_not_sent">Catatan ISK dan riwayat minummu nggak dikirim.</string>
+    <string name="couple_ask_garden">Kebunnya jadi gimana?</string>
+    <string-array name="couple_garden">
+        <item>Kebun kalian digabung jadi satu</item>
+        <item>Kalau petaknya sama, yang duluan masuk yang tinggal, dan poin yang satunya balik</item>
+        <item>Kalau putus sambungan, kalian cuma nyimpan tanaman masing-masing</item>
+    </string-array>
     <string name="couple_leave">Putusin sambungan</string>
     <string name="couple_leave_ask">Yakin mau putusin sambungan?</string>
-    <string name="couple_leave_hint">Data kalian di server dihapus. Kebunnya tetap ada di HP masing-masing.</string>
+    <string name="couple_leave_hint">Tanaman si dia hilang dari kebunmu, dan tanamanmu hilang dari kebunnya. Kalau nyambung lagi, kebunnya gabung lagi.</string>
     <string name="couple_leave_yes">Putusin</string>
     <string name="couple_offline">Lagi nggak bisa nyambung ke server. Cek internetnya, terus coba lagi ya.</string>
     <string name="couple_wrong_code">Kodenya salah atau udah kedaluwarsa. Minta kode baru ke si dia ya.</string>
@@ -127,8 +138,7 @@
     <string name="widget_next">Lagi jam %1$s</string>
     <string name="widget_pin">Pasang widget</string>
     <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
-    <string name="widget_pinned">Widget udah kepasang</string>
-    <string name="widget_remove_hint">Mau dicopot? Di layar utama HP, tahan widgetnya, terus geser ke Hapus. Android nggak ngebolehin aplikasi mencopotnya sendiri.</string>
+    <string name="widget_pinned">Widget udah terpasang</string>
 
     <string name="tab_garden">Kebun</string>
     <string name="tab_flares">ISK</string>

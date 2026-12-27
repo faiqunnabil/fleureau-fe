@@ -113,10 +113,7 @@ fun SettingsScreen(
             onOpenCouple?.let { WideButton(R.string.couple_open, onClick = it) }
             WideButton(R.string.setup_open, onClick = onOpenSetup)
             if (widgetPinned) {
-                Panel {
-                    Title(R.string.widget_pinned)
-                    Hint(R.string.widget_remove_hint)
-                }
+                WideButton(R.string.widget_pinned, enabled = false, onClick = onPinWidget)
             } else {
                 WideButton(R.string.widget_pin, onClick = onPinWidget)
                 Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
