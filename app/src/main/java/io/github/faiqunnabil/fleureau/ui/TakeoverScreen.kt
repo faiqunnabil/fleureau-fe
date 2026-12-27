@@ -50,6 +50,7 @@ import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderEngine
+import io.github.faiqunnabil.fleureau.reminder.ReminderSchedule
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -154,7 +155,11 @@ private fun Resources.goodbye(
 
         ReminderAction.SNOOZE -> ReminderEngine(settings, now.zone).snoozedUntil(now.toInstant())
             ?.let { getString(R.string.takeover_snoozed, clockFormat.format(it.atZone(now.zone))) }
-            ?: getString(R.string.takeover_bedtime)
+            ?: if (settings.fasting) {
+                getString(R.string.takeover_snoozed, clockFormat.format(ReminderSchedule(settings).nextSlot(now)))
+            } else {
+                getString(R.string.takeover_bedtime)
+            }
     }
 }
 

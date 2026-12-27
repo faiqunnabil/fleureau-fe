@@ -5,6 +5,14 @@ import io.github.faiqunnabil.fleureau.animal.Breed
 import io.github.faiqunnabil.fleureau.animal.Coat
 import java.time.LocalTime
 
+/** The times of a fasting day: drinking from [iftar] until [imsak], with sleep from [bed] to [sahur]. */
+data class FastingHours(
+    val iftar: LocalTime = LocalTime.of(18, 0),
+    val bed: LocalTime = LocalTime.of(22, 0),
+    val sahur: LocalTime = LocalTime.of(3, 0),
+    val imsak: LocalTime = LocalTime.of(4, 0)
+)
+
 enum class ReminderMode { FULL_SCREEN, NOTIFICATION }
 
 enum class Tone { WATER, BELL, MUSIC_BOX, MEOW, OWN }
@@ -23,7 +31,9 @@ data class ReminderSettings(
     val dailyTargetMl: Int = 2_000,
     val animal: Animal = Animal(Breed.DOMESTIC, Coat.ORANGE_WHITE),
     val partnerAnimal: Animal = Animal(Breed.SYRIAN, Coat.GOLD),
-    val showFlares: Boolean = true
+    val showFlares: Boolean = true,
+    val fasting: Boolean = false,
+    val fastingHours: FastingHours = FastingHours()
 ) {
     val slotsPerDay: Int get() = ReminderSchedule(this).slotsPerDay
 
@@ -37,8 +47,8 @@ data class ReminderSettings(
 
     fun allows(interval: Int): Boolean = neededPortion(interval) <= MAX_PORTION_ML
 
-    /** Shortens an interval that would need too much water at once. */
-    fun fitted(): ReminderSettings = if (allows(intervalMinutes)) {
+    /** Shortens an interval that would need too much water at once. Fasting has its own rhythm. */
+    fun fitted(): ReminderSettings = if (fasting || allows(intervalMinutes)) {
         this
     } else {
         copy(intervalMinutes = INTERVALS.lastOrNull(::allows) ?: INTERVALS.first())

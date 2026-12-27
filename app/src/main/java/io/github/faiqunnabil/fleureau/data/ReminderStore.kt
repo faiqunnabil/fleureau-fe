@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.faiqunnabil.fleureau.animal.Animal
+import io.github.faiqunnabil.fleureau.reminder.FastingHours
 import io.github.faiqunnabil.fleureau.reminder.Pending
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
@@ -31,8 +32,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             val settings = transform(readSettings(stored))
             stored[ENABLED] = settings.enabled
             stored[INTERVAL] = settings.intervalMinutes
-            stored[QUIET_START] = settings.quietStart.toSecondOfDay() / 60
-            stored[QUIET_END] = settings.quietEnd.toSecondOfDay() / 60
+            stored[QUIET_START] = settings.quietStart.toMinutes()
+            stored[QUIET_END] = settings.quietEnd.toMinutes()
             stored[MODE] = settings.mode.name
             stored[SOUND] = settings.sound
             stored[VIBRATION] = settings.vibration
@@ -42,6 +43,11 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             stored[ANIMAL] = settings.animal.key
             stored[PARTNER_ANIMAL] = settings.partnerAnimal.key
             stored[SHOW_FLARES] = settings.showFlares
+            stored[FASTING] = settings.fasting
+            stored[IFTAR] = settings.fastingHours.iftar.toMinutes()
+            stored[FASTING_BED] = settings.fastingHours.bed.toMinutes()
+            stored[SAHUR] = settings.fastingHours.sahur.toMinutes()
+            stored[IMSAK] = settings.fastingHours.imsak.toMinutes()
         }
     }
 
@@ -82,7 +88,14 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             dailyTargetMl = stored[TARGET]?.takeIf { it in ReminderSettings.TARGETS_ML } ?: default.dailyTargetMl,
             animal = Animal.ofKey(stored[ANIMAL]) ?: default.animal,
             partnerAnimal = Animal.ofKey(stored[PARTNER_ANIMAL]) ?: default.partnerAnimal,
-            showFlares = stored[SHOW_FLARES] ?: default.showFlares
+            showFlares = stored[SHOW_FLARES] ?: default.showFlares,
+            fasting = stored[FASTING] ?: default.fasting,
+            fastingHours = FastingHours(
+                iftar = stored[IFTAR]?.toTime() ?: default.fastingHours.iftar,
+                bed = stored[FASTING_BED]?.toTime() ?: default.fastingHours.bed,
+                sahur = stored[SAHUR]?.toTime() ?: default.fastingHours.sahur,
+                imsak = stored[IMSAK]?.toTime() ?: default.fastingHours.imsak
+            )
         ).fitted()
     }
 
@@ -94,6 +107,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             dueAt = Instant.ofEpochMilli(stored[DUE_AT] ?: slot)
         )
     }
+
+    private fun LocalTime.toMinutes(): Int = toSecondOfDay() / 60
 
     private fun Int.toTime(): LocalTime = LocalTime.ofSecondOfDay(this * 60L)
 
@@ -111,6 +126,11 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val ANIMAL = stringPreferencesKey("animal")
         val PARTNER_ANIMAL = stringPreferencesKey("partner_animal")
         val SHOW_FLARES = booleanPreferencesKey("show_flares")
+        val FASTING = booleanPreferencesKey("fasting")
+        val IFTAR = intPreferencesKey("iftar_minute")
+        val FASTING_BED = intPreferencesKey("fasting_bed_minute")
+        val SAHUR = intPreferencesKey("sahur_minute")
+        val IMSAK = intPreferencesKey("imsak_minute")
         val SETUP_SEEN = booleanPreferencesKey("setup_seen")
         val INVITE_HIDDEN = booleanPreferencesKey("invite_hidden")
         val SLOT = longPreferencesKey("pending_slot")

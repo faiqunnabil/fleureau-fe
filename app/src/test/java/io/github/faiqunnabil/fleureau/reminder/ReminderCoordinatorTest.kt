@@ -15,6 +15,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -196,5 +197,16 @@ class ReminderCoordinatorTest {
         coordinator.onAction(ReminderAction.DRANK)
         assertEquals("DRANK", database.reminders().all().single().outcome)
         assertEquals(1_000, drinks().sumOf { it.second })
+    }
+
+    @Test
+    fun `fasting hours survive and give the old rhythm back`() = runBlocking {
+        val hours = FastingHours(iftar = LocalTime.of(17, 50), imsak = LocalTime.of(4, 5))
+        coordinator.updateSettings { it.copy(intervalMinutes = 180, fasting = true, fastingHours = hours) }
+        assertEquals(hours, store.settings.first().fastingHours)
+        assertEquals(at("17:50"), alarms.last())
+        coordinator.updateSettings { it.copy(fasting = false) }
+        assertEquals(180, store.settings.first().intervalMinutes)
+        assertEquals(at("14:00"), alarms.last())
     }
 }
