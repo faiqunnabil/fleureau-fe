@@ -21,6 +21,7 @@ The app is made for two people who remind each other, and works just as well alo
 - **Fasting mode:** reminders move to the time between iftar and imsak, with a pause for sleep.
 - **Quick logging** from the reminder, the app, or a home screen widget.
 - **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture (Android 10 or newer).
+- **Follows the day:** the home scene, the garden and the reminder turn from morning to night, with stars and glowing garden lamps.
 - **History:** charts per day, week and month, and the reminders that are missed most.
 - **Animals:** 10 cat and 6 hamster breeds, 75 looks in total.
 - **Two phones, one garden:** see each other's day, plant together, and poke each other at most every 30 minutes. This needs [your own server](#connect-two-phones).
