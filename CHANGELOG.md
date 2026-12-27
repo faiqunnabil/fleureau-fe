@@ -4,7 +4,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-27
+## [0.5.1] - 2026-12-27
 
 ### Added
 
@@ -13,6 +13,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Both nicknames above the animals and on the garden once two phones are connected
 - Card on the home screen that explains pairing and can be put away
 - Button on the home screen to change animals
+- Disconnecting removes the partner's plants from each phone, and connecting again brings them back
 
 ### Changed
 
@@ -20,7 +21,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Reminder style, sound and vibration cannot be changed while reminders are off
 - The button to change animals moved out of the settings
 - Only your own animal is shown until two phones are connected
-- The settings say how to remove the widget once it is on the home screen
+- The button to add the widget is disabled while the widget is on the home screen
 
 ## [0.3.0] - 2026-12-27
 
