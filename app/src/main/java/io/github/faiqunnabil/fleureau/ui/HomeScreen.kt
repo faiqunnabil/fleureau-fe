@@ -40,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -123,6 +125,7 @@ fun HomeScreen(
 @Composable
 private fun Scene(pets: List<Pet>, onOpenAnimals: () -> Unit) {
     val names = pets.mapNotNull { it.name }
+    val dayTime by currentDayTime()
     val description = if (names.size == 2) {
         stringResource(R.string.home_scene_together, names[0], names[1])
     } else {
@@ -135,9 +138,15 @@ private fun Scene(pets: List<Pet>, onOpenAnimals: () -> Unit) {
     ) {
         val unit = maxWidth / SCENE_WIDTH
         val places = if (pets.size == 1) listOf(96) else listOf(20, 172)
-        Image(painterResource(R.drawable.home_back), null, Modifier.fillMaxSize())
+        Image(painterResource(dayTime.homeBack), null, Modifier.fillMaxSize())
         pets.zip(places).forEach { (pet, left) ->
-            AnimalImage(pet.animal, Pose.SITTING, null, Modifier.offset(unit * left, unit * 68).width(unit * 168))
+            AnimalImage(
+                pet.animal,
+                Pose.SITTING,
+                null,
+                Modifier.offset(unit * left, unit * 68).width(unit * 168),
+                colorFilter = ColorFilter.lighting(dayTime.petLight, Color.Black)
+            )
             pet.name?.let {
                 Box(
                     Modifier.offset(x = unit * left).size(unit * 168, unit * 80),
@@ -145,7 +154,12 @@ private fun Scene(pets: List<Pet>, onOpenAnimals: () -> Unit) {
                 ) { NameTag(it) }
             }
         }
-        Image(painterResource(R.drawable.home_front), null, Modifier.fillMaxSize())
+        Image(
+            painterResource(R.drawable.home_front),
+            null,
+            Modifier.fillMaxSize(),
+            colorFilter = ColorFilter.lighting(dayTime.light, Color.Black)
+        )
     }
 }
 
