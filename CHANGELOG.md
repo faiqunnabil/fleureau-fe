@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+### Added
+
+- Three lands in the garden, each with its own layout: a field, a riverside and a hill. The next one opens once 20 plots of the one before are filled
+- Fifteen things to plant or place, with crops as a new kind
+- Opening with the cat and growing flowers
+
+### Changed
+
+- Each land fits on the screen, with buttons to move between lands instead of dragging and zooming
+- What to plant is chosen in a sheet with a picture for every kind
+- A poke during quiet hours arrives without a sound
+
 ## [0.5.1] - 2026-12-27
 
 ### Added
