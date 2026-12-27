@@ -32,8 +32,8 @@ android {
         applicationId = "io.github.faiqunnabil.fleureau"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.6.0"
+        versionCode = 8
+        versionName = "0.7.0"
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
         manifestPlaceholders["cleartext"] = serverUrl.startsWith("http://")
     }

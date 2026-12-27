@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
+### Added
+
+- Backup of everything on the phone to a file of your choice, and restoring from it
+
 ## [0.6.0] - 2026-12-27
 
 ### Added

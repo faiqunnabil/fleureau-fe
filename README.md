@@ -17,6 +17,7 @@ The name joins the French *fleur* (flower) and *eau* (water). The app's language
 - Covers whatever app is open, or shows only a notification if you prefer.
 - Sound and vibration have separate switches. With both off the screen appears in silence.
 - Repeats after 10 and 20 minutes, then records the reminder as missed. "Later" waits 10 minutes.
+- Saves everything to a backup file wherever you choose, and restores it on another phone. The file is not encrypted.
 - Survives restarts, app updates, and clock or time-zone changes.
 - Checks the permissions it needs and explains the extra settings on Xiaomi, Samsung, Infinix, OPPO and vivo phones.
 
