@@ -25,6 +25,7 @@ import io.github.faiqunnabil.fleureau.reminder.ReminderCoordinator
 import io.github.faiqunnabil.fleureau.reminder.ReminderSchedule
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -112,7 +114,10 @@ class AppContainer(context: Context) {
                     store.updateSettings { if (it.partnerAnimal == animal) it else it.copy(partnerAnimal = animal) }
                 }
             },
-            onPoke = notifier::postPoke
+            onPoke = { partner ->
+                val asleep = ReminderSchedule(store.settings.first()).isQuiet(LocalTime.now())
+                notifier.postPoke(partner, quiet = asleep)
+            }
         )
     }
 

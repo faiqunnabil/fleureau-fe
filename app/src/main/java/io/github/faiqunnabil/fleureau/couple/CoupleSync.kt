@@ -31,7 +31,7 @@ class CoupleSync(
     private val garden: GardenDao,
     private val ownDay: Flow<Partner>,
     private val onPartner: suspend (Partner) -> Unit = {},
-    private val onPoke: (Partner?) -> Unit = {},
+    private val onPoke: suspend (Partner?) -> Unit = {},
     private val now: () -> Instant = Instant::now
 ) {
     private val mutex = Mutex()

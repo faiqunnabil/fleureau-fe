@@ -71,7 +71,8 @@ class ReminderNotifier(private val context: Context) {
         manager.notify(NOTIFICATION_ID, build(fullScreen, portionMl))
     }
 
-    fun postPoke(partner: Partner?) {
+    /** A [quiet] poke waits in the notification list without a sound. */
+    fun postPoke(partner: Partner?, quiet: Boolean = false) {
         val name = partner?.name ?: context.getString(R.string.partner_unnamed)
         val open = PendingIntent.getActivity(
             context,
@@ -86,6 +87,7 @@ class ReminderNotifier(private val context: Context) {
             .setContentText(context.resources.getStringArray(R.array.poke_texts).random())
             .setContentIntent(open)
             .setAutoCancel(true)
+            .setSilent(quiet)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
         manager.notify(POKE_NOTIFICATION_ID, notification)
