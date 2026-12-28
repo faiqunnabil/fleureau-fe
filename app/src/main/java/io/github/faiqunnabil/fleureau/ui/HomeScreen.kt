@@ -166,12 +166,6 @@ private fun Scene(pets: List<Pet>, sky: Sky, onOpenAnimals: () -> Unit) {
                 Modifier.offset(unit * left, unit * 68).width(unit * 168),
                 colorFilter = ColorFilter.lighting(dayTime.petLight, Color.Black)
             )
-            pet.name?.let {
-                Box(
-                    Modifier.offset(x = unit * left).size(unit * 168, unit * 80),
-                    contentAlignment = Alignment.BottomCenter
-                ) { NameTag(it) }
-            }
         }
         Image(
             painterResource(R.drawable.home_front),
@@ -183,6 +177,14 @@ private fun Scene(pets: List<Pet>, sky: Sky, onOpenAnimals: () -> Unit) {
             drawIntoCanvas { it.nativeCanvas.drawAir(sky, dayTime, size.width, size.height) }
         }
         if (sky.falls) Rain(sky, Modifier.fillMaxSize())
+        pets.zip(places).forEach { (pet, left) ->
+            pet.name?.let {
+                Box(
+                    Modifier.offset(x = unit * left).size(unit * 168, unit * 80),
+                    contentAlignment = Alignment.BottomCenter
+                ) { NameTag(it) }
+            }
+        }
     }
 }
 
