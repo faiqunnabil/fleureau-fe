@@ -20,9 +20,9 @@ The app is made for two people who remind each other, and works just as well alo
 - **Realistic portions:** a daily target is split over a rhythm of 1, 1.5, 2, 3 or 4 hours, at most 350 ml at a time. Rhythms that would need more are blocked.
 - **Fasting mode:** reminders move to the time between iftar and imsak, with a pause for sleep. Pick your city in Indonesia and iftar and imsak follow the official timetable every day, also offline.
 - **Quick logging** from the reminder, the app, or a home screen widget, which also shows the other person's day.
-- **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture at the time of day you like (Android 10 or newer).
+- **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture with the time of day and the weather you like (Android 10 or newer).
 - **Follows the day:** the home scene, the garden and the reminder turn from morning to night, with stars and glowing garden lamps.
-- **Weather, if you like:** when it rains in your city, it rains in the garden too. A hot hour comes with a nudge to drink, but never changes your target.
+- **Weather, if you like:** the home scene and the garden follow the forecast for your city, from sun and clouds to fog, drizzle, rain and thunder. A hot hour comes with a nudge to drink, but never changes your target.
 - **History:** charts per day, week and month, and the reminders that are missed most.
 - **Animals:** 10 cat and 6 hamster breeds, 75 looks in total.
 - **Two phones, one garden:** see each other's day, plant together, and poke each other at most every 30 minutes. This needs [your own server](#connect-two-phones).

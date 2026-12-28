@@ -8,7 +8,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
-- Weather, off until you choose a city: when it rains there, it rains on the home scene and in the garden, and hot hours come with a nudge to drink. The daily target never changes with it
+- Weather, off until you choose a city: the home scene and the garden show heat, clouds, an overcast sky, fog, drizzle, rain and thunder as forecast there, and hot hours come with a nudge to drink. The daily target never changes with it
+- A choice of the weather for a garden picture, next to the time of day
 
 ## [0.14.0] - 2026-12-28
 
