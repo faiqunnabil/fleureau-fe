@@ -80,6 +80,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun join(name: String, code: String) = askServer { join(name, code) }
 
+    fun rename(name: String) {
+        container.scope.launch { container.couple?.rename(name) }
+    }
+
     fun poke() = askServer { poke() }
 
     fun leave() = askServer { leave() }

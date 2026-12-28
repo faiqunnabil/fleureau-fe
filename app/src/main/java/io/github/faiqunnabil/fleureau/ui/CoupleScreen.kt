@@ -81,7 +81,8 @@ fun CoupleScreen(
     onLeave: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenSettings: () -> Unit = {}
+    onOpenSettings: () -> Unit = {},
+    onRename: (String) -> Unit = {}
 ) {
     Column(
         modifier.scrollingPage(),
@@ -92,6 +93,7 @@ fun CoupleScreen(
                 TabBar(R.string.couple_tab, onOpenSettings)
                 task.problem?.let { Problem(it) }
                 PartnerPanel(couple, partnerAnimal, task.busy, onPoke)
+                OwnName(couple.name, onRename)
                 Leave(task.busy, onLeave)
             } else {
                 ScreenBar(R.string.couple_title, onBack)
@@ -126,12 +128,7 @@ private fun Pairing(couple: Couple, busy: Boolean, onInvite: (String) -> Unit, o
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Benefits(Modifier.padding(horizontal = 8.dp))
         Panel {
-            Field(
-                typedName,
-                R.string.couple_name,
-                KeyboardCapitalization.Words,
-                note = "${typedName.length}/$NAME_LENGTH".takeIf { typedName.length >= COUNT_FROM }
-            ) { typedName = shortName(it) }
+            NameField(typedName) { typedName = it }
             if (name.isEmpty()) Hint(R.string.couple_name_first)
         }
         Panel {
@@ -192,6 +189,52 @@ internal fun shortName(typed: String): String {
     if (name.length <= NAME_LENGTH) return name
     val characters = BreakIterator.getCharacterInstance().apply { setText(name) }
     return name.take(characters.preceding(NAME_LENGTH + 1))
+}
+
+@Composable
+private fun NameField(name: String, onChange: (String) -> Unit) {
+    Field(
+        name,
+        R.string.couple_name,
+        KeyboardCapitalization.Words,
+        note = "${name.length}/$NAME_LENGTH".takeIf { name.length >= COUNT_FROM }
+    ) { onChange(shortName(it)) }
+}
+
+@Composable
+private fun OwnName(name: String, onRename: (String) -> Unit) {
+    var typed by rememberSaveable { mutableStateOf<String?>(null) }
+    Panel {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.couple_name), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    name,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+            TextButton(onClick = { typed = name }) { Text(stringResource(R.string.couple_rename)) }
+        }
+    }
+    typed?.let { draft ->
+        AlertDialog(
+            onDismissRequest = { typed = null },
+            title = { Text(stringResource(R.string.couple_rename_title)) },
+            text = { NameField(draft) { typed = it } },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        typed = null
+                        onRename(draft.trim())
+                    },
+                    enabled = draft.isNotBlank()
+                ) { Text(stringResource(R.string.flare_save)) }
+            },
+            dismissButton = { TextButton(onClick = { typed = null }) { Text(stringResource(R.string.time_cancel)) } }
+        )
+    }
 }
 
 @Composable

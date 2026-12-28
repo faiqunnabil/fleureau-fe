@@ -305,7 +305,8 @@ class MainActivity : ComponentActivity() {
                 onPoke = viewModel::poke,
                 onLeave = viewModel::leave,
                 onBack = onBack,
-                onOpenSettings = openSettings
+                onOpenSettings = openSettings,
+                onRename = viewModel::rename
             )
 
             Page.SETUP -> SetupScreen(
