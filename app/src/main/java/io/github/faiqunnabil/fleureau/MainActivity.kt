@@ -68,6 +68,7 @@ import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
 import io.github.faiqunnabil.fleureau.ui.SummaryScreen
 import io.github.faiqunnabil.fleureau.ui.paint
+import io.github.faiqunnabil.fleureau.weather.Sky
 import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
 import java.io.IOException
 import java.time.Instant
@@ -110,6 +111,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.stayInTouch() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.watchWeather() } }
     }
 
     override fun onResume() {
@@ -174,6 +176,7 @@ class MainActivity : ComponentActivity() {
         var toFasting by rememberSaveable { mutableStateOf(false) }
         val coupleTask by viewModel.coupleTask.collectAsStateWithLifecycle()
         val settings = state.today.settings
+        val weather by viewModel.weather.collectAsStateWithLifecycle()
         val couple = state.couple
         val pets = if (couple?.paired == true) {
             val partner = couple.partner?.name ?: stringResource(R.string.partner_unnamed)
@@ -214,7 +217,8 @@ class MainActivity : ComponentActivity() {
                         toFasting = true
                         onOpen(Page.SETTINGS)
                     }
-                }
+                },
+                weather = weather
             )
 
             Page.GARDEN -> GardenScreen(
@@ -223,7 +227,8 @@ class MainActivity : ComponentActivity() {
                 lastChange = viewModel.lastChange.collectAsStateWithLifecycle().value,
                 onChange = viewModel::changeGarden,
                 onUndo = viewModel::undoGarden,
-                onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null
+                onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null,
+                sky = weather?.look ?: Sky.CLEAR
             )
 
             Page.HISTORY -> HistoryScreen(
@@ -272,7 +277,8 @@ class MainActivity : ComponentActivity() {
                 onChooseCity = viewModel::chooseCity,
                 timesOutdated = viewModel.knownDays.collectAsStateWithLifecycle().value
                     ?.let { LocalDate.now() !in it } == true,
-                startAtFasting = toFasting
+                startAtFasting = toFasting,
+                weatherKnown = weather != null
             )
 
             Page.ANIMALS -> AnimalScreen(
@@ -314,11 +320,11 @@ class MainActivity : ComponentActivity() {
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun savePicture(card: GardenCard, dayTime: DayTime) {
+    private fun savePicture(card: GardenCard, dayTime: DayTime, sky: Sky) {
         if (savingPicture?.isActive == true) return
         savingPicture = lifecycleScope.launch {
             try {
-                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity, dayTime) }
+                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity, dayTime, sky) }
                 val uri =
                     withContext(Dispatchers.IO) {
                         saveToGallery(picture, "Fleureau ${card.month} ${Instant.now().epochSecond}")

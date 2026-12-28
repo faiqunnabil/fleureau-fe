@@ -15,6 +15,7 @@ import androidx.core.graphics.createBitmap
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.data.Plot
 import io.github.faiqunnabil.fleureau.garden.Land
+import io.github.faiqunnabil.fleureau.weather.Sky
 
 private const val LAND_WIDTH = 1008f
 private const val MARGIN = 56f
@@ -29,7 +30,7 @@ data class GardenCard(val title: String, val month: String, val plots: List<Plot
 }
 
 /** Slow enough to need a background thread. */
-internal fun GardenCard.paint(context: Context, dayTime: DayTime): Bitmap {
+internal fun GardenCard.paint(context: Context, dayTime: DayTime, sky: Sky): Bitmap {
     val spots = spots(lands.size)
     val bitmap = createBitmap((LAND_WIDTH + 2 * MARGIN).toInt(), (spots.maxOf { it.bottom } + MARGIN).toInt())
     val canvas = Canvas(bitmap)
@@ -51,16 +52,12 @@ internal fun GardenCard.paint(context: Context, dayTime: DayTime): Bitmap {
         val picture = painter.paint(
             land,
             plots,
-            if (index ==
-                0
-            ) {
-                pets
-            } else {
-                emptyList()
-            },
+            if (index == 0) pets else emptyList(),
             showEmptyPlots = false,
-            dayTime
+            dayTime,
+            sky
         )
+        Canvas(picture).drawDrops(sky, picture.width.toFloat(), picture.height.toFloat())
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
                 val scale = spot.width() / picture.width

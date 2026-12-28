@@ -18,6 +18,7 @@ import io.github.faiqunnabil.fleureau.data.FleureauDatabase
 import io.github.faiqunnabil.fleureau.data.ReminderStore
 import io.github.faiqunnabil.fleureau.fasting.FastingCalendar
 import io.github.faiqunnabil.fleureau.fasting.MyQuranApi
+import io.github.faiqunnabil.fleureau.fasting.placeOf
 import io.github.faiqunnabil.fleureau.garden.Garden
 import io.github.faiqunnabil.fleureau.platform.ExactAlarmScheduler
 import io.github.faiqunnabil.fleureau.platform.OwnTone
@@ -28,6 +29,8 @@ import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderCoordinator
 import io.github.faiqunnabil.fleureau.reminder.ReminderSchedule
+import io.github.faiqunnabil.fleureau.weather.OpenMeteoApi
+import io.github.faiqunnabil.fleureau.weather.WeatherStation
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
@@ -73,6 +76,7 @@ class AppContainer(context: Context) {
     )
 
     val fastingCalendar = FastingCalendar(store, coordinator, MyQuranApi())
+    val weatherStation = WeatherStation(store, OpenMeteoApi(), context::placeOf)
 
     private val clockChecks = MutableStateFlow(0)
 

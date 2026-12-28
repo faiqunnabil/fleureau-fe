@@ -120,7 +120,8 @@ fun SettingsScreen(
     cityTask: CityTask = CityTask.IDLE,
     onChooseCity: (City?) -> Unit = {},
     timesOutdated: Boolean = false,
-    startAtFasting: Boolean = false
+    startAtFasting: Boolean = false,
+    weatherKnown: Boolean = false
 ) {
     Column(
         modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
@@ -175,6 +176,7 @@ fun SettingsScreen(
                             R.string.flares_show_hint
                         )
                     }
+                    WeatherPanel(settings, onUpdate, weatherKnown)
                     onOpenCouple?.let { WideButton(R.string.couple_open, onClick = it) }
                     WideButton(R.string.setup_open, onClick = onOpenSetup)
                     if (widgetPinned) {
@@ -481,15 +483,20 @@ private fun FastingPanel(
 
 @Composable
 private fun CityChoice(city: City?, task: CityTask, onChoose: (City?) -> Unit) {
-    var choosing by rememberSaveable { mutableStateOf(false) }
     val state = when (task) {
         CityTask.BUSY -> stringResource(R.string.city_busy)
         CityTask.FAILED -> stringResource(R.string.city_failed)
         CityTask.IDLE -> city?.name ?: stringResource(R.string.city_none)
     }
+    CityRow(state, task != CityTask.BUSY, R.string.city_none, onChoose)
+}
+
+@Composable
+private fun CityRow(state: String, enabled: Boolean, @StringRes none: Int?, onChoose: (City?) -> Unit) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .clickable(task != CityTask.BUSY, role = Role.Button) { choosing = true },
+            .clickable(enabled, role = Role.Button) { choosing = true },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -509,6 +516,40 @@ private fun CityChoice(city: City?, task: CityTask, onChoose: (City?) -> Unit) {
             onPick = {
                 choosing = false
                 onChoose(it)
+            },
+            onDismiss = { choosing = false },
+            none = none
+        )
+    }
+}
+
+/** Starts with the city of the fasting times, if there is one. */
+@Composable
+private fun WeatherPanel(
+    settings: ReminderSettings,
+    onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
+    known: Boolean
+) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val city = settings.weatherCity
+    val choose = { chosen: City? -> onUpdate { it.copy(weatherCity = chosen) } }
+    Panel {
+        SwitchRow(
+            R.string.weather_show,
+            city != null,
+            { on -> if (on && settings.city == null) choosing = true else choose(settings.city.takeIf { on }) },
+            R.string.weather_show_hint
+        )
+        if (city != null) {
+            CityRow(city.name, enabled = true, none = null, choose)
+            if (known) WeatherSource() else Hint(R.string.weather_waiting)
+        }
+    }
+    if (choosing) {
+        CitySheet(
+            onPick = {
+                choosing = false
+                choose(it)
             },
             onDismiss = { choosing = false }
         )

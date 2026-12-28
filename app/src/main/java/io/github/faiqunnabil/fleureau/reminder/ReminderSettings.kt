@@ -47,6 +47,8 @@ data class ReminderSettings(
     val fastingHours: FastingHours = FastingHours(),
     /** Where iftar and imsak come from, or null when they are set by hand. */
     val city: City? = null,
+    /** Where the weather is shown for, or null without weather. */
+    val weatherCity: City? = null,
     /** The last [io.github.faiqunnabil.fleureau.fasting.FastingOffer] that was answered. */
     val hiddenOffer: String? = null,
     /** Reminders make no noise before this moment. */

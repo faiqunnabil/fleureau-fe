@@ -70,6 +70,7 @@ import io.github.faiqunnabil.fleureau.garden.Land
 import io.github.faiqunnabil.fleureau.garden.Place
 import io.github.faiqunnabil.fleureau.garden.Wallet
 import io.github.faiqunnabil.fleureau.garden.gardenItem
+import io.github.faiqunnabil.fleureau.weather.Sky
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -91,8 +92,9 @@ fun GardenScreen(
     lastChange: GardenChange?,
     onChange: (Int, GardenItem?) -> Unit,
     onUndo: () -> Unit,
-    onSavePicture: ((GardenCard, DayTime) -> Unit)?,
-    modifier: Modifier = Modifier
+    onSavePicture: ((GardenCard, DayTime, Sky) -> Unit)?,
+    modifier: Modifier = Modifier,
+    sky: Sky = Sky.CLEAR
 ) {
     val thisMonth = YearMonth.from(journal.progress.today)
     val months = remember(journal.plots, thisMonth) {
@@ -138,6 +140,7 @@ fun GardenScreen(
                 pets = pets,
                 editable = editable,
                 missing = missing,
+                sky = if (editable && missing == 0) sky else Sky.CLEAR,
                 onTap = { onChange(it, picked.takeUnless { removing }) },
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 12.dp)
                     .widthIn(max = height * (Land.WIDTH / Land.HEIGHT)).aspectRatio(Land.WIDTH / Land.HEIGHT)
@@ -187,9 +190,10 @@ fun GardenScreen(
     if (picturing && onSavePicture != null) {
         GardenPictureSheet(
             card = card,
-            onSave = {
+            now = sky,
+            onSave = { time, weather ->
                 picturing = false
-                onSavePicture(card, it)
+                onSavePicture(card, time, weather)
             },
             onDismiss = { picturing = false }
         )
@@ -300,6 +304,7 @@ private fun GardenView(
     pets: List<Pet>,
     editable: Boolean,
     missing: Int,
+    sky: Sky,
     onTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -307,10 +312,10 @@ private fun GardenView(
     val painter = remember(context) { GardenPainter(context) }
     val open = missing == 0
     val dayTime by currentDayTime()
-    val painting by produceState<Pair<Land, ImageBitmap>?>(null, land, plots, pets, editable, open, dayTime) {
+    val painting by produceState<Pair<Land, ImageBitmap>?>(null, land, plots, pets, editable, open, dayTime, sky) {
         value = withContext(Dispatchers.Default) {
             val shownPets = if (open) pets else emptyList()
-            land to painter.paint(land, plots, shownPets, editable && open, dayTime).asImageBitmap()
+            land to painter.paint(land, plots, shownPets, editable && open, dayTime, sky).asImageBitmap()
         }
     }
     BoxWithConstraints(modifier.clip(MaterialTheme.shapes.large)) {
@@ -328,6 +333,7 @@ private fun GardenView(
             shown?.let { Image(it.second, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
         }
         if (open) {
+            if (sky.falls) Rain(sky, Modifier.fillMaxSize())
             val items = plots.associate { it.cell to it.gardenItem }
             land.places.forEach { PlotSpot(it, items[it.cell], editable, unit, onTap) }
         } else {

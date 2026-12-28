@@ -221,6 +221,9 @@
     <string name="garden_finished">Kebun %1$s udah jadi kenang-kenangan. Simpan gambarnya, yuk!</string>
     <string name="garden_save_picture">Simpan &amp; bagikan gambar</string>
     <string name="garden_picture_time">Mau suasana yang mana?</string>
+    <string name="garden_picture_weather">Cuaca: %1$s</string>
+    <string name="garden_weather_previous">Cuaca sebelumnya</string>
+    <string name="garden_weather_next">Cuaca berikutnya</string>
     <string name="garden_picture_save">Simpan &amp; bagikan</string>
     <string name="time_morning">Pagi</string>
     <string name="time_day">Siang</string>
@@ -331,6 +334,20 @@
 
     <string name="flares_title">Catatan ISK</string>
     <string name="flares_private">Cuma tersimpan di HP ini, nggak dikirim ke mana-mana.</string>
+    <string name="weather_show">Cuaca</string>
+    <string name="weather_show_hint">Gambar di beranda dan kebun ngikutin cuaca di kotamu.</string>
+    <string name="weather_source">Perkiraan cuaca dari Open-Meteo.com, jadi bisa meleset.</string>
+    <string name="weather_waiting">Nunggu kabar cuaca. Pastiin internetnya nyala ya.</string>
+    <string name="weather_now">%1$s %2$d°, %3$s</string>
+    <string name="weather_nudge">%1$s %2$d°, %3$s. Lagi panas, jangan lupa minum ya.</string>
+    <string name="weather_clear">cerah</string>
+    <string name="weather_hot">panas</string>
+    <string name="weather_cloudy">berawan</string>
+    <string name="weather_overcast">mendung</string>
+    <string name="weather_fog">berkabut</string>
+    <string name="weather_drizzle">gerimis</string>
+    <string name="weather_rain">hujan</string>
+    <string name="weather_storm">hujan petir</string>
     <string name="flares_show">Halaman ISK</string>
     <string name="flares_show_hint">Matiin kalau nggak kamu pakai. Catatannya nggak kehapus.</string>
     <string name="flares_list">Yang udah dicatat</string>
