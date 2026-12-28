@@ -1,19 +1,13 @@
 package io.github.faiqunnabil.fleureau.fasting
 
+import io.github.faiqunnabil.fleureau.data.download
 import java.io.IOException
-import java.io.Reader
-import java.net.HttpURLConnection
-import java.net.URL
 import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runInterruptible
 import org.json.JSONException
 import org.json.JSONObject
-
-private const val TIMEOUT_MS = 15_000
 
 /** A month is about 10 KB. */
 private const val MAX_CHARS = 200_000
@@ -27,33 +21,8 @@ fun interface TimetableApi {
 
 /** The timetable of the Ministry of Religious Affairs, served by api.myquran.com. */
 class MyQuranApi(private val baseUrl: String = "https://api.myquran.com/v3") : TimetableApi {
-    override suspend fun month(city: City, month: YearMonth): Timetable = runInterruptible(Dispatchers.IO) {
-        val connection = URL("$baseUrl/sholat/jadwal/${city.id}/$month").openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.instanceFollowRedirects = false
-            connection.setRequestProperty("User-Agent", "Fleureau")
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IOException("Timetable service answered ${connection.responseCode}")
-            }
-            parseMonth(connection.inputStream.reader().use { it.readAtMost(MAX_CHARS) }, month)
-        } finally {
-            connection.disconnect()
-        }
-    }
-}
-
-/** Refuses a longer answer instead of filling the memory with it. */
-internal fun Reader.readAtMost(limit: Int): String {
-    val text = StringBuilder()
-    val buffer = CharArray(DEFAULT_BUFFER_SIZE)
-    while (true) {
-        val count = read(buffer)
-        if (count < 0) return text.toString()
-        text.appendRange(buffer, 0, count)
-        if (text.length > limit) throw IOException("The answer is too long")
-    }
+    override suspend fun month(city: City, month: YearMonth): Timetable =
+        parseMonth(download("$baseUrl/sholat/jadwal/${city.id}/$month", MAX_CHARS), month)
 }
 
 /** Refuses a month with missing days or impossible times, because reminders would ring at the wrong moment. */

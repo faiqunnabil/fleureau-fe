@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.fasting
 
+import io.github.faiqunnabil.fleureau.data.readAtMost
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
