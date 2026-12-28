@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -290,6 +291,10 @@ class ScreensTest {
         assertEquals(1, hidden)
         couple = Couple(id = 1, partner = partner)
         compose.onNodeWithText("Nanti aja").assertDoesNotExist()
+        val button = compose.onNodeWithText("Barusan minum 120 ml").getUnclippedBoundsInRoot()
+        assertTrue(
+            button.bottom <= compose.onNodeWithText("1,2 L dari 2 L").getUnclippedBoundsInRoot().top
+        )
         compose.onNodeWithContentDescription("Ana dan Ben di tengah kebun bunga").assertExists()
         compose.onNodeWithText("1,2 L dari 2 L").performScrollTo().performClick()
         assertEquals(1, opened)

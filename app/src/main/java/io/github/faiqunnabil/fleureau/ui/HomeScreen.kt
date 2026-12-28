@@ -127,9 +127,9 @@ fun HomeScreen(
             val city = today.settings.weatherCity
             if (weather != null && city != null) WeatherLine(city.name, weather, today.settings.fasting)
             Progress(today)
-            if (couple?.paired == true) PartnerLine(couple.partner, onOpenCouple)
-            if (permissionsMissing) SetupBanner(onOpenSetup)
             LogButtons(today, onLog, onLogPortion)
+            if (permissionsMissing) SetupBanner(onOpenSetup)
+            if (couple?.paired == true) PartnerLine(couple.partner, onOpenCouple)
             fastingOffer?.let { FastingCard(it, onAnswerOffer) }
             if (showInvite) InviteCard(onOpenCouple, onHideInvite)
             NextReminder(today, onHush)
