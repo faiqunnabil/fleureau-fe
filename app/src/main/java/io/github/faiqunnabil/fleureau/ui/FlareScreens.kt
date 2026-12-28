@@ -16,6 +16,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -115,7 +117,14 @@ private fun Page(modifier: Modifier = Modifier, content: @Composable () -> Unit)
 @Composable
 private fun FlareRow(flare: Flare, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = MaterialTheme.shapes.small) {
-        FlareDetails(flare, Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 6.dp))
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FlareDetails(flare, Modifier.weight(1f))
+            Icon(painterResource(R.drawable.ic_next), contentDescription = null)
+        }
     }
 }
 
