@@ -4,6 +4,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
+### Added
+
+- "Quiet for now" on the home screen: reminders appear without sound and vibration for one to three hours, then make noise again by themselves
+- A fasting mode with reminders from iftar to bedtime and from sahur to imsak. The usual rhythm and sleeping hours return when it is turned off
+
+### Changed
+
+- The animal picks from several sentences, some of them for the time of day
+- The card about drinking before a flare-up waits until there is enough data
+- A poke makes no sound while reminders are quiet for now
+
 ## [0.10.0] - 2026-12-27
 
 ### Added

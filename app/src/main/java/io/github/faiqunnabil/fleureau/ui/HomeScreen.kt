@@ -57,6 +57,7 @@ import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.couple.Couple
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.reminder.Allowance
+import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.Instant
@@ -87,6 +88,7 @@ fun HomeScreen(
     onOpenSetup: () -> Unit,
     onOpenCouple: () -> Unit,
     onHideInvite: () -> Unit,
+    onHush: (Int?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -112,7 +114,7 @@ fun HomeScreen(
             if (permissionsMissing) SetupBanner(onOpenSetup)
             LogButtons(today, onLog, onLogPortion)
             if (showInvite) InviteCard(onOpenCouple, onHideInvite)
-            NextReminder(today)
+            NextReminder(today, onHush)
             DrinkList(today.drinks, onRemove)
         }
     }
@@ -273,8 +275,59 @@ private fun AmountDialog(largest: Int, onDismiss: () -> Unit, onSave: (Int) -> U
     )
 }
 
+/** Silences the next reminders for a while, so that nobody has to remember to turn the sound back on. */
 @Composable
-private fun NextReminder(today: Today) {
+private fun Hush(settings: ReminderSettings, onHush: (Int?) -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val until by produceState(settings.hushedUntil.takeIf { settings.isHushed(Instant.now()) }, settings) {
+        while (true) {
+            value = settings.hushedUntil.takeIf { settings.isHushed(Instant.now()) }
+            delay(1_000)
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val end = until
+        if (end == null) {
+            WideButton(R.string.hush) { asking = true }
+        } else {
+            Text(
+                stringResource(R.string.hushed_until, clockFormat.format(end.atZone(ZoneId.systemDefault()))),
+                Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium
+            )
+            TextButton(onClick = { onHush(null) }) { Text(stringResource(R.string.hush_end)) }
+        }
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.hush_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Hint(R.string.hush_hint)
+                    ReminderSettings.HUSH_HOURS.forEach { hours ->
+                        OutlinedButton(
+                            onClick = {
+                                asking = false
+                                onHush(hours)
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text(stringResource(R.string.hush_hours, hours))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { asking = false }) { Text(stringResource(R.string.time_cancel)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun NextReminder(today: Today, onHush: (Int?) -> Unit) {
     val next = today.nextAt
     Panel {
         if (today.settings.enabled && next != null) {
@@ -291,6 +344,7 @@ private fun NextReminder(today: Today) {
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
+            if (today.settings.sound || today.settings.vibration) Hush(today.settings, onHush)
         } else {
             Text(stringResource(R.string.reminder_off), style = MaterialTheme.typography.bodyLarge)
         }

@@ -15,6 +15,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -23,6 +24,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -44,6 +46,7 @@ class ReminderCoordinatorTest {
     }
     private val alarms = mutableListOf<Instant?>()
     private val shown = mutableListOf<String>()
+    private var loud = false to false
     private var now = at("13:30")
     private val coordinator by lazy {
         ReminderCoordinator(
@@ -58,6 +61,7 @@ class ReminderCoordinatorTest {
             object : ReminderPresenter {
                 override fun ring(settings: ReminderSettings) {
                     shown += "ring"
+                    loud = settings.sound to settings.vibration
                 }
 
                 override fun stop() {
@@ -196,5 +200,39 @@ class ReminderCoordinatorTest {
         coordinator.onAction(ReminderAction.DRANK)
         assertEquals("DRANK", database.reminders().all().single().outcome)
         assertEquals(1_000, drinks().sumOf { it.second })
+    }
+
+    @Test
+    fun `being quiet for a while ends by itself`() = runBlocking {
+        coordinator.updateSettings { it.copy(hushedUntil = at("14:30")) }
+        now = at("14:00")
+        coordinator.onAlarm()
+        assertEquals("ring", shown.last())
+        assertEquals(false to false, loud)
+        now = at("14:30")
+        coordinator.onAlarm()
+        assertEquals(true to true, loud)
+        assertEquals(at("14:30"), store.settings.first().hushedUntil)
+        coordinator.updateSettings { it.copy(hushedUntil = null) }
+        assertEquals(null, store.settings.first().hushedUntil)
+    }
+
+    @Test
+    fun `a clock moved back does not keep it quiet`() {
+        val settings = ReminderSettings(hushedUntil = at("20:00"))
+        assertFalse(settings.isHushed(at("14:00")))
+        assertTrue(settings.isHushed(at("17:00")))
+        assertFalse(settings.isHushed(at("20:00")))
+    }
+
+    @Test
+    fun `fasting hours survive and give the old rhythm back`() = runBlocking {
+        val hours = FastingHours(iftar = LocalTime.of(17, 50), imsak = LocalTime.of(4, 5))
+        coordinator.updateSettings { it.copy(intervalMinutes = 180, fasting = true, fastingHours = hours) }
+        assertEquals(hours, store.settings.first().fastingHours)
+        assertEquals(at("17:50"), alarms.last())
+        coordinator.updateSettings { it.copy(fasting = false) }
+        assertEquals(180, store.settings.first().intervalMinutes)
+        assertEquals(at("14:00"), alarms.last())
     }
 }

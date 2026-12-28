@@ -102,7 +102,7 @@ class ReminderCoordinator(
         }
         store.savePending(step.pending)
         when (step.signal) {
-            Signal.RING -> presenter.ring(settings)
+            Signal.RING -> presenter.ring(settings.ringingAt(now))
             Signal.STOP -> presenter.stop()
             Signal.NONE -> Unit
         }

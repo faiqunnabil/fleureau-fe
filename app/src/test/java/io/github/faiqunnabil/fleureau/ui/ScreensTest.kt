@@ -74,12 +74,13 @@ class ScreensTest {
     @Test
     fun `a snooze names the next slot or bedtime and a trial promises nothing`() {
         var trial = false
+        var settings by mutableStateOf(ReminderSettings())
         var now = at("14:55")
         var round by mutableIntStateOf(0)
         compose.mainClock.autoAdvance = false
         compose.setContent {
             FleureauTheme {
-                key(round) { TakeoverScreen(ReminderSettings(), {}, {}, isTrial = { trial }, now = { now }) }
+                key(round) { TakeoverScreen(settings, {}, {}, isTrial = { trial }, now = { now }) }
             }
         }
         fun snooze(goodbye: String) {
@@ -92,6 +93,10 @@ class ScreensTest {
         snooze("Oke, aku balik lagi jam 15.00 ya (-_-)zzZ")
         now = at("21:55")
         snooze("Udah masuk jam tidur. Besok lagi ya (-_-)zzZ")
+        now = at("03:55")
+        settings = ReminderSettings(fasting = true)
+        compose.mainClock.advanceTimeBy(100)
+        snooze("Oke, aku balik lagi jam 18.00 ya (-_-)zzZ")
         trial = true
         snooze("Ini cuma coba-coba, jadi nggak ada yang kecatat ya (^_^)")
     }
@@ -172,7 +177,7 @@ class ScreensTest {
             FleureauTheme {
                 HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, logged::add, {
                     logged += 0
-                }, removed::add, {}, {}, {}, {}, {})
+                }, removed::add, {}, {}, {}, {}, {}, {})
             }
         }
         compose.onNodeWithText("0,96 L").assertIsDisplayed()
@@ -219,7 +224,8 @@ class ScreensTest {
                     {},
                     {},
                     { opened++ },
-                    { hidden++ }
+                    { hidden++ },
+                    {}
                 )
             }
         }
@@ -355,7 +361,7 @@ class ScreensTest {
         compose.setContent {
             FleureauTheme {
                 HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, {
-                }, {}, {}, {}, {}, {}, {}, {})
+                }, {}, {}, {}, {}, {}, {}, {}, {})
             }
         }
         compose.onNodeWithText("Barusan minum 120 ml").performScrollTo().assertIsNotEnabled()
@@ -435,5 +441,40 @@ class ScreensTest {
         compose.onNodeWithText("Fleureau").assertExists()
         ready = true
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Fleureau").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun `home can be quiet for a while`() {
+        var today by mutableStateOf(Today(ReminderSettings(), Instant.now(), emptyList(), Instant.now()))
+        val asked = mutableListOf<Int?>()
+        compose.setContent {
+            FleureauTheme {
+                HomeScreen(today, listOf(Pet(today.settings.animal)), null, false, false, {
+                }, {}, {}, {}, {}, {}, {}, {}, asked::add)
+            }
+        }
+        compose.onNodeWithText("Diam dulu").performScrollTo().performClick()
+        compose.onNodeWithText("2 jam").performClick()
+        today = today.copy(settings = ReminderSettings(hushedUntil = Instant.now().plusSeconds(3_600)))
+        compose.onNodeWithText("Diam sampai jam", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Nyalain lagi").performScrollTo().performClick()
+        assertEquals(listOf(2, null), asked)
+        today = today.copy(settings = ReminderSettings(sound = false, vibration = false))
+        compose.onNodeWithText("Diam dulu").assertDoesNotExist()
+    }
+
+    @Test
+    fun `fasting swaps the rhythm and sleeping hours for its own times`() {
+        var settings by mutableStateOf(ReminderSettings())
+        compose.setContent {
+            FleureauTheme {
+                SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, null, false, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("Mode puasa").performScrollTo().performClick()
+        assertTrue(settings.fasting)
+        compose.onNodeWithText("Jam tidur").assertDoesNotExist()
+        compose.onNodeWithText("Ingetin tiap berapa jam?").assertDoesNotExist()
+        listOf("Buka", "Tidur", "Sahur", "Imsak").forEach { compose.onNodeWithText(it).assertExists() }
     }
 }

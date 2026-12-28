@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
+import io.github.faiqunnabil.fleureau.reminder.FastingHours
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
@@ -110,12 +111,13 @@ fun SettingsScreen(
             var target by remember(settings.dailyTargetMl) { mutableIntStateOf(settings.dailyTargetMl) }
             val preview = settings.copy(dailyTargetMl = target).fitted()
             TargetPanel(preview, { target = it }, { onUpdate { it.copy(dailyTargetMl = target) } })
-            IntervalPanel(preview, onUpdate)
+            if (!settings.fasting) IntervalPanel(preview, onUpdate)
             Panel {
                 SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
             }
             StylePanel(settings, onUpdate, onChooseTone, onPickTone)
-            QuietHoursPanel(settings, onUpdate)
+            if (!settings.fasting) QuietHoursPanel(settings, onUpdate)
+            FastingPanel(settings, onUpdate)
             Button(
                 onClick = onTryNow,
                 enabled = settings.enabled,
@@ -384,6 +386,33 @@ private fun QuietHoursPanel(settings: ReminderSettings, onUpdate: ((ReminderSett
             TimeButton(R.string.quiet_to, settings.quietEnd, { time ->
                 onUpdate { it.copy(quietEnd = time) }
             }, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun FastingPanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
+    val hours = settings.fastingHours
+    val change = { transform: FastingHours.() -> FastingHours ->
+        onUpdate { it.copy(fastingHours = it.fastingHours.transform()) }
+    }
+    Panel {
+        SwitchRow(
+            R.string.fasting,
+            settings.fasting,
+            { on -> onUpdate { it.copy(fasting = on) } },
+            R.string.fasting_hint
+        )
+        if (settings.fasting) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimeButton(R.string.fasting_iftar, hours.iftar, { change { copy(iftar = it) } }, Modifier.weight(1f))
+                TimeButton(R.string.fasting_bed, hours.bed, { change { copy(bed = it) } }, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimeButton(R.string.fasting_sahur, hours.sahur, { change { copy(sahur = it) } }, Modifier.weight(1f))
+                TimeButton(R.string.fasting_imsak, hours.imsak, { change { copy(imsak = it) } }, Modifier.weight(1f))
+            }
+            Hint(R.string.fasting_advice)
         }
     }
 }

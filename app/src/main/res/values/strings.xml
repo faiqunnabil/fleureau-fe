@@ -9,7 +9,27 @@
     <string name="action_drank">Udah minum %1$d ml</string>
     <string name="action_snooze">10 menit lagi</string>
 
-    <string name="takeover_ask">Aku nggak minggir sebelum kamu minum &gt;:3</string>
+    <string-array name="takeover_any">
+        <item>Aku nggak minggir sebelum kamu minum &gt;:3</item>
+        <item>Minum dulu, baru aku geser &lt;3</item>
+        <item>Seteguk dulu yuk, aku temenin (^_^)</item>
+        <item>Gelasmu udah kangen tuh :3</item>
+        <item>Aku rebahan di sini dulu ya :3</item>
+        <item>Kebunmu juga nungguin airnya nih &lt;3</item>
+        <item>Istirahat bentar, minum dulu ya</item>
+    </string-array>
+    <string-array name="takeover_morning">
+        <item>Pagi! Mulai hari pakai air dulu yuk (^o^)/</item>
+        <item>Masih ngantuk? Minum dulu, biar seger</item>
+    </string-array>
+    <string-array name="takeover_day">
+        <item>Siang-siang gini enaknya minum air (^_^)</item>
+        <item>Lagi sibuk ya? Minum dulu bentar yuk</item>
+    </string-array>
+    <string-array name="takeover_evening">
+        <item>Udah malam, minum dulu yuk &lt;3</item>
+        <item>Sambil santai, minum dulu yuk (^_^)</item>
+    </string-array>
     <string name="takeover_drank">Yeay, makasih &lt;3 Aku minggir dulu ya.</string>
     <string name="takeover_snoozed">Oke, aku balik lagi jam %1$s ya (-_-)zzZ</string>
     <string name="takeover_bedtime">Udah masuk jam tidur. Besok lagi ya (-_-)zzZ</string>
@@ -20,6 +40,12 @@
     <string name="takeover_animal">Hewanmu rebahan di layar</string>
 
     <string name="reminder_next">Minum lagi jam</string>
+    <string name="hush">Diam dulu</string>
+    <string name="hush_title">Diam berapa lama?</string>
+    <string name="hush_hint">Pengingatnya tetap muncul, cuma nggak bunyi dan nggak getar. Nanti nyala lagi sendiri.</string>
+    <string name="hush_hours">%1$d jam</string>
+    <string name="hushed_until">Diam sampai jam %1$s</string>
+    <string name="hush_end">Nyalain lagi</string>
     <string name="reminder_off">Pengingat lagi mati</string>
     <string name="reminder_enabled">Ingetin aku minum</string>
     <string name="reminder_interval">Ingetin tiap berapa jam?</string>
@@ -55,6 +81,13 @@
     <string name="quiet_hours_hint">Nggak ada pengingat di jam ini.</string>
     <string name="quiet_from">Mulai</string>
     <string name="quiet_to">Sampai</string>
+    <string name="fasting">Mode puasa</string>
+    <string name="fasting_hint">Pengingatnya pindah ke malam, dari buka sampai imsak.</string>
+    <string name="fasting_iftar">Buka</string>
+    <string name="fasting_bed">Tidur</string>
+    <string name="fasting_sahur">Sahur</string>
+    <string name="fasting_imsak">Imsak</string>
+    <string name="fasting_advice">Samain sama jadwal di kotamu ya. Kalau sering ISK, tanya dokter dulu soal puasanya.</string>
     <string name="try_now">Coba sekarang</string>
     <string name="time_ok">Pakai jam ini</string>
     <string name="time_cancel">Batal</string>
@@ -304,7 +337,6 @@
     <string name="symptom_back">Nyeri pinggang</string>
     <string name="symptom_fever">Demam atau menggigil</string>
     <string name="pattern_title">Minum sebelum kambuh</string>
-    <string name="pattern_none">Nanti muncul kalau udah 3 kali kambuh dan minumnya kecatat.</string>
     <string name="pattern_before">7 hari sebelum kambuh</string>
     <string name="pattern_other">Hari lainnya</string>
     <string name="pattern_note">Rata-rata per hari. Ini cuma pola dari catatanmu, bukan diagnosis.</string>

@@ -84,11 +84,9 @@ fun FlaresScreen(journal: Journal, onEdit: (Long) -> Unit, onOpenSummary: () -> 
             if (journal.flares.isEmpty()) Hint(R.string.flares_empty)
             journal.flares.forEach { flare -> FlareRow(flare, onClick = { onEdit(flare.id) }) }
         }
-        Panel {
-            Title(R.string.pattern_title)
-            if (pattern == null) {
-                Hint(R.string.pattern_none)
-            } else {
+        if (pattern != null) {
+            Panel {
+                Title(R.string.pattern_title)
                 Fact(R.string.pattern_before, stringResource(R.string.litres, litres(pattern.beforeMl)))
                 Fact(R.string.pattern_other, stringResource(R.string.litres, litres(pattern.otherMl)))
                 Hint(R.string.pattern_note)

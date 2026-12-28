@@ -80,4 +80,54 @@ class ReminderScheduleTest {
         val beforeJump = ZonedDateTime.of(2027, 3, 13, 21, 0, 0, 0, ZoneId.of("America/New_York"))
         assertEquals(5, schedule().nextSlot(beforeJump).hour)
     }
+
+    private fun fasting(iftar: Int = 18, bed: Int = 22, sahur: Int = 3, imsak: Int = 4) = ReminderSettings(
+        fasting = true,
+        intervalMinutes = 180,
+        fastingHours = FastingHours(
+            LocalTime.of(iftar, 0),
+            LocalTime.of(bed, 0),
+            LocalTime.of(sahur, 0),
+            LocalTime.of(imsak, 0)
+        )
+    )
+
+    @Test
+    fun `fasting reminds from iftar to bed and from sahur to imsak`() {
+        val settings = fasting()
+        val schedule = ReminderSchedule(settings)
+        assertEquals(
+            listOf("03:00", "03:30", "18:00", "19:00", "20:00", "21:00"),
+            schedule.slotsOfDay().map { it.toLocalTime().toString() }
+        )
+        assertEquals(6, settings.slotsPerDay)
+        assertTrue(settings.portionMl * settings.slotsPerDay >= settings.dailyTargetMl)
+        assertEquals(
+            listOf(false, true, true, false, false, true),
+            listOf(21, 22, 2, 3, 18, 12).map { schedule.isQuiet(LocalTime.of(it, 0)) }
+        )
+        assertTrue(schedule.isQuiet(LocalTime.of(4, 0)))
+        assertEquals(180, settings.fitted().intervalMinutes)
+    }
+
+    @Test
+    fun `odd fasting hours never remind during the day`() {
+        listOf(
+            fasting(bed = 1),
+            fasting(sahur = 5, imsak = 4),
+            fasting(bed = 18),
+            fasting(bed = 3, sahur = 3),
+            fasting(sahur = 4)
+        ).forEach { settings ->
+            val hours = ReminderSchedule(settings).slotsOfDay().map { it.hour }
+            assertTrue("$settings", hours.isNotEmpty() && hours.none { it in 4..17 })
+        }
+        assertEquals(3, ReminderSchedule(fasting(imsak = 16)).slotsOfDay().count { it.hour < 18 })
+    }
+
+    @Test
+    fun `a late bedtime while fasting ends the day at that bedtime`() {
+        assertEquals(at(4, 1), ReminderSchedule(fasting(bed = 1)).dayStart(at(5, 0, 30)))
+        assertEquals(at(5, 0), ReminderSchedule(fasting()).dayStart(at(5, 3)))
+    }
 }
