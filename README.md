@@ -18,7 +18,7 @@ The app is made for two people who remind each other, and works just as well alo
 - **A reminder that stays:** it covers whatever app is open and lights up a locked screen. It repeats after 10 and 20 minutes, then counts as missed. "Later" waits 10 minutes.
 - **As loud as you like:** sound and vibration have separate switches, the sound can be a meow or a recording of your own, and a notification can replace the full screen. Sleeping hours stay quiet, one tap keeps the next one to three hours silent, a volume button silences a ring, and a phone call sends the animal away.
 - **Realistic portions:** a daily target is split over a rhythm of 1, 1.5, 2, 3 or 4 hours, at most 350 ml at a time. Rhythms that would need more are blocked.
-- **Fasting mode:** reminders move to the time between iftar and imsak, with a pause for sleep.
+- **Fasting mode:** reminders move to the time between iftar and imsak, with a pause for sleep. Pick your city in Indonesia and iftar and imsak follow the official timetable every day, also offline.
 - **Quick logging** from the reminder, the app, or a home screen widget.
 - **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture at the time of day you like (Android 10 or newer).
 - **Follows the day:** the home scene, the garden and the reminder turn from morning to night, with stars and glowing garden lamps.
@@ -30,7 +30,7 @@ The app is made for two people who remind each other, and works just as well alo
 
 ## Privacy
 
-There are no accounts, ads or analytics. Without a server, everything stays on the phone.
+There are no accounts, ads or analytics. Without a server, everything stays on the phone, except the city you may pick for the fasting times.
 
 | Data | Alone | Two phones connected |
 |---|---|---|
@@ -40,6 +40,9 @@ There are no accounts, ads or analytics. Without a server, everything stays on t
 | Drink history | On the phone | On the phone |
 | Symptom diary | On the phone | On the phone |
 | Your own reminder sound | On the phone | On the phone |
+| City for the fasting times | Asked from [myQuran](https://api.myquran.com) | Asked from [myQuran](https://api.myquran.com) |
+
+The city list is part of the app and location is never used. Only after you pick a city does the app download its timetable, which the Ministry of Religious Affairs publishes and myQuran serves. That request contains the city and the month.
 
 With Firebase, Google sees when a phone is woken, but not why.
 
