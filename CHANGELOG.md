@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-28
+
+### Added
+
+- Weather, off until you choose a city: when it rains there, it rains on the home scene and in the garden, and hot hours come with a nudge to drink. The daily target never changes with it
+
 ## [0.14.0] - 2026-12-28
 
 ### Added
