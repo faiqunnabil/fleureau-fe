@@ -4,6 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-28
+
+### Added
+
+- Iftar and imsak follow the official timetable of a city in Indonesia. The times are stored on the phone for at least two weeks ahead, and sahur keeps its distance to imsak
+- A card on the home screen that offers fasting mode around the start of Ramadan, and one that offers to turn it off afterwards
+
 ## [0.12.0] - 2026-12-28
 
 ### Added
