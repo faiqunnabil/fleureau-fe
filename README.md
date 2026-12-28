@@ -22,6 +22,7 @@ The app is made for two people who remind each other, and works just as well alo
 - **Quick logging** from the reminder, the app, or a home screen widget, which also shows the other person's day.
 - **A garden that grows:** reached targets and points buy 15 flowers and 32 other things for three lands. Every month starts a new garden, and any month can be saved as a picture at the time of day you like (Android 10 or newer).
 - **Follows the day:** the home scene, the garden and the reminder turn from morning to night, with stars and glowing garden lamps.
+- **Weather, if you like:** when it rains in your city, it rains in the garden too. A hot hour comes with a nudge to drink, but never changes your target.
 - **History:** charts per day, week and month, and the reminders that are missed most.
 - **Animals:** 10 cat and 6 hamster breeds, 75 looks in total.
 - **Two phones, one garden:** see each other's day, plant together, and poke each other at most every 30 minutes. This needs [your own server](#connect-two-phones).
@@ -30,7 +31,7 @@ The app is made for two people who remind each other, and works just as well alo
 
 ## Privacy
 
-There are no accounts, ads or analytics. Without a server, everything stays on the phone, except the city you may pick for the fasting times.
+There are no accounts, ads or analytics. Without a server, everything stays on the phone, except the city you may pick for the fasting times or the weather.
 
 | Data | Alone | Two phones connected |
 |---|---|---|
@@ -41,8 +42,9 @@ There are no accounts, ads or analytics. Without a server, everything stays on t
 | Symptom diary | On the phone | On the phone |
 | Your own reminder sound | On the phone | On the phone |
 | City for the fasting times | Asked from [myQuran](https://api.myquran.com) | Asked from [myQuran](https://api.myquran.com) |
+| City for the weather | Its position asked from [Open-Meteo](https://open-meteo.com) | Its position asked from [Open-Meteo](https://open-meteo.com) |
 
-The city list is part of the app and location is never used. Only after you pick a city does the app download its timetable, which the Ministry of Religious Affairs publishes and myQuran serves. That request contains the city and the month.
+The city list is part of the app and location is never used. Only after you pick a city does the app download its timetable, which the Ministry of Religious Affairs publishes and myQuran serves. That request contains the city and the month. For the weather, the app sends the coordinates of the city you picked, not yours, and only while it is open.
 
 With Firebase, Google sees when a phone is woken, but not why.
 
@@ -87,6 +89,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 | `reminder/ReminderCoordinator` | Runs one event at a time and stores the result |
 | `progress/` | Points, streak, missed times and patterns, all derived from the log |
 | `fasting/` | Cities, their official timetable kept for offline use, and the offer around Ramadan |
+| `weather/` | The forecast for the chosen city, kept for the hours without a connection |
 | `garden/` | What can be planted, what it costs, the lands, and undo |
 | `couple/` | Pairing and sync. The phone stays the source of truth and works offline |
 | `data/` | Settings in DataStore, everything else in Room |
@@ -109,6 +112,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
+- Weather: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0), free for apps without ads or subscriptions. City positions: [Wikidata](https://www.wikidata.org) (CC0 1.0)
 - Sounds: water drops made from ["water drop 1" by beskhu](https://freesound.org/people/beskhu/sounds/273870/) (CC0 1.0), meow made from ["Cat Meow3" by steffcaffrey](https://freesound.org/people/steffcaffrey/sounds/262314/) (CC0 1.0). The bell and the music box are synthesized for this project and under its MIT License
 - Fonts: [Grandstander](licenses/Grandstander-OFL.txt) and [Albert Sans](licenses/AlbertSans-OFL.txt) (SIL OFL 1.1)
 - Illustrations: drawn for this project, see below
