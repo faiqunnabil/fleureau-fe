@@ -49,6 +49,9 @@ class CoupleSync(
         exchangeAll()
     }
 
+    /** The partner hears it with the next exchange. */
+    suspend fun rename(name: String) = store.update { it.copy(name = name) }
+
     suspend fun sync(): CoupleResult = guarded { exchangeAll() }
 
     suspend fun poke(): CoupleResult = guarded {

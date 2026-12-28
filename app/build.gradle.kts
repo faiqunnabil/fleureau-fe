@@ -32,8 +32,8 @@ android {
         applicationId = "io.github.faiqunnabil.fleureau"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "0.17.1"
+        versionCode = 21
+        versionName = "0.18.0"
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
         listOf("project", "app", "key", "sender").forEach {
             val value = serverProperties.getProperty("firebase.$it", "")

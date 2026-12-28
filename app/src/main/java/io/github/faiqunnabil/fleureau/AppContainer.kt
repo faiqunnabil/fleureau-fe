@@ -138,7 +138,12 @@ class AppContainer(context: Context) {
     }
 
     /** Changes whenever the partner should hear something new. */
-    val unsent: Flow<Any> = combine(ownDay, database.garden().changes(), ::Pair).distinctUntilChanged()
+    val unsent: Flow<Any> = combine(
+        ownDay,
+        database.garden().changes(),
+        couple?.couple?.map { it.name } ?: flowOf(""),
+        ::Triple
+    ).distinctUntilChanged()
     val flares = database.flares()
 
     val widget: Flow<WidgetState> = combine(today, couple?.couple ?: flowOf(null)) { today, couple ->

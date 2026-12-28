@@ -180,6 +180,17 @@ class CoupleSyncTest {
     }
 
     @Test
+    fun `a new nickname reaches the partner and keeps the pairing`() = runBlocking {
+        pair()
+        sync.rename("Nana")
+        answer = { _, _ -> reply() }
+        sync.sync()
+        assertEquals("Nana", calls.single().second!!.getJSONObject("status").getString("name"))
+        assertEquals(7L, store.couple.first().id)
+        assertEquals("Nana", store.couple.first().name)
+    }
+
+    @Test
     fun `without internet changes wait`() = runBlocking {
         pair()
         garden.change("2027-01", 3, Plot("2027-01", 3, "IRIS", 1))
