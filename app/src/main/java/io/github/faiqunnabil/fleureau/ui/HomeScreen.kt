@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -119,9 +117,7 @@ fun HomeScreen(
                 OutlinedButton(onClick = onOpenAnimals, contentPadding = PaddingValues(horizontal = 16.dp)) {
                     Text(stringResource(R.string.home_change_animals))
                 }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings))
-                }
+                SettingsButton(onOpenSettings)
             }
             Scene(pets, weather?.look ?: Sky.CLEAR, onOpenAnimals)
             val city = today.settings.weatherCity

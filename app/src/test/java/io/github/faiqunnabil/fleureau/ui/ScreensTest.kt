@@ -539,6 +539,42 @@ class ScreensTest {
     }
 
     @Test
+    fun `every other tab opens the settings too`() {
+        val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()))
+        var tab by mutableIntStateOf(0)
+        var opened = 0
+        val open: () -> Unit = { opened++ }
+        compose.setContent {
+            FleureauTheme {
+                when (tab) {
+                    0 -> GardenScreen(journal, emptyList(), null, { _, _ -> }, {}, null, onOpenSettings = open)
+
+                    1 -> HistoryScreen(journal, 2_000, true, onOpenSettings = open)
+
+                    2 -> FlaresScreen(journal, {}, {}, onOpenSettings = open)
+
+                    else -> CoupleScreen(
+                        Couple(id = 1),
+                        CoupleTask(),
+                        Animal(Breed.BENGAL),
+                        {},
+                        { _, _ -> },
+                        {},
+                        {},
+                        {},
+                        onOpenSettings = open
+                    )
+                }
+            }
+        }
+        repeat(4) {
+            tab = it
+            compose.onNodeWithContentDescription("Pengaturan").assertIsDisplayed().performClick()
+            assertEquals(it + 1, opened)
+        }
+    }
+
+    @Test
     fun `the opening waits for the app and then leaves`() {
         var ready by mutableStateOf(false)
         compose.setContent { FleureauTheme { Opening(ready) } }

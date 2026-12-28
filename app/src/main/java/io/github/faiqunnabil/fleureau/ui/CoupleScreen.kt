@@ -38,7 +38,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -79,7 +78,8 @@ fun CoupleScreen(
     onPoke: () -> Unit,
     onLeave: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {}
 ) {
     Column(
         modifier.scrollingPage(),
@@ -87,11 +87,7 @@ fun CoupleScreen(
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (couple.paired) {
-                Text(
-                    stringResource(R.string.couple_tab),
-                    Modifier.padding(start = 8.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineMedium
-                )
+                TabBar(R.string.couple_tab, onOpenSettings)
                 task.problem?.let { Problem(it) }
                 PartnerPanel(couple, partnerAnimal, task.busy, onPoke)
                 Leave(task.busy, onLeave)
