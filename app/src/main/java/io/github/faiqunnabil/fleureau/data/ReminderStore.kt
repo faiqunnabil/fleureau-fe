@@ -1,6 +1,7 @@
 package io.github.faiqunnabil.fleureau.data
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -18,6 +19,9 @@ import io.github.faiqunnabil.fleureau.reminder.Pending
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
+import io.github.faiqunnabil.fleureau.weather.Forecast
+import io.github.faiqunnabil.fleureau.weather.readHours
+import io.github.faiqunnabil.fleureau.weather.write
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -57,14 +61,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             stored[SAHUR] = settings.fastingHours.sahur.toMinutes()
             stored[IMSAK] = settings.fastingHours.imsak.toMinutes()
             settings.hiddenOffer?.let { stored[HIDDEN_OFFER] = it }
-            val city = settings.city
-            if (city == null) {
-                stored.remove(CITY_ID)
-                stored.remove(CITY_NAME)
-            } else {
-                stored[CITY_ID] = city.id
-                stored[CITY_NAME] = city.name
-            }
+            stored.save(settings.city, CITY_ID, CITY_NAME)
+            stored.save(settings.weatherCity, WEATHER_CITY_ID, WEATHER_CITY_NAME)
             val hushedUntil = settings.hushedUntil
             if (hushedUntil == null) {
                 stored.remove(HUSHED_UNTIL)
@@ -73,6 +71,30 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             }
         }
     }
+
+    private fun MutablePreferences.save(city: City?, id: Preferences.Key<String>, name: Preferences.Key<String>) {
+        if (city == null) {
+            remove(id)
+            remove(name)
+        } else {
+            this[id] = city.id
+            this[name] = city.name
+        }
+    }
+
+    suspend fun saveForecast(forecast: Forecast) {
+        preferences.edit { stored ->
+            stored[FORECAST_CITY] = forecast.cityId
+            stored[FORECAST_AT] = forecast.readAt.toEpochMilli()
+            stored[FORECAST] = forecast.hours.write()
+        }
+    }
+
+    val forecast: Flow<Forecast?> = preferences.data.map { stored ->
+        stored[FORECAST_CITY]?.let {
+            Forecast(it, Instant.ofEpochMilli(stored[FORECAST_AT] ?: 0), readHours(stored[FORECAST]))
+        }
+    }.distinctUntilChanged()
 
     suspend fun saveTimetable(city: City, times: Timetable) {
         preferences.edit { stored ->
@@ -153,6 +175,7 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
                 imsak = stored[IMSAK]?.toTime() ?: default.fastingHours.imsak
             ),
             city = stored[CITY_ID]?.let { City(it, stored[CITY_NAME].orEmpty()) },
+            weatherCity = stored[WEATHER_CITY_ID]?.let { City(it, stored[WEATHER_CITY_NAME].orEmpty()) },
             hiddenOffer = stored[HIDDEN_OFFER],
             hushedUntil = stored[HUSHED_UNTIL]?.let(Instant::ofEpochMilli)
         ).fitted()
@@ -192,6 +215,11 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val IMSAK = intPreferencesKey("imsak_minute")
         val CITY_ID = stringPreferencesKey("city_id")
         val CITY_NAME = stringPreferencesKey("city_name")
+        val WEATHER_CITY_ID = stringPreferencesKey("weather_city_id")
+        val WEATHER_CITY_NAME = stringPreferencesKey("weather_city_name")
+        val FORECAST_CITY = stringPreferencesKey("forecast_city")
+        val FORECAST_AT = longPreferencesKey("forecast_at")
+        val FORECAST = stringPreferencesKey("forecast")
         val TIMETABLE_CITY = stringPreferencesKey("timetable_city")
         val TIMETABLE = stringPreferencesKey("timetable")
         val HIDDEN_OFFER = stringPreferencesKey("hidden_offer")

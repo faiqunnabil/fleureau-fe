@@ -92,7 +92,8 @@ fun GardenScreen(
     onChange: (Int, GardenItem?) -> Unit,
     onUndo: () -> Unit,
     onSavePicture: ((GardenCard, DayTime) -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    rains: Boolean = false
 ) {
     val thisMonth = YearMonth.from(journal.progress.today)
     val months = remember(journal.plots, thisMonth) {
@@ -138,6 +139,7 @@ fun GardenScreen(
                 pets = pets,
                 editable = editable,
                 missing = missing,
+                rains = rains && editable,
                 onTap = { onChange(it, picked.takeUnless { removing }) },
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 12.dp)
                     .widthIn(max = height * (Land.WIDTH / Land.HEIGHT)).aspectRatio(Land.WIDTH / Land.HEIGHT)
@@ -300,6 +302,7 @@ private fun GardenView(
     pets: List<Pet>,
     editable: Boolean,
     missing: Int,
+    rains: Boolean,
     onTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -328,6 +331,7 @@ private fun GardenView(
             shown?.let { Image(it.second, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
         }
         if (open) {
+            if (rains) Rain(Modifier.fillMaxSize())
             val items = plots.associate { it.cell to it.gardenItem }
             land.places.forEach { PlotSpot(it, items[it.cell], editable, unit, onTap) }
         } else {

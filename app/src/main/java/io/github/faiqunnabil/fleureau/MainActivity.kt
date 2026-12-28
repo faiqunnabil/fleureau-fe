@@ -110,6 +110,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.stayInTouch() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.watchWeather() } }
     }
 
     override fun onResume() {
@@ -174,6 +175,7 @@ class MainActivity : ComponentActivity() {
         var toFasting by rememberSaveable { mutableStateOf(false) }
         val coupleTask by viewModel.coupleTask.collectAsStateWithLifecycle()
         val settings = state.today.settings
+        val weather by viewModel.weather.collectAsStateWithLifecycle()
         val couple = state.couple
         val pets = if (couple?.paired == true) {
             val partner = couple.partner?.name ?: stringResource(R.string.partner_unnamed)
@@ -214,7 +216,8 @@ class MainActivity : ComponentActivity() {
                         toFasting = true
                         onOpen(Page.SETTINGS)
                     }
-                }
+                },
+                weather = weather
             )
 
             Page.GARDEN -> GardenScreen(
@@ -223,7 +226,8 @@ class MainActivity : ComponentActivity() {
                 lastChange = viewModel.lastChange.collectAsStateWithLifecycle().value,
                 onChange = viewModel::changeGarden,
                 onUndo = viewModel::undoGarden,
-                onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null
+                onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null,
+                rains = weather?.rains == true
             )
 
             Page.HISTORY -> HistoryScreen(
@@ -272,7 +276,8 @@ class MainActivity : ComponentActivity() {
                 onChooseCity = viewModel::chooseCity,
                 timesOutdated = viewModel.knownDays.collectAsStateWithLifecycle().value
                     ?.let { LocalDate.now() !in it } == true,
-                startAtFasting = toFasting
+                startAtFasting = toFasting,
+                weatherKnown = weather != null
             )
 
             Page.ANIMALS -> AnimalScreen(

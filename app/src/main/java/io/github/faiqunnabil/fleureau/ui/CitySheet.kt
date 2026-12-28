@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,20 +34,15 @@ import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.fasting.City
 import io.github.faiqunnabil.fleureau.fasting.matching
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import io.github.faiqunnabil.fleureau.fasting.readCities
 
-/** Finds a city by name. Null stands for times set by hand. */
+/** Finds a city by name. [none] is the choice of doing without one. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CitySheet(onPick: (City?) -> Unit, onDismiss: () -> Unit) {
+internal fun CitySheet(onPick: (City?) -> Unit, onDismiss: () -> Unit, @StringRes none: Int? = null) {
     val context = LocalContext.current
     val cities by produceState(emptyList<City>()) {
-        value = withContext(Dispatchers.IO) {
-            context.assets.open("cities.tsv").bufferedReader().useLines { lines ->
-                lines.map { line -> line.split('\t').let { City(it[0], it[1]) } }.toList()
-            }
-        }
+        value = context.readCities()
     }
     var query by rememberSaveable { mutableStateOf("") }
     val found = remember(cities, query) { cities.matching(query) }
@@ -66,7 +62,7 @@ internal fun CitySheet(onPick: (City?) -> Unit, onDismiss: () -> Unit) {
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false)
             )
             LazyColumn(Modifier.weight(1f, fill = false).height(400.dp)) {
-                if (query.isBlank()) item { CityRow(stringResource(R.string.city_none)) { onPick(null) } }
+                if (query.isBlank() && none != null) item { CityRow(stringResource(none)) { onPick(null) } }
                 items(found, key = { it.id }) { city -> CityRow(city.name) { onPick(city) } }
                 if (cities.isNotEmpty() && found.isEmpty()) item { Hint(R.string.city_unknown) }
             }

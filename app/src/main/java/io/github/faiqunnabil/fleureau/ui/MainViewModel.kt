@@ -16,6 +16,7 @@ import io.github.faiqunnabil.fleureau.garden.GardenChange
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
+import io.github.faiqunnabil.fleureau.weather.Weather
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
@@ -160,6 +162,31 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     /** The days with known times for the chosen city, or null without one. */
     val knownDays: StateFlow<Set<LocalDate>?> =
         container.store.knownDays.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** This hour's weather in the chosen city, or null while it is not known. */
+    val weather: StateFlow<Weather?> = combine(
+        container.store.settings.map { it.weatherCity?.id },
+        container.store.forecast,
+        minutes()
+    ) { cityId, forecast, _ -> forecast?.takeIf { it.cityId == cityId }?.at(Instant.now()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun minutes() = flow {
+        while (true) {
+            emit(Unit)
+            delay(60_000)
+        }
+    }
+
+    /** Looks for new weather while the app is on screen, and at once when another city is chosen. */
+    suspend fun watchWeather() {
+        container.store.settings.map { it.weatherCity }.distinctUntilChanged().collectLatest { city ->
+            while (city != null) {
+                container.weatherStation.refresh()
+                delay(120_000)
+            }
+        }
+    }
 
     fun forgetCityProblem() = _cityTask.update { if (it == CityTask.FAILED) CityTask.IDLE else it }
 

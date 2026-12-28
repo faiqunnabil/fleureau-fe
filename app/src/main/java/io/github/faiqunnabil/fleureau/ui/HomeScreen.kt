@@ -61,6 +61,7 @@ import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.fasting.FastingOffer
 import io.github.faiqunnabil.fleureau.reminder.Allowance
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.weather.Weather
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.Instant
@@ -94,7 +95,8 @@ fun HomeScreen(
     onHush: (Int?) -> Unit,
     modifier: Modifier = Modifier,
     fastingOffer: FastingOffer? = null,
-    onAnswerOffer: (Boolean) -> Unit = {}
+    onAnswerOffer: (Boolean) -> Unit = {},
+    weather: Weather? = null
 ) {
     Column(
         modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
@@ -113,7 +115,9 @@ fun HomeScreen(
                     Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings))
                 }
             }
-            Scene(pets, onOpenAnimals)
+            Scene(pets, weather?.rains == true, onOpenAnimals)
+            val city = today.settings.weatherCity
+            if (weather != null && city != null) WeatherLine(city.name, weather, today.settings.fasting)
             Progress(today)
             if (couple?.paired == true) PartnerLine(couple.partner, onOpenCouple)
             if (permissionsMissing) SetupBanner(onOpenSetup)
@@ -127,7 +131,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Scene(pets: List<Pet>, onOpenAnimals: () -> Unit) {
+private fun Scene(pets: List<Pet>, rains: Boolean, onOpenAnimals: () -> Unit) {
     val names = pets.mapNotNull { it.name }
     val dayTime by currentDayTime()
     val description = if (names.size == 2) {
@@ -164,6 +168,7 @@ private fun Scene(pets: List<Pet>, onOpenAnimals: () -> Unit) {
             Modifier.fillMaxSize(),
             colorFilter = ColorFilter.lighting(dayTime.light, Color.Black)
         )
+        if (rains) Rain(Modifier.fillMaxSize())
     }
 }
 

@@ -1,11 +1,14 @@
 package io.github.faiqunnabil.fleureau.ui
 
 import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,6 +17,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import io.github.faiqunnabil.fleureau.Journal
@@ -36,11 +40,14 @@ import io.github.faiqunnabil.fleureau.progress.Progress
 import io.github.faiqunnabil.fleureau.reminder.ReminderAction
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
+import io.github.faiqunnabil.fleureau.weather.Sky
+import io.github.faiqunnabil.fleureau.weather.Weather
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -474,6 +481,53 @@ class ScreensTest {
         assertEquals(listOf(2, null), asked)
         today = today.copy(settings = ReminderSettings(sound = false, vibration = false))
         compose.onNodeWithText("Diam dulu").assertDoesNotExist()
+    }
+
+    @Test
+    fun `weather asks for a city once`() {
+        var settings by mutableStateOf(ReminderSettings())
+        compose.setContent {
+            FleureauTheme { SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, null, false, {}, {}, {}) }
+        }
+        compose.onNodeWithText("Lainnya").performClick()
+        compose.onNodeWithText("Cuaca").performClick()
+        compose.onNodeWithText("Atur jam sendiri").assertDoesNotExist()
+        compose.onNodeWithText("Cari kota atau kabupaten").performTextInput("kota malang")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Kota Malang").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Kota Malang").performClick()
+        assertEquals("Kota Malang", settings.weatherCity?.name)
+        assertNull(settings.city)
+        compose.onNodeWithText("Cuaca").performClick()
+        assertNull(settings.weatherCity)
+        settings = settings.copy(city = City("1", "Kab. Malang"))
+        compose.onNodeWithText("Cuaca").performClick()
+        assertEquals("Kab. Malang", settings.weatherCity?.name)
+        compose.onNodeWithText("Nunggu kabar cuaca", substring = true).assertExists()
+    }
+
+    @Test
+    fun `the weather source can be opened`() {
+        val opened = mutableListOf<String>()
+        val browser = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        compose.setContent { CompositionLocalProvider(LocalUriHandler provides browser) { WeatherSource() } }
+        compose.onNodeWithText("Open-Meteo.com", substring = true).performFirstLinkClick()
+        assertEquals(listOf("https://open-meteo.com"), opened)
+    }
+
+    @Test
+    fun `heat comes with a nudge`() {
+        var weather by mutableStateOf(Weather(33, Sky.CLEAR))
+        var fasting by mutableStateOf(false)
+        compose.setContent { FleureauTheme { WeatherLine("Kota Malang", weather, fasting) } }
+        compose.onNodeWithText("Kota Malang 33°, panas. Jangan lupa minum ya.").assertExists()
+        fasting = true
+        compose.onNodeWithText("Kota Malang 33°, cerah").assertExists()
+        weather = Weather(27, Sky.STORM)
+        compose.onNodeWithText("Kota Malang 27°, hujan petir").assertExists()
     }
 
     @Test
