@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-28
+
+### Added
+
+- A removed drink can be brought back for a few seconds
+
+### Changed
+
+- The list of today's drinks shows the latest three. The rest opens by part of the day, each with its total
+
 ## [0.15.0] - 2026-12-28
 
 ### Added
