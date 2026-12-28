@@ -68,6 +68,7 @@ import io.github.faiqunnabil.fleureau.ui.SettingsScreen
 import io.github.faiqunnabil.fleureau.ui.SetupScreen
 import io.github.faiqunnabil.fleureau.ui.SummaryScreen
 import io.github.faiqunnabil.fleureau.ui.paint
+import io.github.faiqunnabil.fleureau.weather.Sky
 import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
 import java.io.IOException
 import java.time.Instant
@@ -227,7 +228,7 @@ class MainActivity : ComponentActivity() {
                 onChange = viewModel::changeGarden,
                 onUndo = viewModel::undoGarden,
                 onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null,
-                rains = weather?.rains == true
+                sky = weather?.look ?: Sky.CLEAR
             )
 
             Page.HISTORY -> HistoryScreen(
@@ -319,11 +320,11 @@ class MainActivity : ComponentActivity() {
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun savePicture(card: GardenCard, dayTime: DayTime) {
+    private fun savePicture(card: GardenCard, dayTime: DayTime, sky: Sky) {
         if (savingPicture?.isActive == true) return
         savingPicture = lifecycleScope.launch {
             try {
-                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity, dayTime) }
+                val picture = withContext(Dispatchers.Default) { card.paint(this@MainActivity, dayTime, sky) }
                 val uri =
                     withContext(Dispatchers.IO) {
                         saveToGallery(picture, "Fleureau ${card.month} ${Instant.now().epochSecond}")

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private val fresh = Duration.ofHours(3)
+private val fresh = Duration.ofHours(1)
 
 /** Keeps the forecast for the chosen city. An old one stays until there is a new one. */
 class WeatherStation(

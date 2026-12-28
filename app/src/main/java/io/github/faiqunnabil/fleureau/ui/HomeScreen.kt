@@ -1,6 +1,7 @@
 package io.github.faiqunnabil.fleureau.ui
 
 import android.content.res.Resources
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -61,6 +64,7 @@ import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.fasting.FastingOffer
 import io.github.faiqunnabil.fleureau.reminder.Allowance
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
+import io.github.faiqunnabil.fleureau.weather.Sky
 import io.github.faiqunnabil.fleureau.weather.Weather
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -115,7 +119,7 @@ fun HomeScreen(
                     Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings))
                 }
             }
-            Scene(pets, weather?.rains == true, onOpenAnimals)
+            Scene(pets, weather?.look ?: Sky.CLEAR, onOpenAnimals)
             val city = today.settings.weatherCity
             if (weather != null && city != null) WeatherLine(city.name, weather, today.settings.fasting)
             Progress(today)
@@ -131,7 +135,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Scene(pets: List<Pet>, rains: Boolean, onOpenAnimals: () -> Unit) {
+private fun Scene(pets: List<Pet>, sky: Sky, onOpenAnimals: () -> Unit) {
     val names = pets.mapNotNull { it.name }
     val dayTime by currentDayTime()
     val description = if (names.size == 2) {
@@ -147,6 +151,9 @@ private fun Scene(pets: List<Pet>, rains: Boolean, onOpenAnimals: () -> Unit) {
         val unit = maxWidth / SCENE_WIDTH
         val places = if (pets.size == 1) listOf(96) else listOf(20, 172)
         Image(painterResource(dayTime.homeBack), null, Modifier.fillMaxSize())
+        Canvas(Modifier.fillMaxSize().drawnOnce()) {
+            drawIntoCanvas { it.nativeCanvas.drawSky(sky, dayTime, size.width) }
+        }
         pets.zip(places).forEach { (pet, left) ->
             AnimalImage(
                 pet.animal,
@@ -168,7 +175,10 @@ private fun Scene(pets: List<Pet>, rains: Boolean, onOpenAnimals: () -> Unit) {
             Modifier.fillMaxSize(),
             colorFilter = ColorFilter.lighting(dayTime.light, Color.Black)
         )
-        if (rains) Rain(Modifier.fillMaxSize())
+        Canvas(Modifier.fillMaxSize().drawnOnce()) {
+            drawIntoCanvas { it.nativeCanvas.drawAir(sky, dayTime, size.width, size.height) }
+        }
+        if (sky.falls) Rain(sky, Modifier.fillMaxSize())
     }
 }
 

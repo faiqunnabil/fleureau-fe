@@ -55,8 +55,12 @@ class WeatherTest {
         assertFalse(Weather(31, Sky.CLEAR).hot)
         assertFalse(Weather(33, Sky.of(61)).hot)
         assertEquals(
-            listOf(Sky.CLEAR, Sky.CLOUDY, Sky.CLOUDY, Sky.FOG, Sky.RAIN),
-            listOf(1, 3, 53, 45, 80).map(Sky::of)
+            listOf(Sky.HOT, Sky.HOT, Sky.OVERCAST, Sky.FOG),
+            listOf(Sky.CLEAR, Sky.CLOUDY, Sky.OVERCAST, Sky.FOG).map { Weather(33, it).look }
+        )
+        assertEquals(
+            listOf(Sky.CLEAR, Sky.CLOUDY, Sky.OVERCAST, Sky.OVERCAST, Sky.DRIZZLE, Sky.FOG, Sky.RAIN, Sky.RAIN),
+            listOf(1, 2, 3, 51, 53, 45, 61, 80).map(Sky::of)
         )
     }
 

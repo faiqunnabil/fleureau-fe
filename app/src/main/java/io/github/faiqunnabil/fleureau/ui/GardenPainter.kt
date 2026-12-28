@@ -24,6 +24,7 @@ import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.garden.Land
 import io.github.faiqunnabil.fleureau.garden.Place
 import io.github.faiqunnabil.fleureau.garden.gardenItem
+import io.github.faiqunnabil.fleureau.weather.Sky
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.floor
 import kotlin.math.sin
@@ -57,7 +58,14 @@ internal class GardenPainter(private val context: Context) {
         fontVariationSettings = "'wght' 600"
     }
 
-    fun paint(land: Land, plots: List<Plot>, pets: List<Pet>, showEmptyPlots: Boolean, dayTime: DayTime): Bitmap {
+    fun paint(
+        land: Land,
+        plots: List<Plot>,
+        pets: List<Pet>,
+        showEmptyPlots: Boolean,
+        dayTime: DayTime,
+        sky: Sky
+    ): Bitmap {
         val lit = Paint(smooth).apply { colorFilter = LightingColorFilter(dayTime.light.toArgb(), 0) }
         val petLit = Paint(smooth).apply { colorFilter = LightingColorFilter(dayTime.petLight.toArgb(), 0) }
         val bitmap = createBitmap(Land.WIDTH.toInt() * PIXELS_PER_UNIT, Land.HEIGHT.toInt() * PIXELS_PER_UNIT)
@@ -69,6 +77,7 @@ internal class GardenPainter(private val context: Context) {
             area(0f, 0f, Land.WIDTH, Land.HEIGHT),
             smooth
         )
+        canvas.drawSky(sky, dayTime, Land.WIDTH)
 
         val filled = plots.associateBy { it.cell }
         val layers = mutableListOf<Pair<Float, () -> Unit>>()
@@ -98,6 +107,7 @@ internal class GardenPainter(private val context: Context) {
             layers += PET_LINE to { canvas.drawBitmap(picture(pet.animal.asset(Pose.SITTING)), null, at, petLit) }
         }
         layers.sortedBy { it.first }.forEach { (_, draw) -> draw() }
+        canvas.drawAir(sky, dayTime, Land.WIDTH, Land.HEIGHT)
         pets.zip(centres).forEach { (pet, x) -> pet.name?.let { canvas.drawName(it, x) } }
         return bitmap
     }

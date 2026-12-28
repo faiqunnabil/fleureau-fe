@@ -303,23 +303,31 @@ class ScreensTest {
         val today = LocalDate.of(2027, 3, 7)
         val plots = listOf(Plot("2027-02", 0, "PINE", 1), Plot("2027-02", 7, "PINE", 1))
         val pets = listOf(Pet(Animal(Breed.BENGAL), "Ana"), Pet(Animal(Breed.SPHYNX), "Ben"))
-        val saved = mutableListOf<Pair<GardenCard, DayTime>>()
+        val saved = mutableListOf<Any>()
         compose.setContent {
             FleureauTheme {
-                GardenScreen(Journal(Progress(today, emptyMap()), plots), pets, null, { _, _ -> }, {}, { card, time ->
-                    saved += card to time
-                })
+                GardenScreen(Journal(Progress(today, emptyMap()), plots), pets, null, { _, _ ->
+                }, {}, { card, time, sky ->
+                    saved.add(listOf(card, time, sky))
+                }, sky = Sky.HOT)
             }
         }
         compose.onNodeWithText("Simpan & bagikan gambar").assertDoesNotExist()
         compose.onNodeWithText("Kebun Februari udah jadi", substring = true).performClick()
         compose.onNodeWithText("Simpan & bagikan gambar").performScrollTo().performClick()
         assertEquals(emptyList<Any>(), saved)
+        compose.onNodeWithText("Siang").performClick()
+        compose.onNodeWithText("Cuaca: panas").assertExists()
         compose.onNodeWithText("Malam").performClick()
+        compose.onNodeWithText("Cuaca: cerah").assertExists()
+        compose.onNodeWithContentDescription("Cuaca sebelumnya").performClick()
+        compose.onNodeWithText("Cuaca: hujan petir").assertExists()
+        compose.onNodeWithContentDescription("Cuaca berikutnya").performClick()
+        compose.onNodeWithContentDescription("Cuaca berikutnya").performClick()
         compose.onNodeWithText("Simpan & bagikan").performClick()
         compose.onNodeWithText("Mau suasana yang mana?").assertDoesNotExist()
         val card = GardenCard("Kebun Ana & Ben", "Februari 2027", plots, pets)
-        assertEquals(listOf(card to DayTime.NIGHT), saved)
+        assertEquals(listOf(listOf(card, DayTime.NIGHT, Sky.CLOUDY)), saved)
         assertEquals(listOf(Land.FIELD, Land.RIVERSIDE), card.lands)
     }
 
@@ -523,7 +531,7 @@ class ScreensTest {
         var weather by mutableStateOf(Weather(33, Sky.CLEAR))
         var fasting by mutableStateOf(false)
         compose.setContent { FleureauTheme { WeatherLine("Kota Malang", weather, fasting) } }
-        compose.onNodeWithText("Kota Malang 33°, panas. Jangan lupa minum ya.").assertExists()
+        compose.onNodeWithText("Kota Malang 33°, cerah. Lagi panas, jangan lupa minum ya.").assertExists()
         fasting = true
         compose.onNodeWithText("Kota Malang 33°, cerah").assertExists()
         weather = Weather(27, Sky.STORM)
