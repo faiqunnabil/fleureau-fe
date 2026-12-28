@@ -1,7 +1,12 @@
 package io.github.faiqunnabil.fleureau.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -116,6 +121,11 @@ fun FleureauTheme(content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
     }
 }
+
+/** Scrolls below the status bar instead of behind it. */
+@Composable
+internal fun Modifier.scrollingPage(): Modifier =
+    fillMaxSize().linen().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)
 
 /** Woven linen, the cloth everything is stitched on. */
 @Composable
