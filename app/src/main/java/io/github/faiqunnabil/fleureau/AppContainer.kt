@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -135,6 +136,10 @@ class AppContainer(context: Context) {
     /** Changes whenever the partner should hear something new. */
     val unsent: Flow<Any> = combine(ownDay, database.garden().changes(), ::Pair).distinctUntilChanged()
     val flares = database.flares()
+
+    val widget: Flow<WidgetState> = combine(today, couple?.couple ?: flowOf(null)) { today, couple ->
+        WidgetState(today, couple?.name.orEmpty(), couple?.partner)
+    }.distinctUntilChanged()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val journal: Flow<Journal> = combine(

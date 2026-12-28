@@ -26,8 +26,10 @@ class FleureauApplication : Application() {
         container.scope.launch {
             container.today.collectLatest {
                 container.alarms.scheduleNewDay(it.endsAt)
-                DrinkWidget().updateAll(this@FleureauApplication)
             }
+        }
+        container.scope.launch {
+            container.widget.collectLatest { DrinkWidget().updateAll(this@FleureauApplication) }
         }
         container.scope.launch {
             container.store.settings.map { it.fasting && it.city != null }.distinctUntilChanged().collect {

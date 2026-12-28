@@ -206,6 +206,7 @@
     </string-array>
 
     <string name="widget_description">Lihat progres dan catat minum dari layar utama.</string>
+    <string name="widget_no_news">Belum ada kabar</string>
     <string name="widget_next">Lagi jam %1$s</string>
     <string name="widget_pin">Pasang widget</string>
     <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
