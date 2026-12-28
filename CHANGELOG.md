@@ -9,6 +9,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Fixed
 
 - The title of the garden sat higher and was smaller than on the other tabs
+- An emoji at the end of a long nickname could be cut in half, and the limit of 20 characters was not shown
 - Long nicknames overlapped above the animals, filled the poke button with three lines and cut a name out of the garden title
 
 ## [0.17.0] - 2026-12-28

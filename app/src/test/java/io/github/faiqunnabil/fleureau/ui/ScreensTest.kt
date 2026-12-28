@@ -526,6 +526,24 @@ class ScreensTest {
     }
 
     @Test
+    fun `a long nickname stops at the limit without breaking an emoji`() {
+        compose.setContent {
+            FleureauTheme {
+                CoupleScreen(Couple(), CoupleTask(), Animal(Breed.BENGAL), {}, { _, _ -> }, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("Nama panggilanmu").performScrollTo().performTextInput("a".repeat(15))
+        compose.onNodeWithText("15/20").assertDoesNotExist()
+        compose.onNodeWithText("Nama panggilanmu").performTextInput("b".repeat(9))
+        compose.onNodeWithText("20/20").assertExists()
+
+        assertEquals("a".repeat(20), shortName("a".repeat(30)))
+        assertEquals("a".repeat(19), shortName("a".repeat(19) + "\uD83C\uDF38"))
+        assertEquals("a".repeat(18) + "\uD83C\uDF38", shortName("a".repeat(18) + "\uD83C\uDF38!"))
+        assertEquals("AnaBen", shortName("Ana\nBen"))
+    }
+
+    @Test
     fun `the couple tab shows the partner's day and pauses pokes`() {
         val now = Instant.now()
         val partner = Partner("Ben", "", 1_200, 2_000, 4, now, now.plusSeconds(3_600))
