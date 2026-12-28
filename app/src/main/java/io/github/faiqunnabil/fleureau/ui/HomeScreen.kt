@@ -58,6 +58,7 @@ import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Pose
 import io.github.faiqunnabil.fleureau.couple.Couple
 import io.github.faiqunnabil.fleureau.data.Drink
+import io.github.faiqunnabil.fleureau.fasting.FastingOffer
 import io.github.faiqunnabil.fleureau.reminder.Allowance
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import java.text.DecimalFormat
@@ -91,7 +92,9 @@ fun HomeScreen(
     onOpenCouple: () -> Unit,
     onHideInvite: () -> Unit,
     onHush: (Int?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fastingOffer: FastingOffer? = null,
+    onAnswerOffer: (Boolean) -> Unit = {}
 ) {
     Column(
         modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
@@ -115,6 +118,7 @@ fun HomeScreen(
             if (couple?.paired == true) PartnerLine(couple.partner, onOpenCouple)
             if (permissionsMissing) SetupBanner(onOpenSetup)
             LogButtons(today, onLog, onLogPortion)
+            fastingOffer?.let { FastingCard(it, onAnswerOffer) }
             if (showInvite) InviteCard(onOpenCouple, onHideInvite)
             NextReminder(today, onHush)
             DrinkList(today.drinks, onRemove)
@@ -287,6 +291,23 @@ private fun AmountDialog(largest: Int, onDismiss: () -> Unit, onSave: (Int) -> U
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.time_cancel)) }
         }
     )
+}
+
+@Composable
+private fun FastingCard(offer: FastingOffer, onAnswer: (Boolean) -> Unit) {
+    Panel(color = Thread.PaleLavender) {
+        Title(if (offer.start) R.string.offer_start else R.string.offer_end)
+        Text(
+            stringResource(if (offer.start) R.string.offer_start_hint else R.string.offer_end_hint),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { onAnswer(true) }, shape = MaterialTheme.shapes.medium) {
+                Text(stringResource(R.string.offer_yes))
+            }
+            TextButton(onClick = { onAnswer(false) }) { Text(stringResource(R.string.offer_no)) }
+        }
+    }
 }
 
 /** Silences the next reminders for a while, so that nobody has to remember to turn the sound back on. */

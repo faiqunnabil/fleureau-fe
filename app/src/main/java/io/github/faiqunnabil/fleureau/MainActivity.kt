@@ -44,6 +44,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.faiqunnabil.fleureau.fasting.fastingOffer
 import io.github.faiqunnabil.fleureau.platform.OwnTone
 import io.github.faiqunnabil.fleureau.platform.Permission
 import io.github.faiqunnabil.fleureau.platform.openBackgroundSettings
@@ -70,8 +71,10 @@ import io.github.faiqunnabil.fleureau.ui.paint
 import io.github.faiqunnabil.fleureau.widget.DrinkWidgetReceiver
 import java.io.IOException
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -113,7 +116,10 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         checkWidget()
         missing = Permission.missing(this)
-        container.scope.launch { container.coordinator.reconcile() }
+        container.scope.launch {
+            container.coordinator.reconcile()
+            if (container.store.settings.first().fasting) container.fastingCalendar.refresh()
+        }
     }
 
     @Composable
@@ -165,6 +171,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Content(page: Page, state: MainUiState, onOpen: (Page) -> Unit, onBack: () -> Unit) {
         var flareId by rememberSaveable { mutableLongStateOf(0) }
+        var toFasting by rememberSaveable { mutableStateOf(false) }
         val coupleTask by viewModel.coupleTask.collectAsStateWithLifecycle()
         val settings = state.today.settings
         val couple = state.couple
@@ -178,6 +185,7 @@ class MainActivity : ComponentActivity() {
             viewModel.forgetCoupleProblem()
             onOpen(Page.COUPLE)
         }
+        val offer = fastingOffer(LocalDate.now(), settings.fasting)?.takeIf { it.key != settings.hiddenOffer }
         when (page) {
             Page.HOME -> HomeScreen(
                 today = state.today,
@@ -190,13 +198,23 @@ class MainActivity : ComponentActivity() {
                 onRemove = viewModel::remove,
                 onOpenSettings = {
                     checkWidget()
+                    viewModel.forgetCityProblem()
+                    toFasting = false
                     onOpen(Page.SETTINGS)
                 },
                 onOpenAnimals = { onOpen(Page.ANIMALS) },
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onOpenCouple = openCouple,
                 onHideInvite = viewModel::hideInvite,
-                onHush = viewModel::hush
+                onHush = viewModel::hush,
+                fastingOffer = offer,
+                onAnswerOffer = { accepted ->
+                    offer?.let { viewModel.answer(it, accepted) }
+                    if (accepted && offer?.start == true) {
+                        toFasting = true
+                        onOpen(Page.SETTINGS)
+                    }
+                }
             )
 
             Page.GARDEN -> GardenScreen(
@@ -249,7 +267,12 @@ class MainActivity : ComponentActivity() {
                 widgetPinned = widgetPinned,
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onPinWidget = ::pinWidget,
-                onBack = onBack
+                onBack = onBack,
+                cityTask = viewModel.cityTask.collectAsStateWithLifecycle().value,
+                onChooseCity = viewModel::chooseCity,
+                timesOutdated = viewModel.knownDays.collectAsStateWithLifecycle().value
+                    ?.let { LocalDate.now() !in it } == true,
+                startAtFasting = toFasting
             )
 
             Page.ANIMALS -> AnimalScreen(

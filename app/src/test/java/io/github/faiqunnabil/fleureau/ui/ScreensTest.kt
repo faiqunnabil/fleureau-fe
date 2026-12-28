@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,6 +26,8 @@ import io.github.faiqunnabil.fleureau.couple.Partner
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.Flare
 import io.github.faiqunnabil.fleureau.data.Plot
+import io.github.faiqunnabil.fleureau.fasting.City
+import io.github.faiqunnabil.fleureau.fasting.FastingOffer
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.garden.Land
 import io.github.faiqunnabil.fleureau.platform.Permission
@@ -483,5 +486,60 @@ class ScreensTest {
         compose.onNodeWithText("Jam tidur").assertDoesNotExist()
         compose.onNodeWithText("Ingetin tiap berapa jam?").assertDoesNotExist()
         listOf("Buka", "Tidur", "Sahur", "Imsak").forEach { compose.onNodeWithText(it).assertExists() }
+    }
+
+    @Test
+    fun `a chosen city takes over iftar and imsak`() {
+        var settings by mutableStateOf(ReminderSettings(fasting = true))
+        val chosen = mutableListOf<City?>()
+        var outdated by mutableStateOf(false)
+        compose.setContent {
+            FleureauTheme {
+                SettingsScreen(settings, { settings = it(settings) }, {}, {}, {}, null, false, {}, {}, {
+                }, onChooseCity = chosen::add, timesOutdated = outdated)
+            }
+        }
+        compose.onNodeWithText("Atur jam sendiri").performScrollTo().performClick()
+        compose.onNodeWithText("Cari kota atau kabupaten").performTextInput("kota malang")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Kota Malang").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Kota Malang").performClick()
+        assertEquals(listOf("Kota Malang"), chosen.map { it?.name })
+        compose.onNodeWithText("Kamu di kota mana?").assertDoesNotExist()
+        settings = settings.copy(city = chosen.single())
+        compose.onNodeWithText("Buka").assertIsNotEnabled()
+        compose.onNodeWithText("Sahur").assertIsEnabled()
+        compose.onNodeWithText("Buka dan imsak ikut", substring = true).assertExists()
+        outdated = true
+        compose.onNodeWithText("masih pakai jam terakhir", substring = true).assertExists()
+    }
+
+    @Test
+    fun `the end of Ramadan can be answered on the home screen`() {
+        val answers = mutableListOf<Boolean>()
+        val today = Today(ReminderSettings(fasting = true), Instant.now(), emptyList(), Instant.now())
+        compose.setContent {
+            FleureauTheme {
+                HomeScreen(
+                    today, listOf(Pet(today.settings.animal)), null, false, false, {
+                    }, {
+                    }, {
+                    }, {
+                    }, {
+                    }, {
+                    }, {
+                    }, {
+                    }, {
+                    },
+                    fastingOffer = FastingOffer(
+                        false,
+                        "1448-end"
+                    ),
+                    onAnswerOffer = answers::add
+                )
+            }
+        }
+        compose.onNodeWithText("Iya, mau").performScrollTo().performClick()
+        compose.onNodeWithText("Nggak usah").performClick()
+        assertEquals(listOf(true, false), answers)
     }
 }

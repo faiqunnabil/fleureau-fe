@@ -10,12 +10,15 @@ import io.github.faiqunnabil.fleureau.couple.CoupleResult
 import io.github.faiqunnabil.fleureau.couple.CoupleSync
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.Flare
+import io.github.faiqunnabil.fleureau.fasting.City
+import io.github.faiqunnabil.fleureau.fasting.FastingOffer
 import io.github.faiqunnabil.fleureau.garden.GardenChange
 import io.github.faiqunnabil.fleureau.garden.GardenItem
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +44,9 @@ data class MainUiState(
 
 /** What the pairing screen is waiting for, or what went wrong last. */
 data class CoupleTask(val busy: Boolean = false, val problem: CoupleResult? = null)
+
+/** How the download of a city's times is going. */
+enum class CityTask { IDLE, BUSY, FAILED }
 
 class MainViewModel(private val container: AppContainer) : ViewModel() {
     /** Null until the stored settings are read. */
@@ -146,6 +152,34 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun chooseTone(tone: Tone, ownName: String? = null) {
         update { it.copy(tone = tone, ownTone = ownName ?: it.ownTone) }
         container.ringer.preview(tone)
+    }
+
+    private val _cityTask = MutableStateFlow(CityTask.IDLE)
+    val cityTask: StateFlow<CityTask> = _cityTask
+
+    /** The days with known times for the chosen city, or null without one. */
+    val knownDays: StateFlow<Set<LocalDate>?> =
+        container.store.knownDays.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun forgetCityProblem() = _cityTask.update { if (it == CityTask.FAILED) CityTask.IDLE else it }
+
+    /** Null goes back to times set by hand, starting from the current ones. */
+    fun chooseCity(city: City?) {
+        if (_cityTask.getAndUpdate { CityTask.BUSY } == CityTask.BUSY) return
+        container.scope.launch {
+            val done = if (city == null) {
+                container.coordinator.updateSettings { it.copy(city = null) }
+                true
+            } else {
+                container.fastingCalendar.choose(city)
+            }
+            _cityTask.value = if (done) CityTask.IDLE else CityTask.FAILED
+        }
+    }
+
+    /** Switches fasting mode as [offer] suggests, or leaves it. Either way the offer does not come back. */
+    fun answer(offer: FastingOffer, accepted: Boolean) = update {
+        it.copy(hiddenOffer = offer.key, fasting = if (accepted) offer.start else it.fasting)
     }
 
     fun hideInvite() {
