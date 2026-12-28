@@ -4,6 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-28
+
+### Changed
+
+- Every tab has the settings button at the top right, not only the home screen
+- The garden shows its month below the title
+
 ## [0.16.0] - 2026-12-28
 
 ### Added
