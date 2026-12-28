@@ -1,6 +1,8 @@
 package io.github.faiqunnabil.fleureau.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,7 +26,6 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -88,16 +90,8 @@ internal fun DrinkList(drinks: List<Drink>, onRemove: (Drink) -> Unit, onRestore
         val long = lines.size > LATEST + 1
         if (long && unfolded) {
             lines.groupBy { it.partOfDay }.forEach { (part, group) ->
-                Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(part),
-                        Modifier.weight(1f).alignByBaseline().semantics { heading() },
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    val total = group.filter { it in kept }.sumOf { it.ml }
-                    SmallText(stringResource(R.string.millilitres, total), Modifier.alignByBaseline())
-                }
-                group.forEach { line(it) }
+                PartHeader(part, group.filter { it in kept }.sumOf { it.ml })
+                Column(Modifier.padding(start = 12.dp)) { group.forEach { line(it) } }
             }
         } else {
             (if (long) lines.take(LATEST) else lines).forEach { line(it) }
@@ -112,6 +106,21 @@ internal fun DrinkList(drinks: List<Drink>, onRemove: (Drink) -> Unit, onRestore
                     }
                 )
             }
+        }
+    }
+}
+
+/** A band, so that a total is never mistaken for one more drink. */
+@Composable
+private fun PartHeader(@StringRes part: Int, totalMl: Int) {
+    Surface(shape = MaterialTheme.shapes.small, color = Thread.PaleLavender) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
+            Title(part, Modifier.weight(1f).alignByBaseline())
+            Text(
+                stringResource(R.string.home_part_total, totalMl),
+                Modifier.alignByBaseline(),
+                style = MaterialTheme.typography.labelLarge
+            )
         }
     }
 }

@@ -131,6 +131,7 @@
     <string name="home_log_other">Jumlah lain</string>
     <string name="home_drinks">Catatan hari ini</string>
     <string name="home_drinks_count">%1$d kali minum</string>
+    <string name="home_part_total">Total %1$d ml</string>
     <string name="home_drinks_all">Lihat semua (%1$d)</string>
     <string name="home_drinks_fold">Lihat yang terbaru aja</string>
     <string name="home_deleted">Catatan %1$s dihapus</string>

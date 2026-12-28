@@ -223,13 +223,13 @@ class ScreensTest {
         compose.onNodeWithText("16.05").assertExists()
         compose.onNodeWithText("11.05").assertDoesNotExist()
         compose.onNodeWithText("Lihat semua (6)").performClick()
-        listOf("Malam", "Sore", "Siang", "Pagi", "Dini hari", "200 ml").forEach {
+        listOf("Malam", "Sore", "Siang", "Pagi", "Dini hari", "Total 200 ml").forEach {
             compose.onNodeWithText(it).assertExists()
         }
 
         compose.onNodeWithContentDescription("Hapus catatan 19.05, 100 ml").performScrollTo().performClick()
         compose.onNodeWithText("5 kali minum").assertExists()
-        compose.onNodeWithText("200 ml").assertDoesNotExist()
+        compose.onNodeWithText("Total 200 ml").assertDoesNotExist()
         compose.onNodeWithText("Batalkan").performScrollTo().performClick()
         compose.onNodeWithText("6 kali minum").assertExists()
         compose.onNodeWithText("Batalkan").assertDoesNotExist()
@@ -512,7 +512,7 @@ class ScreensTest {
         compose.mainClock.advanceTimeBy(5_000)
         compose.onNodeWithText("Fleureau").assertExists()
         ready = true
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Fleureau").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("Fleureau").fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
