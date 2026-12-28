@@ -9,6 +9,7 @@ import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -50,6 +51,11 @@ class TimetableTest {
     fun `every city can be found by a part of its name`() {
         val cities = File("src/main/assets/cities.tsv").readLines().map { it.split('\t') }.map { City(it[0], it[1]) }
         assertEquals(517, cities.distinctBy { it.id }.size)
+        File("src/main/assets/cities.tsv").readLines().map {
+            it.split('\t')
+        }.forEach { (_, name, latitude, longitude) ->
+            assertTrue(name, latitude.toDouble() in -11.0..6.0 && longitude.toDouble() in 95.0..141.0)
+        }
         val names = cities.matching(" malang").map { it.name }
         assertEquals(listOf("Kab. Malang", "Kota Malang", "Kab. Pemalang"), names)
     }
