@@ -1,12 +1,16 @@
 package io.github.faiqunnabil.fleureau.ui
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
@@ -44,6 +48,7 @@ import io.github.faiqunnabil.fleureau.weather.Sky
 import io.github.faiqunnabil.fleureau.weather.Weather
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -200,6 +205,45 @@ class ScreensTest {
         assertEquals(listOf(0, 200), logged)
         compose.onNodeWithContentDescription("Hapus catatan", substring = true).performScrollTo().performClick()
         assertEquals(listOf(drink), removed)
+    }
+
+    @Test
+    fun `a long day is folded and a removed drink can come back`() {
+        fun at(hour: Int) = LocalDate.of(2026, 3, 10).atTime(hour, 5).atZone(ZoneId.systemDefault()).toInstant()
+        val hours = listOf(20, 19, 16, 11, 9, 4)
+        var drinks by mutableStateOf(hours.map { Drink(it.toLong(), at(it).toEpochMilli(), 100) })
+        compose.setContent {
+            FleureauTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    DrinkList(drinks, { drinks = drinks - it }, { drinks = (drinks + it).sortedByDescending { it.at } })
+                }
+            }
+        }
+        compose.onNodeWithText("6 kali minum").assertExists()
+        compose.onNodeWithText("16.05").assertExists()
+        compose.onNodeWithText("11.05").assertDoesNotExist()
+        compose.onNodeWithText("Lihat semua (6)").performClick()
+        listOf("Malam", "Sore", "Siang", "Pagi", "Dini hari", "200 ml").forEach {
+            compose.onNodeWithText(it).assertExists()
+        }
+
+        compose.onNodeWithContentDescription("Hapus catatan 19.05, 100 ml").performScrollTo().performClick()
+        compose.onNodeWithText("5 kali minum").assertExists()
+        compose.onNodeWithText("200 ml").assertDoesNotExist()
+        compose.onNodeWithText("Batalkan").performScrollTo().performClick()
+        compose.onNodeWithText("6 kali minum").assertExists()
+        compose.onNodeWithText("Batalkan").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Hapus catatan 04.05, 100 ml").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(9_000)
+        compose.onNodeWithText("Batalkan").assertDoesNotExist()
+        compose.onNodeWithText("Dini hari").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Hapus catatan 20.05, 100 ml").performScrollTo().performClick()
+        drinks = listOf(Drink(99, System.currentTimeMillis() + 1_000, 100)) + drinks
+        compose.onNodeWithText("Batalkan").assertDoesNotExist()
+        compose.onNodeWithText("Lihat yang terbaru aja").performScrollTo().performClick()
+        compose.onNodeWithText("09.05").assertDoesNotExist()
     }
 
     @Test

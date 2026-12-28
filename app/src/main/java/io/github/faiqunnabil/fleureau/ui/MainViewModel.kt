@@ -141,6 +141,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         container.scope.launch { container.remove(drink) }
     }
 
+    fun restore(drink: Drink) {
+        container.scope.launch { container.restore(drink) }
+    }
+
     fun tryNow() {
         state.value?.let { container.rings.tryOut(it.today.settings.ringingAt(Instant.now())) }
     }

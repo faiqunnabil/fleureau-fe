@@ -130,6 +130,10 @@
     <string name="log_enough_today">Hari ini udah banyak banget. Cukup dulu ya, kebanyakan juga nggak baik.</string>
     <string name="home_log_other">Jumlah lain</string>
     <string name="home_drinks">Catatan hari ini</string>
+    <string name="home_drinks_count">%1$d kali minum</string>
+    <string name="home_drinks_all">Lihat semua (%1$d)</string>
+    <string name="home_drinks_fold">Lihat yang terbaru aja</string>
+    <string name="home_deleted">Catatan %1$s dihapus</string>
     <string name="home_drinks_empty">Belum ada yang dicatat. Seteguk dulu yuk &lt;3</string>
     <string name="home_delete">Hapus catatan %1$s, %2$d ml</string>
     <string name="amount_title">Minum berapa?</string>
@@ -225,6 +229,7 @@
     <string name="garden_weather_previous">Cuaca sebelumnya</string>
     <string name="garden_weather_next">Cuaca berikutnya</string>
     <string name="garden_picture_save">Simpan &amp; bagikan</string>
+    <string name="time_early">Dini hari</string>
     <string name="time_morning">Pagi</string>
     <string name="time_day">Siang</string>
     <string name="time_afternoon">Sore</string>

@@ -100,7 +100,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     fastingOffer: FastingOffer? = null,
     onAnswerOffer: (Boolean) -> Unit = {},
-    weather: Weather? = null
+    weather: Weather? = null,
+    onRestore: (Drink) -> Unit = {}
 ) {
     Column(
         modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
@@ -129,7 +130,7 @@ fun HomeScreen(
             fastingOffer?.let { FastingCard(it, onAnswerOffer) }
             if (showInvite) InviteCard(onOpenCouple, onHideInvite)
             NextReminder(today, onHush)
-            DrinkList(today.drinks, onRemove)
+            DrinkList(today.drinks, onRemove, onRestore)
         }
     }
 }
@@ -397,28 +398,6 @@ private fun NextReminder(today: Today, onHush: (Int?) -> Unit) {
             if (today.settings.sound || today.settings.vibration) Hush(today.settings, onHush)
         } else {
             Text(stringResource(R.string.reminder_off), style = MaterialTheme.typography.bodyLarge)
-        }
-    }
-}
-
-@Composable
-private fun DrinkList(drinks: List<Drink>, onRemove: (Drink) -> Unit) {
-    Panel {
-        Title(R.string.home_drinks)
-        if (drinks.isEmpty()) Hint(R.string.home_drinks_empty)
-        drinks.forEach { drink ->
-            val time = clockFormat.format(Instant.ofEpochMilli(drink.at).atZone(ZoneId.systemDefault()))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(time, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(R.string.millilitres, drink.ml), style = MaterialTheme.typography.bodyLarge)
-                IconButton(onClick = { onRemove(drink) }) {
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        stringResource(R.string.home_delete, time, drink.ml),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
         }
     }
 }

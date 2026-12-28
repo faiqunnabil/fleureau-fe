@@ -218,7 +218,8 @@ class MainActivity : ComponentActivity() {
                         onOpen(Page.SETTINGS)
                     }
                 },
-                weather = weather
+                weather = weather,
+                onRestore = viewModel::restore
             )
 
             Page.GARDEN -> GardenScreen(
