@@ -188,15 +188,17 @@ private fun Chart(bars: List<Bar>, key: Any) {
                 ChartBar(bar, top, picked == index, { picked = index }, Modifier.weight(1f))
             }
         }
-        Row(Modifier.fillMaxWidth()) {
-            bars.forEach { bar ->
-                Text(
-                    bar.tick,
-                    Modifier.weight(1f).wrapContentWidth(unbounded = true),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall,
-                    softWrap = false
-                )
+        LimitedFontScale {
+            Row(Modifier.fillMaxWidth()) {
+                bars.forEach { bar ->
+                    Text(
+                        bar.tick,
+                        Modifier.weight(1f).wrapContentWidth(unbounded = true),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall,
+                        softWrap = false
+                    )
+                }
             }
         }
         if (hasTarget) Hint(R.string.history_target_line)

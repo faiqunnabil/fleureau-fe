@@ -60,6 +60,7 @@ import io.github.faiqunnabil.fleureau.ui.GardenCard
 import io.github.faiqunnabil.fleureau.ui.GardenScreen
 import io.github.faiqunnabil.fleureau.ui.HistoryScreen
 import io.github.faiqunnabil.fleureau.ui.HomeScreen
+import io.github.faiqunnabil.fleureau.ui.LimitedFontScale
 import io.github.faiqunnabil.fleureau.ui.MainUiState
 import io.github.faiqunnabil.fleureau.ui.MainViewModel
 import io.github.faiqunnabil.fleureau.ui.Opening
@@ -385,7 +386,7 @@ private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 icon = { Icon(painterResource(tab.icon), null) },
-                label = { Text(stringResource(tab.label)) }
+                label = { LimitedFontScale { Text(stringResource(tab.label), maxLines = 1) } }
             )
         }
     }

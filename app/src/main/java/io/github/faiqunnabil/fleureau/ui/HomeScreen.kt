@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -53,6 +55,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Pose
@@ -108,10 +111,14 @@ fun HomeScreen(
             Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.home_title),
-                    Modifier.weight(1f).semantics { heading() },
+                    Modifier.weight(1f).padding(end = 8.dp).semantics { heading() },
+                    autoSize = TextAutoSize.StepBased(14.sp, MaterialTheme.typography.headlineMedium.fontSize),
+                    maxLines = 1,
                     style = MaterialTheme.typography.headlineMedium
                 )
-                OutlinedButton(onClick = onOpenAnimals) { Text(stringResource(R.string.home_change_animals)) }
+                OutlinedButton(onClick = onOpenAnimals, contentPadding = PaddingValues(horizontal = 16.dp)) {
+                    Text(stringResource(R.string.home_change_animals))
+                }
                 IconButton(onClick = onOpenSettings) {
                     Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings))
                 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.faiqunnabil.fleureau.R
@@ -120,6 +122,16 @@ fun FleureauTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes) {
         CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
     }
+}
+
+private const val LARGEST_LABEL = 1.2f
+
+/** For labels in places that cannot grow, such as tabs. */
+@Composable
+internal fun LimitedFontScale(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val limited = Density(density.density, density.fontScale.coerceAtMost(LARGEST_LABEL))
+    CompositionLocalProvider(LocalDensity provides limited, content = content)
 }
 
 /** Scrolls below the status bar instead of behind it. */

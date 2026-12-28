@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -26,8 +27,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -131,11 +132,13 @@ fun SettingsScreen(
                 SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
             }
             var tab by rememberSaveable { mutableStateOf(SettingsTab.REMINDER) }
-            PrimaryTabRow(tab.ordinal, containerColor = Color.Transparent) {
-                SettingsTab.entries.forEach {
-                    Tab(tab == it, onClick = { tab = it }, text = {
-                        Text(stringResource(it.title), maxLines = 1, style = MaterialTheme.typography.labelLarge)
-                    })
+            LimitedFontScale {
+                SecondaryTabRow(tab.ordinal, containerColor = Color.Transparent) {
+                    SettingsTab.entries.forEach {
+                        Tab(tab == it, onClick = { tab = it }, Modifier.height(48.dp)) {
+                            Text(stringResource(it.title), maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                 }
             }
             when (tab) {
