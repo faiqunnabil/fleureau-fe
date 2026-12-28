@@ -51,6 +51,9 @@
     <string name="hushed_until">Diam sampai jam %1$s</string>
     <string name="hush_end">Nyalain lagi</string>
     <string name="reminder_off">Pengingat lagi mati</string>
+    <string name="settings_reminder">Pengingat</string>
+    <string name="settings_target">Target</string>
+    <string name="settings_other">Lainnya</string>
     <string name="reminder_enabled">Ingetin aku minum</string>
     <string name="reminder_interval">Ingetin tiap berapa jam?</string>
     <string name="interval_60">1 jam</string>
@@ -203,6 +206,7 @@
     </string-array>
 
     <string name="widget_description">Lihat progres dan catat minum dari layar utama.</string>
+    <string name="widget_no_news">Belum ada kabar</string>
     <string name="widget_next">Lagi jam %1$s</string>
     <string name="widget_pin">Pasang widget</string>
     <string name="widget_pin_hint">Kalau nggak muncul apa-apa: tahan layar utama, pilih Widget, lalu cari Fleureau.</string>
