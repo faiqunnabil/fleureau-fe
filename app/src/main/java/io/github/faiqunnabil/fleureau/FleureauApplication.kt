@@ -6,6 +6,7 @@ import androidx.glance.appwidget.updateAll
 import io.github.faiqunnabil.fleureau.couple.CoupleSync
 import io.github.faiqunnabil.fleureau.couple.Push
 import io.github.faiqunnabil.fleureau.couple.SyncWorker
+import io.github.faiqunnabil.fleureau.fasting.TimetableWorker
 import io.github.faiqunnabil.fleureau.widget.DrinkWidget
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,6 +27,11 @@ class FleureauApplication : Application() {
             container.today.collectLatest {
                 container.alarms.scheduleNewDay(it.endsAt)
                 DrinkWidget().updateAll(this@FleureauApplication)
+            }
+        }
+        container.scope.launch {
+            container.store.settings.map { it.fasting && it.city != null }.distinctUntilChanged().collect {
+                TimetableWorker.daily(this@FleureauApplication, wanted = it)
             }
         }
         container.couple?.let(::keepInTouch)

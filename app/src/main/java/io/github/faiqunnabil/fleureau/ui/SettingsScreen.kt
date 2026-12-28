@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -20,6 +23,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,14 +54,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.faiqunnabil.fleureau.R
+import io.github.faiqunnabil.fleureau.fasting.City
 import io.github.faiqunnabil.fleureau.reminder.FastingHours
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
@@ -99,7 +107,11 @@ fun SettingsScreen(
     onOpenSetup: () -> Unit,
     onPinWidget: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cityTask: CityTask = CityTask.IDLE,
+    onChooseCity: (City?) -> Unit = {},
+    timesOutdated: Boolean = false,
+    startAtFasting: Boolean = false
 ) {
     Column(
         modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
@@ -117,7 +129,11 @@ fun SettingsScreen(
             }
             StylePanel(settings, onUpdate, onChooseTone, onPickTone)
             if (!settings.fasting) QuietHoursPanel(settings, onUpdate)
-            FastingPanel(settings, onUpdate)
+            val fastingPanel = remember { BringIntoViewRequester() }
+            if (startAtFasting) LaunchedEffect(Unit) { fastingPanel.bringIntoView() }
+            Box(Modifier.bringIntoViewRequester(fastingPanel)) {
+                FastingPanel(settings, onUpdate, cityTask, onChooseCity, timesOutdated)
+            }
             Button(
                 onClick = onTryNow,
                 enabled = settings.enabled,
@@ -391,8 +407,15 @@ private fun QuietHoursPanel(settings: ReminderSettings, onUpdate: ((ReminderSett
 }
 
 @Composable
-private fun FastingPanel(settings: ReminderSettings, onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit) {
+private fun FastingPanel(
+    settings: ReminderSettings,
+    onUpdate: ((ReminderSettings) -> ReminderSettings) -> Unit,
+    cityTask: CityTask,
+    onChooseCity: (City?) -> Unit,
+    timesOutdated: Boolean
+) {
     val hours = settings.fastingHours
+    val byHand = settings.city == null
     val change = { transform: FastingHours.() -> FastingHours ->
         onUpdate { it.copy(fastingHours = it.fastingHours.transform()) }
     }
@@ -404,16 +427,64 @@ private fun FastingPanel(settings: ReminderSettings, onUpdate: ((ReminderSetting
             R.string.fasting_hint
         )
         if (settings.fasting) {
+            CityChoice(settings.city, cityTask, onChooseCity)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TimeButton(R.string.fasting_iftar, hours.iftar, { change { copy(iftar = it) } }, Modifier.weight(1f))
+                TimeButton(R.string.fasting_iftar, hours.iftar, {
+                    change { copy(iftar = it) }
+                }, Modifier.weight(1f), byHand)
                 TimeButton(R.string.fasting_bed, hours.bed, { change { copy(bed = it) } }, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TimeButton(R.string.fasting_sahur, hours.sahur, { change { copy(sahur = it) } }, Modifier.weight(1f))
-                TimeButton(R.string.fasting_imsak, hours.imsak, { change { copy(imsak = it) } }, Modifier.weight(1f))
+                TimeButton(R.string.fasting_imsak, hours.imsak, {
+                    change { copy(imsak = it) }
+                }, Modifier.weight(1f), byHand)
             }
+            Hint(
+                when {
+                    byHand -> R.string.fasting_by_hand
+                    timesOutdated -> R.string.fasting_outdated
+                    else -> R.string.fasting_by_city
+                }
+            )
             Hint(R.string.fasting_advice)
         }
+    }
+}
+
+@Composable
+private fun CityChoice(city: City?, task: CityTask, onChoose: (City?) -> Unit) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val state = when (task) {
+        CityTask.BUSY -> stringResource(R.string.city_busy)
+        CityTask.FAILED -> stringResource(R.string.city_failed)
+        CityTask.IDLE -> city?.name ?: stringResource(R.string.city_none)
+    }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .clickable(task != CityTask.BUSY, role = Role.Button) { choosing = true },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.city), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                state,
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Icon(painterResource(R.drawable.ic_next), contentDescription = null)
+    }
+    if (choosing) {
+        CitySheet(
+            onPick = {
+                choosing = false
+                onChoose(it)
+            },
+            onDismiss = { choosing = false }
+        )
     }
 }
 
@@ -423,10 +494,17 @@ private fun TimeButton(
     @StringRes label: Int,
     time: LocalTime,
     onPick: (LocalTime) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(onClick = { picking = true }, modifier = modifier, shape = MaterialTheme.shapes.medium) {
+    OutlinedButton(
+        onClick = { picking = true },
+        modifier = modifier,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
+        colors = ButtonDefaults.outlinedButtonColors(disabledContentColor = Thread.Navy)
+    ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
             Text(clockFormat.format(time), style = MaterialTheme.typography.titleMedium)

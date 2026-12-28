@@ -16,6 +16,8 @@ import io.github.faiqunnabil.fleureau.couple.Push
 import io.github.faiqunnabil.fleureau.data.Drink
 import io.github.faiqunnabil.fleureau.data.FleureauDatabase
 import io.github.faiqunnabil.fleureau.data.ReminderStore
+import io.github.faiqunnabil.fleureau.fasting.FastingCalendar
+import io.github.faiqunnabil.fleureau.fasting.MyQuranApi
 import io.github.faiqunnabil.fleureau.garden.Garden
 import io.github.faiqunnabil.fleureau.platform.ExactAlarmScheduler
 import io.github.faiqunnabil.fleureau.platform.OwnTone
@@ -68,6 +70,8 @@ class AppContainer(context: Context) {
         alarms,
         rings
     )
+
+    val fastingCalendar = FastingCalendar(store, coordinator, MyQuranApi())
 
     private val clockChecks = MutableStateFlow(0)
 
