@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
+### Added
+
+- The widget shows both people once two phones are connected. The smallest size keeps showing only your own day
+
+### Changed
+
+- Settings are grouped in three tabs: reminders, target and other. The switch for all reminders is at the top
+
+### Fixed
+
+- The widget could stay on its loading screen when the phone stopped the app right after an update
+
 ## [0.13.0] - 2026-12-28
 
 ### Added
