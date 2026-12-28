@@ -8,15 +8,23 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.faiqunnabil.fleureau.animal.Animal
+import io.github.faiqunnabil.fleureau.fasting.City
+import io.github.faiqunnabil.fleureau.fasting.FastingTimes
+import io.github.faiqunnabil.fleureau.fasting.Timetable
+import io.github.faiqunnabil.fleureau.fasting.readTimetable
+import io.github.faiqunnabil.fleureau.fasting.write
 import io.github.faiqunnabil.fleureau.reminder.FastingHours
 import io.github.faiqunnabil.fleureau.reminder.Pending
 import io.github.faiqunnabil.fleureau.reminder.ReminderMode
 import io.github.faiqunnabil.fleureau.reminder.ReminderSettings
 import io.github.faiqunnabil.fleureau.reminder.Tone
 import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Settings and the pending reminder, kept across restarts. */
@@ -48,6 +56,15 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
             stored[FASTING_BED] = settings.fastingHours.bed.toMinutes()
             stored[SAHUR] = settings.fastingHours.sahur.toMinutes()
             stored[IMSAK] = settings.fastingHours.imsak.toMinutes()
+            settings.hiddenOffer?.let { stored[HIDDEN_OFFER] = it }
+            val city = settings.city
+            if (city == null) {
+                stored.remove(CITY_ID)
+                stored.remove(CITY_NAME)
+            } else {
+                stored[CITY_ID] = city.id
+                stored[CITY_NAME] = city.name
+            }
             val hushedUntil = settings.hushedUntil
             if (hushedUntil == null) {
                 stored.remove(HUSHED_UNTIL)
@@ -55,6 +72,39 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
                 stored[HUSHED_UNTIL] = hushedUntil.toEpochMilli()
             }
         }
+    }
+
+    suspend fun saveTimetable(city: City, times: Timetable) {
+        preferences.edit { stored ->
+            stored[TIMETABLE_CITY] = city.id
+            stored[TIMETABLE] = times.write()
+        }
+    }
+
+    /** Empty when the stored times belong to another city. */
+    suspend fun timetable(city: City): Timetable = readTimetable(preferences.data.first(), city.id)
+
+    /** The days with known times, or null without a chosen city. */
+    val knownDays: Flow<Set<LocalDate>?> = preferences.data.map { stored ->
+        stored[CITY_ID]?.let { readTimetable(stored, it).keys }
+    }.distinctUntilChanged()
+
+    private fun readTimetable(stored: Preferences, cityId: String): Timetable =
+        if (stored[TIMETABLE_CITY] == cityId) readTimetable(stored[TIMETABLE]) else emptyMap()
+
+    /**
+     * Takes over the next iftar and imsak after [now]. Without them the last known ones stay.
+     *
+     * From noon on that is tomorrow's imsak, so the sahur reminder is already right when the evening schedules it.
+     */
+    suspend fun followTimetable(now: LocalDateTime) {
+        val city = settings.first().city ?: return
+        val days = timetable(city)
+        val today = days[now.toLocalDate()] ?: return
+        val morning = if (now.toLocalTime() < LocalTime.NOON) today else days[now.toLocalDate().plusDays(1)] ?: today
+        val times = FastingTimes(today.iftar, morning.imsak)
+        if (times == settings.first().fastingHours.let { FastingTimes(it.iftar, it.imsak) }) return
+        updateSettings { if (it.city == city) it.copy(fastingHours = it.fastingHours.following(times)) else it }
     }
 
     suspend fun savePending(pending: Pending?) {
@@ -102,6 +152,8 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
                 sahur = stored[SAHUR]?.toTime() ?: default.fastingHours.sahur,
                 imsak = stored[IMSAK]?.toTime() ?: default.fastingHours.imsak
             ),
+            city = stored[CITY_ID]?.let { City(it, stored[CITY_NAME].orEmpty()) },
+            hiddenOffer = stored[HIDDEN_OFFER],
             hushedUntil = stored[HUSHED_UNTIL]?.let(Instant::ofEpochMilli)
         ).fitted()
     }
@@ -138,6 +190,11 @@ class ReminderStore(private val preferences: DataStore<Preferences>) {
         val FASTING_BED = intPreferencesKey("fasting_bed_minute")
         val SAHUR = intPreferencesKey("sahur_minute")
         val IMSAK = intPreferencesKey("imsak_minute")
+        val CITY_ID = stringPreferencesKey("city_id")
+        val CITY_NAME = stringPreferencesKey("city_name")
+        val TIMETABLE_CITY = stringPreferencesKey("timetable_city")
+        val TIMETABLE = stringPreferencesKey("timetable")
+        val HIDDEN_OFFER = stringPreferencesKey("hidden_offer")
         val HUSHED_UNTIL = longPreferencesKey("hushed_until")
         val SETUP_SEEN = booleanPreferencesKey("setup_seen")
         val INVITE_HIDDEN = booleanPreferencesKey("invite_hidden")

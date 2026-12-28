@@ -8,6 +8,7 @@ import io.github.faiqunnabil.fleureau.data.ReminderRecord
 import io.github.faiqunnabil.fleureau.data.ReminderStore
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -80,6 +81,7 @@ class ReminderCoordinator(
     ): Allowance = mutex.withLock {
         val clock = clock()
         val now = clock.instant()
+        store.followTimetable(LocalDateTime.now(clock))
         val settings = store.settings.first()
         val allowance = allowance(settings, clock)
         if (onlyWhenReady && allowance.readyAt != null) return allowance

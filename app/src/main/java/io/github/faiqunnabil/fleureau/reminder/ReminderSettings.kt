@@ -3,6 +3,8 @@ package io.github.faiqunnabil.fleureau.reminder
 import io.github.faiqunnabil.fleureau.animal.Animal
 import io.github.faiqunnabil.fleureau.animal.Breed
 import io.github.faiqunnabil.fleureau.animal.Coat
+import io.github.faiqunnabil.fleureau.fasting.City
+import io.github.faiqunnabil.fleureau.fasting.FastingTimes
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
@@ -13,7 +15,14 @@ data class FastingHours(
     val bed: LocalTime = LocalTime.of(22, 0),
     val sahur: LocalTime = LocalTime.of(3, 0),
     val imsak: LocalTime = LocalTime.of(4, 0)
-)
+) {
+    /** Sahur keeps its distance to imsak. */
+    fun following(times: FastingTimes): FastingHours = copy(
+        iftar = times.iftar,
+        sahur = sahur.plus(Duration.between(imsak, times.imsak)),
+        imsak = times.imsak
+    )
+}
 
 enum class ReminderMode { FULL_SCREEN, NOTIFICATION }
 
@@ -36,6 +45,10 @@ data class ReminderSettings(
     val showFlares: Boolean = true,
     val fasting: Boolean = false,
     val fastingHours: FastingHours = FastingHours(),
+    /** Where iftar and imsak come from, or null when they are set by hand. */
+    val city: City? = null,
+    /** The last [io.github.faiqunnabil.fleureau.fasting.FastingOffer] that was answered. */
+    val hiddenOffer: String? = null,
     /** Reminders make no noise before this moment. */
     val hushedUntil: Instant? = null
 ) {
