@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-29
+
+### Added
+
+- The nickname can be changed while the phones are connected
+
 ## [0.17.1] - 2026-12-29
 
 ### Fixed
