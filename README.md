@@ -86,6 +86,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 | `reminder/ReminderEngine` | Pure decision logic: what rings, repeats, or counts as missed |
 | `reminder/ReminderCoordinator` | Runs one event at a time and stores the result |
 | `progress/` | Points, streak, missed times and patterns, all derived from the log |
+| `fasting/` | Cities, their official timetable kept for offline use, and the offer around Ramadan |
 | `garden/` | What can be planted, what it costs, the lands, and undo |
 | `couple/` | Pairing and sync. The phone stays the source of truth and works offline |
 | `data/` | Settings in DataStore, everything else in Room |
