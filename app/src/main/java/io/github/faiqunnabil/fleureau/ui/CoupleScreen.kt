@@ -51,11 +51,13 @@ import io.github.faiqunnabil.fleureau.couple.Couple
 import io.github.faiqunnabil.fleureau.couple.CoupleResult
 import io.github.faiqunnabil.fleureau.couple.Invite
 import io.github.faiqunnabil.fleureau.couple.Partner
+import java.text.BreakIterator
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 private const val NAME_LENGTH = 20
+private const val COUNT_FROM = 16
 private const val CODE_LENGTH = 6
 
 @Composable
@@ -124,7 +126,12 @@ private fun Pairing(couple: Couple, busy: Boolean, onInvite: (String) -> Unit, o
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Benefits(Modifier.padding(horizontal = 8.dp))
         Panel {
-            Field(typedName, R.string.couple_name, KeyboardCapitalization.Words) { typedName = it.take(NAME_LENGTH) }
+            Field(
+                typedName,
+                R.string.couple_name,
+                KeyboardCapitalization.Words,
+                note = "${typedName.length}/$NAME_LENGTH".takeIf { typedName.length >= COUNT_FROM }
+            ) { typedName = shortName(it) }
             if (name.isEmpty()) Hint(R.string.couple_name_first)
         }
         Panel {
@@ -179,13 +186,28 @@ private fun Code(invite: Invite) {
     Text(stringResource(R.string.couple_code_until, clock(invite.expiresAt)))
 }
 
+/** Cuts between whole characters, so an emoji at the limit is left out instead of broken. */
+internal fun shortName(typed: String): String {
+    val name = typed.filterNot(Char::isISOControl)
+    if (name.length <= NAME_LENGTH) return name
+    val characters = BreakIterator.getCharacterInstance().apply { setText(name) }
+    return name.take(characters.preceding(NAME_LENGTH + 1))
+}
+
 @Composable
-private fun Field(value: String, @StringRes label: Int, capitals: KeyboardCapitalization, onChange: (String) -> Unit) {
+private fun Field(
+    value: String,
+    @StringRes label: Int,
+    capitals: KeyboardCapitalization,
+    note: String? = null,
+    onChange: (String) -> Unit
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(label)) },
+        supportingText = note?.let { { Text(it) } },
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = capitals, autoCorrectEnabled = false)
     )
@@ -199,7 +221,7 @@ private fun Action(label: String, enabled: Boolean, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         shape = MaterialTheme.shapes.medium
     ) {
-        Text(label)
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -79,7 +80,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val SPACE_FOR_TOOLS = 300.dp
+private val SPACE_FOR_TOOLS = 308.dp
 private val SMALLEST_GARDEN = 380.dp
 private const val DISABLED = .4f
 private const val DAYS_TO_LOOK_BACK = 7
@@ -131,7 +132,7 @@ fun GardenScreen(
     BoxWithConstraints(modifier.fillMaxSize().linen().safeDrawingPadding()) {
         val height = (maxHeight - SPACE_FOR_TOOLS).coerceAtLeast(SMALLEST_GARDEN)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             MonthBar(month, months, names, plots.size, onOpenSettings) { shownMonth = it }
@@ -244,14 +245,19 @@ private fun MonthBar(
     val index = months.indexOf(month)
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                gardenTitle(owners) ?: stringResource(R.string.garden_mine),
-                Modifier.weight(1f).semantics { heading() },
-                autoSize = TextAutoSize.StepBased(18.sp, MaterialTheme.typography.headlineSmall.fontSize),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.headlineSmall
-            )
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val style = MaterialTheme.typography.headlineMedium
+                val title = gardenTitle(owners) ?: stringResource(R.string.garden_mine)
+                val smallest = rememberTextMeasurer().measure(title, style.copy(fontSize = 18.sp), maxLines = 1)
+                Text(
+                    if (smallest.size.width <= constraints.maxWidth) title else stringResource(R.string.garden_ours),
+                    Modifier.fillMaxWidth().semantics { heading() },
+                    autoSize = TextAutoSize.StepBased(18.sp, style.fontSize),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = style
+                )
+            }
             SettingsButton(onOpenSettings)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -176,7 +176,7 @@ private fun Scene(pets: List<Pet>, sky: Sky, onOpenAnimals: () -> Unit) {
         pets.zip(places).forEach { (pet, left) ->
             pet.name?.let {
                 Box(
-                    Modifier.offset(x = unit * left).size(unit * 168, unit * 80),
+                    Modifier.offset(x = unit * (left + 8)).size(unit * 152, unit * 80),
                     contentAlignment = Alignment.BottomCenter
                 ) { NameTag(it) }
             }

@@ -62,6 +62,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, qualifiers = "w360dp-h740dp")
@@ -316,6 +317,15 @@ class ScreensTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a garden title without room for both names names neither`() {
+        val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()))
+        val pets = listOf("W", "M").map { Pet(Animal(Breed.BENGAL), it.repeat(20)) }
+        compose.setContent { FleureauTheme { GardenScreen(journal, pets, null, { _, _ -> }, {}, null) } }
+        compose.onNodeWithText("Kebun kita").assertIsDisplayed()
+    }
+
+    @Test
     fun `a shared garden carries both names`() {
         val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()), listOf(Plot("2027-03", 0, "PINE", 1)))
         val pets = listOf("Ana", "Ben").map { Pet(Animal(Breed.BENGAL), it) }
@@ -513,6 +523,24 @@ class ScreensTest {
         compose.onNodeWithText("Sambungin").performScrollTo().performClick()
         assertEquals("Ana", joined.single().first)
         assertEquals(6, joined.single().second.length)
+    }
+
+    @Test
+    fun `a long nickname stops at the limit without breaking an emoji`() {
+        compose.setContent {
+            FleureauTheme {
+                CoupleScreen(Couple(), CoupleTask(), Animal(Breed.BENGAL), {}, { _, _ -> }, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("Nama panggilanmu").performScrollTo().performTextInput("a".repeat(15))
+        compose.onNodeWithText("15/20").assertDoesNotExist()
+        compose.onNodeWithText("Nama panggilanmu").performTextInput("b".repeat(9))
+        compose.onNodeWithText("20/20").assertExists()
+
+        assertEquals("a".repeat(20), shortName("a".repeat(30)))
+        assertEquals("a".repeat(19), shortName("a".repeat(19) + "\uD83C\uDF38"))
+        assertEquals("a".repeat(18) + "\uD83C\uDF38", shortName("a".repeat(18) + "\uD83C\uDF38!"))
+        assertEquals("AnaBen", shortName("Ana\nBen"))
     }
 
     @Test
