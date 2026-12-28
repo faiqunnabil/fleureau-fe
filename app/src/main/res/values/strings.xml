@@ -195,7 +195,7 @@
     <string name="couple_failed">Ada yang gagal di server. Coba lagi sebentar lagi ya.</string>
     <string name="partner_unnamed">Si dia</string>
     <string name="partner_waiting">Nunggu kabar pertama dari HP si dia.</string>
-    <string name="partner_amount">%1$s L dari %2$s L</string>
+    <string name="amount_of_target">%1$s L dari %2$s L</string>
     <string name="partner_no_news">Belum ada kabar hari ini.</string>
     <string name="partner_last_drink">Terakhir minum jam %1$s</string>
     <string name="partner_not_yet">Belum minum hari ini.</string>
@@ -326,15 +326,18 @@
     <string name="history_newer">Berikutnya</string>
     <string name="history_tap">Ketuk batangnya buat lihat angkanya.</string>
     <string name="history_target_line">Garis putus-putus = target</string>
+    <string name="history_target_amount">Garis putus-putus = target %1$s\u00A0L</string>
     <string name="history_flare">Lagi kambuh</string>
     <string name="history_hour_value">Jam %1$s: %2$d ml</string>
     <string name="history_day_value">%1$s: %2$s L dari %3$s L</string>
     <string name="history_with_flare">%1$s, lagi kambuh</string>
     <string name="history_summary">Ringkasan</string>
     <string name="history_empty">Belum ada catatan minum di sini.</string>
+    <string name="history_total">Total</string>
     <string name="history_average">Rata-rata sehari</string>
     <string name="history_reached">Target tercapai</string>
     <string name="history_missed">Paling sering kelewat</string>
+    <string name="history_missed_period">Dalam 30 hari terakhir</string>
     <string name="history_missed_none">30 hari terakhir belum ada jam yang sering kelewat. Mantap (^_^)b</string>
     <string name="days">%1$d hari</string>
     <string name="times">%1$d kali</string>

@@ -299,7 +299,7 @@ internal fun PartnerLine(partner: Partner?, onOpen: () -> Unit) {
                 if (partner == null || partner.dayEndsAt <= now) {
                     stringResource(R.string.partner_no_news)
                 } else {
-                    stringResource(R.string.partner_amount, litres(partner.drunkMl), litres(partner.targetMl))
+                    stringResource(R.string.amount_of_target, litres(partner.drunkMl), litres(partner.targetMl))
                 }
             )
             Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp))
@@ -335,7 +335,7 @@ private fun PartnerDay(partner: Partner, now: Instant) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            stringResource(R.string.partner_amount, litres(partner.drunkMl), litres(partner.targetMl)),
+            stringResource(R.string.amount_of_target, litres(partner.drunkMl), litres(partner.targetMl)),
             style = MaterialTheme.typography.headlineSmall
         )
         LinearProgressIndicator(

@@ -391,6 +391,9 @@ class ScreensTest {
         val text = "Rabu, 10 Maret: 1,8 L dari 2 L, lagi kambuh"
         compose.onNodeWithContentDescription(text).performScrollTo().performClick()
         compose.onNodeWithText(text).assertIsDisplayed()
+        compose.onNodeWithText("Garis putus-putus = target 2\u00A0L").assertExists()
+        compose.onNodeWithText("Hari").performScrollTo().performClick()
+        compose.onNodeWithText("1,8 L dari 2 L").assertExists()
     }
 
     @Test
