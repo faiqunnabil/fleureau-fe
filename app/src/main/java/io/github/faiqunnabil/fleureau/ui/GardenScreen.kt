@@ -79,7 +79,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val SPACE_FOR_TOOLS = 300.dp
+private val SPACE_FOR_TOOLS = 308.dp
 private val SMALLEST_GARDEN = 380.dp
 private const val DISABLED = .4f
 private const val DAYS_TO_LOOK_BACK = 7
@@ -131,7 +131,7 @@ fun GardenScreen(
     BoxWithConstraints(modifier.fillMaxSize().linen().safeDrawingPadding()) {
         val height = (maxHeight - SPACE_FOR_TOOLS).coerceAtLeast(SMALLEST_GARDEN)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             MonthBar(month, months, names, plots.size, onOpenSettings) { shownMonth = it }
@@ -247,10 +247,10 @@ private fun MonthBar(
             Text(
                 gardenTitle(owners) ?: stringResource(R.string.garden_mine),
                 Modifier.weight(1f).semantics { heading() },
-                autoSize = TextAutoSize.StepBased(18.sp, MaterialTheme.typography.headlineSmall.fontSize),
+                autoSize = TextAutoSize.StepBased(18.sp, MaterialTheme.typography.headlineMedium.fontSize),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineMedium
             )
             SettingsButton(onOpenSettings)
         }
