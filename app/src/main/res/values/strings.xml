@@ -88,6 +88,8 @@
     <string name="quiet_hours_hint">Nggak ada pengingat di jam ini.</string>
     <string name="quiet_from">Mulai</string>
     <string name="quiet_to">Sampai</string>
+    <string name="quiet_from_title">Jam tidur mulai</string>
+    <string name="quiet_to_title">Jam tidur sampai</string>
     <string name="fasting">Mode puasa</string>
     <string name="fasting_hint">Pengingatnya pindah ke malam, dari buka sampai imsak.</string>
     <string name="fasting_iftar">Buka</string>
