@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -252,20 +253,22 @@ internal fun InviteCard(onOpen: () -> Unit, onHide: () -> Unit) {
         contentColor = Color.White,
         shape = MaterialTheme.shapes.large
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Title(R.string.couple_card)
-            Benefits()
-            Button(
-                onClick = onOpen,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(Thread.Paper, Thread.Navy)
-            ) { Text(stringResource(R.string.couple_open)) }
-            TextButton(
-                onClick = onHide,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
-            ) { Text(stringResource(R.string.couple_later)) }
+            Text(stringResource(R.string.couple_card_hint))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onOpen,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(Thread.Paper, Thread.Navy)
+                ) { Text(stringResource(R.string.couple_join)) }
+                TextButton(
+                    onClick = onHide,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
+                ) { Text(stringResource(R.string.couple_later)) }
+            }
         }
     }
 }

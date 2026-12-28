@@ -155,6 +155,7 @@
     <string name="couple_title">Sambungin HP</string>
     <string name="couple_tab">Si dia</string>
     <string name="couple_card">Minum bareng si dia, yuk</string>
+    <string name="couple_card_hint">Saling lihat udah minum berapa, hias kebun bareng, dan saling colek.</string>
     <string name="couple_benefits">Kalau HP kalian udah nyambung:</string>
     <string name="couple_benefit_day">Kalian bisa saling lihat hewan dan udah minum berapa.</string>
     <string name="couple_benefit_garden">Kebun kalian jadi satu, bisa dihias bareng.</string>
