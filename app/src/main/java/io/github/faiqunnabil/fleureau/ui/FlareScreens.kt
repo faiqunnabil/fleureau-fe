@@ -1,5 +1,6 @@
 package io.github.faiqunnabil.fleureau.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -179,8 +180,23 @@ fun FlareEditScreen(
     var symptoms by rememberSaveable { mutableStateOf(flare?.symptomSet.orEmpty().toList()) }
     var severity by rememberSaveable { mutableIntStateOf(flare?.severity ?: 2) }
     var note by rememberSaveable { mutableStateOf(flare?.note.orEmpty()) }
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    val changed = start != (flare?.start ?: today) || end != flare?.end || severity != (flare?.severity ?: 2) ||
+        symptoms.toSet() != flare?.symptomSet.orEmpty() || note != flare?.note.orEmpty()
+    BackHandler(changed) { leaving = true }
+    if (leaving) {
+        Confirm(
+            R.string.flare_discard_ask,
+            R.string.flare_discard_yes,
+            R.string.flare_discard_no,
+            onYes = onBack,
+            onNo = { leaving = false }
+        )
+    }
     Page(modifier) {
-        ScreenBar(if (flare == null) R.string.flare_new else R.string.flare_edit, onBack)
+        ScreenBar(if (flare == null) R.string.flare_new else R.string.flare_edit) {
+            if (changed) leaving = true else onBack()
+        }
         Panel {
             Title(R.string.flare_started)
             DateButton(start, today) {
@@ -268,24 +284,33 @@ private fun DeleteButton(onDelete: () -> Unit) {
         Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error)
     }
     if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            title = { Text(stringResource(R.string.flare_delete_ask)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        asking = false
-                        onDelete()
-                    }
-                ) {
-                    Text(stringResource(R.string.flare_delete_yes))
-                }
+        Confirm(
+            R.string.flare_delete_ask,
+            R.string.flare_delete_yes,
+            R.string.time_cancel,
+            onYes = {
+                asking = false
+                onDelete()
             },
-            dismissButton = {
-                TextButton(onClick = { asking = false }) { Text(stringResource(R.string.time_cancel)) }
-            }
+            onNo = { asking = false }
         )
     }
+}
+
+@Composable
+private fun Confirm(
+    @StringRes question: Int,
+    @StringRes yes: Int,
+    @StringRes no: Int,
+    onYes: () -> Unit,
+    onNo: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onNo,
+        title = { Text(stringResource(question)) },
+        confirmButton = { TextButton(onClick = onYes) { Text(stringResource(yes)) } },
+        dismissButton = { TextButton(onClick = onNo) { Text(stringResource(no)) } }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

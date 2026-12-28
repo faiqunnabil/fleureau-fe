@@ -1,6 +1,8 @@
 package io.github.faiqunnabil.fleureau.ui
 
 import android.app.Application
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -394,6 +396,27 @@ class ScreensTest {
         compose.onNodeWithText("Garis putus-putus = target 2\u00A0L").assertExists()
         compose.onNodeWithText("Hari").performScrollTo().performClick()
         compose.onNodeWithText("1,8 L dari 2 L").assertExists()
+    }
+
+    @Test
+    fun `leaving a filled in flare asks first`() {
+        var left = 0
+        val today = LocalDate.of(2027, 3, 10)
+        lateinit var system: OnBackPressedDispatcher
+        compose.setContent {
+            system = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            FleureauTheme { FlareEditScreen(null, today, {}, {}, { left++ }) }
+        }
+        val back = compose.onNodeWithContentDescription("Kembali")
+        back.performClick()
+        assertEquals(1, left)
+        compose.onNodeWithText("Lemas").performScrollTo().performClick()
+        back.performScrollTo().performClick()
+        compose.onNodeWithText("Lanjut ngisi").performClick()
+        assertEquals(1, left)
+        compose.runOnIdle { system.onBackPressed() }
+        compose.onNodeWithText("Buang").performClick()
+        assertEquals(2, left)
     }
 
     @Test
