@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -62,14 +61,16 @@ private val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy", indonesian)
 private val severities = mapOf(1 to R.string.flare_mild, 2 to R.string.flare_medium, 3 to R.string.flare_bad)
 
 @Composable
-fun FlaresScreen(journal: Journal, onEdit: (Long) -> Unit, onOpenSummary: () -> Unit, modifier: Modifier = Modifier) {
+fun FlaresScreen(
+    journal: Journal,
+    onEdit: (Long) -> Unit,
+    onOpenSummary: () -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {}
+) {
     val pattern = remember(journal) { flarePattern(journal.flares, journal.progress) }
     Page(modifier) {
-        Text(
-            stringResource(R.string.flares_title),
-            Modifier.padding(start = 8.dp).semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium
-        )
+        TabBar(R.string.flares_title, onOpenSettings)
         Hint(R.string.flares_private, Modifier.padding(horizontal = 8.dp))
         Button(
             onClick = { onEdit(0) },

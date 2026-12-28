@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -91,7 +90,13 @@ private data class Bar(
 )
 
 @Composable
-fun HistoryScreen(journal: Journal, targetMl: Int, showFlares: Boolean, modifier: Modifier = Modifier) {
+fun HistoryScreen(
+    journal: Journal,
+    targetMl: Int,
+    showFlares: Boolean,
+    modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {}
+) {
     val progress = journal.progress
     var span by rememberSaveable { mutableStateOf(Span.WEEK) }
     var day by rememberSaveable { mutableStateOf(progress.today) }
@@ -102,11 +107,7 @@ fun HistoryScreen(journal: Journal, targetMl: Int, showFlares: Boolean, modifier
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                stringResource(R.string.history_title),
-                Modifier.padding(start = 8.dp).semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium
-            )
+            TabBar(R.string.history_title, onOpenSettings)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Span.entries.forEach {
                     FilterChip(

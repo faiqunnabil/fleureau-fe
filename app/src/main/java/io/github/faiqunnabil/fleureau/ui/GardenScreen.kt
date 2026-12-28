@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.faiqunnabil.fleureau.Journal
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.data.Plot
@@ -94,7 +96,8 @@ fun GardenScreen(
     onUndo: () -> Unit,
     onSavePicture: ((GardenCard, DayTime, Sky) -> Unit)?,
     modifier: Modifier = Modifier,
-    sky: Sky = Sky.CLEAR
+    sky: Sky = Sky.CLEAR,
+    onOpenSettings: () -> Unit = {}
 ) {
     val thisMonth = YearMonth.from(journal.progress.today)
     val months = remember(journal.plots, thisMonth) {
@@ -131,7 +134,7 @@ fun GardenScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            MonthBar(month, months, names, plots.size) { shownMonth = it }
+            MonthBar(month, months, names, plots.size, onOpenSettings) { shownMonth = it }
             finished?.let { FinishedMonth(it) { shownMonth = it } }
             Earnings(journal.progress.streak, wallet)
             GardenView(
@@ -234,30 +237,34 @@ private fun MonthBar(
     months: List<YearMonth>,
     owners: List<String>,
     filled: Int,
+    onOpenSettings: () -> Unit,
     onShow: (YearMonth) -> Unit
 ) {
     val name = monthFormat.format(month)
     val index = months.indexOf(month)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                gardenTitle(owners) ?: name,
-                Modifier.semantics { heading() },
+                gardenTitle(owners) ?: stringResource(R.string.garden_mine),
+                Modifier.weight(1f).semantics { heading() },
+                autoSize = TextAutoSize.StepBased(18.sp, MaterialTheme.typography.headlineSmall.fontSize),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.headlineSmall
             )
-            if (owners.size == 2) {
-                Text(
-                    stringResource(R.string.garden_together_plots, name, filled),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+            SettingsButton(onOpenSettings)
         }
-        if (months.size > 1) {
-            StepButton(R.drawable.ic_back, R.string.garden_older, index > 0) { onShow(months[index - 1]) }
-            StepButton(R.drawable.ic_next, R.string.garden_newer, index < months.lastIndex) {
-                onShow(months[index + 1])
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (owners.size == 2) stringResource(R.string.garden_together_plots, name, filled) else name,
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            if (months.size > 1) {
+                StepButton(R.drawable.ic_back, R.string.garden_older, index > 0) { onShow(months[index - 1]) }
+                StepButton(R.drawable.ic_next, R.string.garden_newer, index < months.lastIndex) {
+                    onShow(months[index + 1])
+                }
             }
         }
     }

@@ -145,3 +145,23 @@ internal fun ScreenBar(@StringRes title: Int, onBack: () -> Unit) {
         )
     }
 }
+
+/** The top of a page in the bottom bar. */
+@Composable
+internal fun TabBar(@StringRes title: Int, onOpenSettings: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(title),
+            Modifier.weight(1f).semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium
+        )
+        SettingsButton(onOpenSettings)
+    }
+}
+
+@Composable
+internal fun SettingsButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings))
+    }
+}

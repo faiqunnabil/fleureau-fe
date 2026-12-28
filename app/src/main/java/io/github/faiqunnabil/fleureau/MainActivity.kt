@@ -191,6 +191,12 @@ class MainActivity : ComponentActivity() {
             viewModel.forgetCoupleProblem()
             onOpen(Page.COUPLE)
         }
+        val openSettings = {
+            checkWidget()
+            viewModel.forgetCityProblem()
+            toFasting = false
+            onOpen(Page.SETTINGS)
+        }
         val offer = fastingOffer(LocalDate.now(), settings.fasting)?.takeIf { it.key != settings.hiddenOffer }
         when (page) {
             Page.HOME -> HomeScreen(
@@ -202,12 +208,7 @@ class MainActivity : ComponentActivity() {
                 onLog = viewModel::log,
                 onLogPortion = viewModel::logPortion,
                 onRemove = viewModel::remove,
-                onOpenSettings = {
-                    checkWidget()
-                    viewModel.forgetCityProblem()
-                    toFasting = false
-                    onOpen(Page.SETTINGS)
-                },
+                onOpenSettings = openSettings,
                 onOpenAnimals = { onOpen(Page.ANIMALS) },
                 onOpenSetup = { onOpen(Page.SETUP) },
                 onOpenCouple = openCouple,
@@ -232,13 +233,15 @@ class MainActivity : ComponentActivity() {
                 onChange = viewModel::changeGarden,
                 onUndo = viewModel::undoGarden,
                 onSavePicture = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::savePicture else null,
-                sky = weather?.look ?: Sky.CLEAR
+                sky = weather?.look ?: Sky.CLEAR,
+                onOpenSettings = openSettings
             )
 
             Page.HISTORY -> HistoryScreen(
                 state.journal,
                 state.today.settings.dailyTargetMl,
-                state.today.settings.showFlares
+                state.today.settings.showFlares,
+                onOpenSettings = openSettings
             )
 
             Page.FLARES -> FlaresScreen(
@@ -247,7 +250,8 @@ class MainActivity : ComponentActivity() {
                     flareId = it
                     onOpen(Page.FLARE)
                 },
-                onOpenSummary = { onOpen(Page.SUMMARY) }
+                onOpenSummary = { onOpen(Page.SUMMARY) },
+                onOpenSettings = openSettings
             )
 
             Page.FLARE -> FlareEditScreen(
@@ -300,7 +304,8 @@ class MainActivity : ComponentActivity() {
                 onJoin = viewModel::join,
                 onPoke = viewModel::poke,
                 onLeave = viewModel::leave,
-                onBack = onBack
+                onBack = onBack,
+                onOpenSettings = openSettings
             )
 
             Page.SETUP -> SetupScreen(
