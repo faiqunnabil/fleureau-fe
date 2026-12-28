@@ -145,9 +145,11 @@ class ScreensTest {
         assertEquals(true, settings.vibration)
         compose.onNodeWithText("Getar").performScrollTo().performClick()
         assertFalse(settings.vibration)
+        compose.onNodeWithText("Target").performScrollTo().performClick()
         compose.onNodeWithContentDescription("3 jam").performScrollTo().performClick()
         assertEquals(180, settings.intervalMinutes)
         compose.onNodeWithContentDescription("4 jam").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Pengingat").performScrollTo().performClick()
         compose.onNodeWithText("Ingetin aku minum").performScrollTo().performClick()
         listOf("Suara", "Getar", "Notifikasi aja", "Coba sekarang").forEach {
             compose.onNodeWithText(it).performScrollTo().assertIsNotEnabled()
@@ -248,6 +250,7 @@ class ScreensTest {
         compose.setContent {
             FleureauTheme { SettingsScreen(ReminderSettings(), {}, {}, {}, {}, null, pinned, {}, {}, {}) }
         }
+        compose.onNodeWithText("Lainnya").performClick()
         compose.onNodeWithText("Pasang widget").assertExists()
         pinned = true
         compose.onNodeWithText("Pasang widget").assertDoesNotExist()
@@ -474,6 +477,16 @@ class ScreensTest {
     }
 
     @Test
+    fun `accepting the fasting offer lands on the fasting panel`() {
+        compose.setContent {
+            FleureauTheme {
+                SettingsScreen(ReminderSettings(), {}, {}, {}, {}, null, false, {}, {}, {}, startAtFasting = true)
+            }
+        }
+        compose.onNodeWithText("Mode puasa").assertIsDisplayed()
+    }
+
+    @Test
     fun `fasting swaps the rhythm and sleeping hours for its own times`() {
         var settings by mutableStateOf(ReminderSettings())
         compose.setContent {
@@ -484,8 +497,9 @@ class ScreensTest {
         compose.onNodeWithText("Mode puasa").performScrollTo().performClick()
         assertTrue(settings.fasting)
         compose.onNodeWithText("Jam tidur").assertDoesNotExist()
-        compose.onNodeWithText("Ingetin tiap berapa jam?").assertDoesNotExist()
         listOf("Buka", "Tidur", "Sahur", "Imsak").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText("Target").performScrollTo().performClick()
+        compose.onNodeWithText("Ingetin tiap berapa jam?").assertDoesNotExist()
     }
 
     @Test

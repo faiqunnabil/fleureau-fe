@@ -28,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -36,6 +37,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -95,6 +97,13 @@ private val toneLabels = mapOf(
     Tone.OWN to R.string.tone_own
 )
 
+private enum class SettingsTab(@param:StringRes val title: Int) {
+    REMINDER(R.string.settings_reminder),
+    TARGET(R.string.settings_target),
+    OTHER(R.string.settings_other)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: ReminderSettings,
@@ -120,43 +129,61 @@ fun SettingsScreen(
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ScreenBar(R.string.home_settings, onBack)
-            var target by remember(settings.dailyTargetMl) { mutableIntStateOf(settings.dailyTargetMl) }
-            val preview = settings.copy(dailyTargetMl = target).fitted()
-            TargetPanel(preview, { target = it }, { onUpdate { it.copy(dailyTargetMl = target) } })
-            if (!settings.fasting) IntervalPanel(preview, onUpdate)
             Panel {
                 SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
             }
-            StylePanel(settings, onUpdate, onChooseTone, onPickTone)
-            if (!settings.fasting) QuietHoursPanel(settings, onUpdate)
-            val fastingPanel = remember { BringIntoViewRequester() }
-            if (startAtFasting) LaunchedEffect(Unit) { fastingPanel.bringIntoView() }
-            Box(Modifier.bringIntoViewRequester(fastingPanel)) {
-                FastingPanel(settings, onUpdate, cityTask, onChooseCity, timesOutdated)
+            var tab by rememberSaveable { mutableStateOf(SettingsTab.REMINDER) }
+            PrimaryTabRow(tab.ordinal, containerColor = Color.Transparent) {
+                SettingsTab.entries.forEach {
+                    Tab(tab == it, onClick = { tab = it }, text = {
+                        Text(stringResource(it.title), maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                    })
+                }
             }
-            Button(
-                onClick = onTryNow,
-                enabled = settings.enabled,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(stringResource(R.string.try_now))
-            }
-            Panel {
-                SwitchRow(
-                    R.string.flares_show,
-                    settings.showFlares,
-                    { on -> onUpdate { it.copy(showFlares = on) } },
-                    R.string.flares_show_hint
-                )
-            }
-            onOpenCouple?.let { WideButton(R.string.couple_open, onClick = it) }
-            WideButton(R.string.setup_open, onClick = onOpenSetup)
-            if (widgetPinned) {
-                WideButton(R.string.widget_pinned, enabled = false, onClick = onPinWidget)
-            } else {
-                WideButton(R.string.widget_pin, onClick = onPinWidget)
-                Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
+            when (tab) {
+                SettingsTab.REMINDER -> {
+                    StylePanel(settings, onUpdate, onChooseTone, onPickTone)
+                    if (!settings.fasting) QuietHoursPanel(settings, onUpdate)
+                    val fastingPanel = remember { BringIntoViewRequester() }
+                    if (startAtFasting) LaunchedEffect(Unit) { fastingPanel.bringIntoView() }
+                    Box(Modifier.bringIntoViewRequester(fastingPanel)) {
+                        FastingPanel(settings, onUpdate, cityTask, onChooseCity, timesOutdated)
+                    }
+                    Button(
+                        onClick = onTryNow,
+                        enabled = settings.enabled,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Text(stringResource(R.string.try_now))
+                    }
+                }
+
+                SettingsTab.TARGET -> {
+                    var target by remember(settings.dailyTargetMl) { mutableIntStateOf(settings.dailyTargetMl) }
+                    val preview = settings.copy(dailyTargetMl = target).fitted()
+                    TargetPanel(preview, { target = it }, { onUpdate { it.copy(dailyTargetMl = target) } })
+                    if (!settings.fasting) IntervalPanel(preview, onUpdate)
+                }
+
+                SettingsTab.OTHER -> {
+                    Panel {
+                        SwitchRow(
+                            R.string.flares_show,
+                            settings.showFlares,
+                            { on -> onUpdate { it.copy(showFlares = on) } },
+                            R.string.flares_show_hint
+                        )
+                    }
+                    onOpenCouple?.let { WideButton(R.string.couple_open, onClick = it) }
+                    WideButton(R.string.setup_open, onClick = onOpenSetup)
+                    if (widgetPinned) {
+                        WideButton(R.string.widget_pinned, enabled = false, onClick = onPinWidget)
+                    } else {
+                        WideButton(R.string.widget_pin, onClick = onPinWidget)
+                        Hint(R.string.widget_pin_hint, Modifier.padding(horizontal = 8.dp))
+                    }
+                }
             }
         }
     }
