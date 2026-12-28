@@ -13,6 +13,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Changed
 
 - The list of today's drinks shows the latest three. The rest opens by part of the day, each with its total
+- On the home screen the button to log a drink comes right below the progress, and the invitation to connect is shorter
+- History names the target and the total of a day, and says that missed hours cover the last 30 days
+- The list of flares shows that a record can be opened, connecting says when a nickname is missing, and the dialog for sleeping hours has a clear title
+
+### Fixed
+
+- Leaving a filled in flare record discarded it without asking
+- Pages scrolled behind the clock and the battery icon
+- Large text broke the bottom bar, the settings tabs, the title of the home screen and the days under the chart
+- Rain and night covered the names on the home screen
+- The cat blinked while the app opened
 
 ## [0.15.0] - 2026-12-28
 
