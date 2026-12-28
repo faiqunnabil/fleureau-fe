@@ -290,17 +290,24 @@ class ScreensTest {
         val today = LocalDate.of(2027, 3, 7)
         val plots = listOf(Plot("2027-02", 0, "PINE", 1), Plot("2027-02", 7, "PINE", 1))
         val pets = listOf(Pet(Animal(Breed.BENGAL), "Ana"), Pet(Animal(Breed.SPHYNX), "Ben"))
-        val cards = mutableListOf<GardenCard>()
+        val saved = mutableListOf<Pair<GardenCard, DayTime>>()
         compose.setContent {
             FleureauTheme {
-                GardenScreen(Journal(Progress(today, emptyMap()), plots), pets, null, { _, _ -> }, {}, cards::add)
+                GardenScreen(Journal(Progress(today, emptyMap()), plots), pets, null, { _, _ -> }, {}, { card, time ->
+                    saved += card to time
+                })
             }
         }
         compose.onNodeWithText("Simpan & bagikan gambar").assertDoesNotExist()
         compose.onNodeWithText("Kebun Februari udah jadi", substring = true).performClick()
         compose.onNodeWithText("Simpan & bagikan gambar").performScrollTo().performClick()
-        assertEquals(listOf(GardenCard("Kebun Ana & Ben", "Februari 2027", plots, pets)), cards)
-        assertEquals(listOf(Land.FIELD, Land.RIVERSIDE), cards.single().lands)
+        assertEquals(emptyList<Any>(), saved)
+        compose.onNodeWithText("Malam").performClick()
+        compose.onNodeWithText("Simpan & bagikan").performClick()
+        compose.onNodeWithText("Mau suasana yang mana?").assertDoesNotExist()
+        val card = GardenCard("Kebun Ana & Ben", "Februari 2027", plots, pets)
+        assertEquals(listOf(card to DayTime.NIGHT), saved)
+        assertEquals(listOf(Land.FIELD, Land.RIVERSIDE), card.lands)
     }
 
     @Test

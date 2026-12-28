@@ -2,6 +2,7 @@ package io.github.faiqunnabil.fleureau.ui
 
 import android.content.res.Resources
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -108,37 +111,54 @@ fun TakeoverScreen(
     val plea = remember { resources.plea(now().hour) }
     val message = if (answer == null) plea else goodbye
 
-    BoxWithConstraints(modifier.fillMaxSize().linen()) {
+    val dayTime = DayTime.of(time.toLocalTime())
+    val header = @Composable {
+        Header(time.toLocalTime(), dayTime, answer == null, { choose(ReminderAction.CLOSE) })
+    }
+    BoxWithConstraints(modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Header(time.toLocalTime(), answer == null, {
-                        choose(ReminderAction.CLOSE)
-                    }, Modifier.safeDrawingPadding())
-                    Spacer(Modifier.weight(1f))
-                    Lounger(settings.animal, answer, Modifier.fillMaxWidth().weight(4f, fill = false))
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    Sky(dayTime)
+                    Column {
+                        header()
+                        Spacer(Modifier.weight(1f))
+                        Lounger(settings.animal, answer, dayTime, Modifier.fillMaxWidth().weight(4f, fill = false))
+                    }
                 }
                 Answers(settings.portionMl, message, answer, choose, Modifier.weight(1f).fillMaxHeight())
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f)) {
-                    Header(time.toLocalTime(), answer == null, {
-                        choose(ReminderAction.CLOSE)
-                    }, Modifier.safeDrawingPadding())
+                Box(Modifier.weight(1f)) {
+                    Sky(dayTime)
+                    header()
                 }
                 Box {
-                    Answers(settings.portionMl, message, answer, choose, Modifier.fillMaxWidth().padding(top = 56.dp))
+                    Answers(settings.portionMl, message, answer, choose, Modifier.fillMaxWidth())
                     Lounger(
                         settings.animal,
                         answer,
+                        dayTime,
                         Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).fillMaxWidth()
-                            .offset(y = (-150).dp)
+                            .offset(y = (-206).dp)
                     )
                 }
             }
         }
     }
+}
+
+/** Keeps the hills at the bottom, behind the animal, whatever the shape of the screen. */
+@Composable
+private fun Sky(dayTime: DayTime) {
+    Image(
+        painterResource(dayTime.sky),
+        null,
+        Modifier.fillMaxSize(),
+        alignment = Alignment.BottomCenter,
+        contentScale = ContentScale.Crop
+    )
 }
 
 private fun Resources.goodbye(
@@ -166,35 +186,38 @@ private fun Resources.goodbye(
 /** What the animal says. It changes, because a sentence seen every hour is no longer read. */
 private fun Resources.plea(hour: Int): String {
     val timely = when (hour) {
-        in 3..10 -> R.array.takeover_morning
-        in 11..17 -> R.array.takeover_day
+        in 3..9 -> R.array.takeover_morning
+        in 10..14 -> R.array.takeover_day
+        in 15..17 -> R.array.takeover_afternoon
         else -> R.array.takeover_evening
     }
     return (getStringArray(R.array.takeover_any) + getStringArray(timely)).random()
 }
 
 @Composable
-private fun Header(time: LocalTime, closable: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier) {
+private fun Header(time: LocalTime, dayTime: DayTime, closable: Boolean, onClose: () -> Unit) {
+    val ink = if (dayTime == DayTime.NIGHT) Color.White else Thread.Navy
     Row(
-        modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 16.dp),
+        Modifier.safeDrawingPadding().fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(clockFormat.format(time), style = MaterialTheme.typography.displayLarge, color = Thread.Navy)
+        Text(clockFormat.format(time), style = MaterialTheme.typography.displayLarge, color = ink)
         IconButton(onClick = onClose, enabled = closable) {
-            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.takeover_close), tint = Thread.Navy)
+            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.takeover_close), tint = ink)
         }
     }
 }
 
 @Composable
-private fun Lounger(animal: Animal, answer: ReminderAction?, modifier: Modifier = Modifier) {
+private fun Lounger(animal: Animal, answer: ReminderAction?, dayTime: DayTime, modifier: Modifier = Modifier) {
     Crossfade(answer == ReminderAction.DRANK, modifier, label = "animal mood") { happy ->
         AnimalImage(
             animal,
             if (happy) Pose.LOUNGING_HAPPY else Pose.LOUNGING,
             stringResource(R.string.takeover_animal),
-            Modifier.fillMaxWidth()
+            Modifier.fillMaxWidth(),
+            colorFilter = ColorFilter.lighting(dayTime.petLight, Color.Black)
         )
     }
 }

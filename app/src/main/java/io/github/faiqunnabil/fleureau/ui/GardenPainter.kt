@@ -5,8 +5,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
+import android.graphics.LightingColorFilter
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.ui.graphics.toArgb
@@ -54,12 +57,14 @@ internal class GardenPainter(private val context: Context) {
         fontVariationSettings = "'wght' 600"
     }
 
-    fun paint(land: Land, plots: List<Plot>, pets: List<Pet>, showEmptyPlots: Boolean): Bitmap {
+    fun paint(land: Land, plots: List<Plot>, pets: List<Pet>, showEmptyPlots: Boolean, dayTime: DayTime): Bitmap {
+        val lit = Paint(smooth).apply { colorFilter = LightingColorFilter(dayTime.light.toArgb(), 0) }
+        val petLit = Paint(smooth).apply { colorFilter = LightingColorFilter(dayTime.petLight.toArgb(), 0) }
         val bitmap = createBitmap(Land.WIDTH.toInt() * PIXELS_PER_UNIT, Land.HEIGHT.toInt() * PIXELS_PER_UNIT)
         val canvas = Canvas(bitmap)
         canvas.scale(PIXELS_PER_UNIT.toFloat(), PIXELS_PER_UNIT.toFloat())
         canvas.drawBitmap(
-            picture("garden/land_${land.name.lowercase()}.webp"),
+            picture("garden/land_${land.name.lowercase()}${dayTime.landSuffix}.webp"),
             null,
             area(0f, 0f, Land.WIDTH, Land.HEIGHT),
             smooth
@@ -77,16 +82,20 @@ internal class GardenPainter(private val context: Context) {
                     val behind = land.places.find { it.row == place.row - 1 && it.column == place.column }
                     val group = behind?.let { filled[it.cell]?.gardenItem?.group }
                     val low = group != null && group != GardenGroup.FLOWER
-                    layers += flowers(canvas, item, place, plot.fullness, if (low) 2 else 0)
+                    layers += flowers(canvas, item, place, plot.fullness, if (low) 2 else 0, lit)
                 }
 
-                else -> layers += (if (item.flat) place.top else place.foot) to { canvas.drawObject(item, place) }
+                else -> layers += (if (item.flat) place.top else place.foot) to {
+                    val glows = dayTime == DayTime.NIGHT && item == GardenItem.GARDEN_LAMP
+                    canvas.drawObject(item, place, if (glows) smooth else lit)
+                    if (glows) canvas.drawGlow(place)
+                }
             }
         }
         val centres = if (pets.size > 1) listOf(95f, 340f) else listOf(330f)
         pets.zip(centres).forEach { (pet, x) ->
             val at = area(x - PET_SIZE / 2, PET_LINE - PET_SIZE, PET_SIZE, PET_SIZE)
-            layers += PET_LINE to { canvas.drawBitmap(picture(pet.animal.asset(Pose.SITTING)), null, at, smooth) }
+            layers += PET_LINE to { canvas.drawBitmap(picture(pet.animal.asset(Pose.SITTING)), null, at, petLit) }
         }
         layers.sortedBy { it.first }.forEach { (_, draw) -> draw() }
         pets.zip(centres).forEach { (pet, x) -> pet.name?.let { canvas.drawName(it, x) } }
@@ -106,10 +115,20 @@ internal class GardenPainter(private val context: Context) {
         drawOval(place.centre - 22, y - 9, place.centre + 22, y + 9, seam)
     }
 
-    private fun Canvas.drawObject(item: GardenItem, place: Place) {
+    private fun Canvas.drawObject(item: GardenItem, place: Place, paint: Paint) {
         val wide = item.flat || item.group == GardenGroup.FENCE || item.group == GardenGroup.CROP
-        val scale = (place.width + 2) / 76 * if (wide) 1f else .82f + place.row * .04f
-        drawItem(item, place.centre, place.foot, scale)
+        drawItem(item, place.centre, place.foot, if (wide) (place.width + 2) / 76 else tallScale(place), paint)
+    }
+
+    private fun tallScale(place: Place) = (place.width + 2) / 76 * (.82f + place.row * .04f)
+
+    private fun Canvas.drawGlow(place: Place) {
+        val y = place.foot - LANTERN_HEIGHT * tallScale(place)
+        val colors = intArrayOf(Color.argb(170, 255, 226, 150), Color.argb(60, 255, 214, 130), Color.TRANSPARENT)
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(place.centre, y, GLOW, colors, floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+        }
+        drawCircle(place.centre, y, GLOW, glow)
     }
 
     /** [firstLine] leaves the back of a patch empty, so flowers do not hide an object behind them. */
@@ -118,7 +137,8 @@ internal class GardenPainter(private val context: Context) {
         item: GardenItem,
         place: Place,
         fullness: Int,
-        firstLine: Int
+        firstLine: Int,
+        paint: Paint
     ): List<Pair<Float, () -> Unit>> {
         val count = flowersByFullness[fullness] ?: FLOWERS_PER_PLOT
         val picked = (firstLine * FLOWERS_ACROSS until FLOWERS_PER_PLOT).filter { it * 11 % FLOWERS_PER_PLOT < count }
@@ -130,15 +150,15 @@ internal class GardenPainter(private val context: Context) {
             val x = place.left + (index % FLOWERS_ACROSS + shift + (noise(seed, 2) - .5f) * .5f) / FLOWERS_ACROSS *
                 place.width
             val scale = (.56f + place.row * .055f) * (.9f + noise(seed, 3) * .2f)
-            y to { canvas.drawItem(item, x, y, scale, lean = seed % 4) }
+            y to { canvas.drawItem(item, x, y, scale, paint, lean = seed % 4) }
         }
     }
 
-    private fun Canvas.drawItem(item: GardenItem, x: Float, y: Float, scale: Float, lean: Int = 0) {
+    private fun Canvas.drawItem(item: GardenItem, x: Float, y: Float, scale: Float, paint: Paint, lean: Int = 0) {
         withTranslation(x, y) {
             if (lean > 0) rotate((lean - 1.5f) * 4)
             scale(if (lean % 2 == 1) -scale else scale, scale)
-            drawBitmap(picture(item.asset), null, area(-42f, -126f, 84f, 136f), smooth)
+            drawBitmap(picture(item.asset), null, area(-42f, -126f, 84f, 136f), paint)
         }
     }
 
@@ -157,5 +177,7 @@ internal class GardenPainter(private val context: Context) {
         const val PET_LINE = 158f
         const val PET_SIZE = 84f
         const val NAME_WIDTH = 160f
+        const val LANTERN_HEIGHT = 65f
+        const val GLOW = 74f
     }
 }

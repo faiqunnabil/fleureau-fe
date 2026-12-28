@@ -91,7 +91,7 @@ fun GardenScreen(
     lastChange: GardenChange?,
     onChange: (Int, GardenItem?) -> Unit,
     onUndo: () -> Unit,
-    onSavePicture: ((GardenCard) -> Unit)?,
+    onSavePicture: ((GardenCard, DayTime) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val thisMonth = YearMonth.from(journal.progress.today)
@@ -110,6 +110,7 @@ fun GardenScreen(
     var picked by rememberSaveable { mutableStateOf(GardenItem.LAVENDER) }
     var removing by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf(false) }
+    var picturing by rememberSaveable { mutableStateOf(false) }
 
     val names = pets.mapNotNull { it.name }
     val card = GardenCard(
@@ -166,7 +167,7 @@ fun GardenScreen(
             }
             if (onSavePicture != null && card.lands.isNotEmpty()) {
                 Box(Modifier.padding(horizontal = 12.dp)) {
-                    WideButton(R.string.garden_save_picture) { onSavePicture(card) }
+                    WideButton(R.string.garden_save_picture) { picturing = true }
                 }
             }
         }
@@ -181,6 +182,16 @@ fun GardenScreen(
                 choosing = false
             },
             onDismiss = { choosing = false }
+        )
+    }
+    if (picturing && onSavePicture != null) {
+        GardenPictureSheet(
+            card = card,
+            onSave = {
+                picturing = false
+                onSavePicture(card, it)
+            },
+            onDismiss = { picturing = false }
         )
     }
 }
@@ -295,9 +306,11 @@ private fun GardenView(
     val context = LocalContext.current
     val painter = remember(context) { GardenPainter(context) }
     val open = missing == 0
-    val painting by produceState<Pair<Land, ImageBitmap>?>(null, land, plots, pets, editable, open) {
+    val dayTime by currentDayTime()
+    val painting by produceState<Pair<Land, ImageBitmap>?>(null, land, plots, pets, editable, open, dayTime) {
         value = withContext(Dispatchers.Default) {
-            land to painter.paint(land, plots, if (open) pets else emptyList(), editable && open).asImageBitmap()
+            val shownPets = if (open) pets else emptyList()
+            land to painter.paint(land, plots, shownPets, editable && open, dayTime).asImageBitmap()
         }
     }
     BoxWithConstraints(modifier.clip(MaterialTheme.shapes.large)) {
