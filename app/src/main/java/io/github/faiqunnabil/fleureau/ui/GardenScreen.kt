@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -244,14 +245,19 @@ private fun MonthBar(
     val index = months.indexOf(month)
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                gardenTitle(owners) ?: stringResource(R.string.garden_mine),
-                Modifier.weight(1f).semantics { heading() },
-                autoSize = TextAutoSize.StepBased(18.sp, MaterialTheme.typography.headlineMedium.fontSize),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.headlineMedium
-            )
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val style = MaterialTheme.typography.headlineMedium
+                val title = gardenTitle(owners) ?: stringResource(R.string.garden_mine)
+                val smallest = rememberTextMeasurer().measure(title, style.copy(fontSize = 18.sp), maxLines = 1)
+                Text(
+                    if (smallest.size.width <= constraints.maxWidth) title else stringResource(R.string.garden_ours),
+                    Modifier.fillMaxWidth().semantics { heading() },
+                    autoSize = TextAutoSize.StepBased(18.sp, style.fontSize),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = style
+                )
+            }
             SettingsButton(onOpenSettings)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

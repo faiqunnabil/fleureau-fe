@@ -62,6 +62,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, qualifiers = "w360dp-h740dp")
@@ -313,6 +314,15 @@ class ScreensTest {
         pinned = true
         compose.onNodeWithText("Pasang widget").assertDoesNotExist()
         compose.onNodeWithText("Widget udah terpasang").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a garden title without room for both names names neither`() {
+        val journal = Journal(Progress(LocalDate.of(2027, 3, 10), emptyMap()))
+        val pets = listOf("W", "M").map { Pet(Animal(Breed.BENGAL), it.repeat(20)) }
+        compose.setContent { FleureauTheme { GardenScreen(journal, pets, null, { _, _ -> }, {}, null) } }
+        compose.onNodeWithText("Kebun kita").assertIsDisplayed()
     }
 
     @Test

@@ -242,6 +242,7 @@
     <string name="garden_picture_saved">Udah disimpan di galeri, album Fleureau.</string>
     <string name="garden_picture_failed">Gambarnya gagal disimpan. Cek memori HP kamu, terus coba lagi ya.</string>
     <string name="garden_mine">Kebunku</string>
+    <string name="garden_ours">Kebun kita</string>
     <string name="garden_together">Kebun %1$s &amp; %2$s</string>
     <string name="garden_together_plots">%1$s, udah %2$d petak keisi</string>
     <string name="garden_streak">hari streak</string>
