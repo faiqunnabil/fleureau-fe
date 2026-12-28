@@ -5,19 +5,16 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -85,8 +82,7 @@ fun CoupleScreen(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
-            .padding(16.dp),
+        modifier.scrollingPage(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -133,6 +129,7 @@ private fun Pairing(couple: Couple, busy: Boolean, onInvite: (String) -> Unit, o
         Benefits(Modifier.padding(horizontal = 8.dp))
         Panel {
             Field(typedName, R.string.couple_name, KeyboardCapitalization.Words) { typedName = it.take(NAME_LENGTH) }
+            if (name.isEmpty()) Hint(R.string.couple_name_first)
         }
         Panel {
             Title(R.string.couple_invite_title)
@@ -257,20 +254,22 @@ internal fun InviteCard(onOpen: () -> Unit, onHide: () -> Unit) {
         contentColor = Color.White,
         shape = MaterialTheme.shapes.large
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Title(R.string.couple_card)
-            Benefits()
-            Button(
-                onClick = onOpen,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(Thread.Paper, Thread.Navy)
-            ) { Text(stringResource(R.string.couple_open)) }
-            TextButton(
-                onClick = onHide,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
-            ) { Text(stringResource(R.string.couple_later)) }
+            Text(stringResource(R.string.couple_card_hint))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onOpen,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(Thread.Paper, Thread.Navy)
+                ) { Text(stringResource(R.string.couple_join)) }
+                TextButton(
+                    onClick = onHide,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
+                ) { Text(stringResource(R.string.couple_later)) }
+            }
         }
     }
 }
@@ -301,7 +300,7 @@ internal fun PartnerLine(partner: Partner?, onOpen: () -> Unit) {
                 if (partner == null || partner.dayEndsAt <= now) {
                     stringResource(R.string.partner_no_news)
                 } else {
-                    stringResource(R.string.partner_amount, litres(partner.drunkMl), litres(partner.targetMl))
+                    stringResource(R.string.amount_of_target, litres(partner.drunkMl), litres(partner.targetMl))
                 }
             )
             Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp))
@@ -337,7 +336,7 @@ private fun PartnerDay(partner: Partner, now: Instant) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            stringResource(R.string.partner_amount, litres(partner.drunkMl), litres(partner.targetMl)),
+            stringResource(R.string.amount_of_target, litres(partner.drunkMl), litres(partner.targetMl)),
             style = MaterialTheme.typography.headlineSmall
         )
         LinearProgressIndicator(

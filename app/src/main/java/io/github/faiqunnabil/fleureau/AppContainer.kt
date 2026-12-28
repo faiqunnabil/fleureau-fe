@@ -161,6 +161,8 @@ class AppContainer(context: Context) {
 
     suspend fun remove(drink: Drink) = database.drinks().remove(drink)
 
+    suspend fun restore(drink: Drink) = database.drinks().add(drink)
+
     suspend fun answer(action: ReminderAction) {
         if (rings.current.value?.trial == true) rings.stop() else coordinator.onAction(action)
     }

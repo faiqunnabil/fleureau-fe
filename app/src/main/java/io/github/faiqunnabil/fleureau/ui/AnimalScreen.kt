@@ -6,15 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,8 +45,7 @@ fun AnimalScreen(
     val animal = settings.animal
     val pick = { picked: Animal -> onUpdate { it.copy(animal = picked) } }
     Column(
-        modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
-            .padding(16.dp),
+        modifier.scrollingPage(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(

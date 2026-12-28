@@ -8,19 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,8 +98,7 @@ fun HistoryScreen(journal: Journal, targetMl: Int, showFlares: Boolean, modifier
     val start = span.start(day)
     val oldest = remember(progress) { progress.days.keys.minOrNull() ?: progress.today }
     Column(
-        modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
-            .padding(16.dp),
+        modifier.scrollingPage(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -142,7 +137,7 @@ fun HistoryScreen(journal: Journal, targetMl: Int, showFlares: Boolean, modifier
                 }
                 Chart(bars, key = start to span)
             }
-            if (span != Span.DAY) Summary(progress, start, span)
+            Summary(progress, start, span)
             Missed(journal.missedSlots)
         }
     }
@@ -181,7 +176,7 @@ private fun dayBars(journal: Journal, start: LocalDate, span: Span, targetMl: In
 private fun Chart(bars: List<Bar>, key: Any) {
     var picked by remember(key) { mutableStateOf<Int?>(null) }
     val top = bars.maxOf { maxOf(it.ml, it.targetMl ?: 0) }.coerceAtLeast(250)
-    val hasTarget = bars.any { it.targetMl != null }
+    val targets = bars.mapNotNull { it.targetMl }.distinct()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             picked?.let { describe(bars[it]) } ?: stringResource(R.string.history_tap),
@@ -193,18 +188,28 @@ private fun Chart(bars: List<Bar>, key: Any) {
                 ChartBar(bar, top, picked == index, { picked = index }, Modifier.weight(1f))
             }
         }
-        Row(Modifier.fillMaxWidth()) {
-            bars.forEach { bar ->
-                Text(
-                    bar.tick,
-                    Modifier.weight(1f).wrapContentWidth(unbounded = true),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall,
-                    softWrap = false
-                )
+        LimitedFontScale {
+            Row(Modifier.fillMaxWidth()) {
+                bars.forEach { bar ->
+                    Text(
+                        bar.tick,
+                        Modifier.weight(1f).wrapContentWidth(unbounded = true),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall,
+                        softWrap = false
+                    )
+                }
             }
         }
-        if (hasTarget) Hint(R.string.history_target_line)
+        if (targets.size == 1) {
+            Text(
+                stringResource(R.string.history_target_amount, litres(targets.single())),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else if (targets.isNotEmpty()) {
+            Hint(R.string.history_target_line)
+        }
         if (bars.any { it.flare }) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).background(Thread.Error, CircleShape))
@@ -269,6 +274,12 @@ private fun Summary(progress: Progress, start: LocalDate, span: Span) {
         Title(R.string.history_summary)
         if (days.isEmpty()) {
             Hint(R.string.history_empty)
+        } else if (span == Span.DAY) {
+            val day = days.single()
+            Fact(
+                R.string.history_total,
+                stringResource(R.string.amount_of_target, litres(day.totalMl), litres(day.targetMl))
+            )
         } else {
             val average = finished.sumOf { it.totalMl } / finished.size
             Fact(R.string.history_average, stringResource(R.string.litres, litres(average)))
@@ -293,7 +304,7 @@ private fun Missed(slots: List<Long>) {
     val often = remember(slots) { oftenMissed(slots, ZoneId.systemDefault()) }
     Panel {
         Title(R.string.history_missed)
-        if (often.isEmpty()) Hint(R.string.history_missed_none)
+        Hint(if (often.isEmpty()) R.string.history_missed_none else R.string.history_missed_period)
         often.forEach { (time, count) ->
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
                 Text(clockFormat.format(time), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)

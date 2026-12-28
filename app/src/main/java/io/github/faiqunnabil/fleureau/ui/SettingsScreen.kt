@@ -8,11 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -28,8 +27,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -124,8 +123,7 @@ fun SettingsScreen(
     weatherKnown: Boolean = false
 ) {
     Column(
-        modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
-            .padding(16.dp),
+        modifier.scrollingPage(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -134,11 +132,13 @@ fun SettingsScreen(
                 SwitchRow(R.string.reminder_enabled, settings.enabled, { on -> onUpdate { it.copy(enabled = on) } })
             }
             var tab by rememberSaveable { mutableStateOf(SettingsTab.REMINDER) }
-            PrimaryTabRow(tab.ordinal, containerColor = Color.Transparent) {
-                SettingsTab.entries.forEach {
-                    Tab(tab == it, onClick = { tab = it }, text = {
-                        Text(stringResource(it.title), maxLines = 1, style = MaterialTheme.typography.labelLarge)
-                    })
+            LimitedFontScale {
+                SecondaryTabRow(tab.ordinal, containerColor = Color.Transparent) {
+                    SettingsTab.entries.forEach {
+                        Tab(tab == it, onClick = { tab = it }, Modifier.height(48.dp)) {
+                            Text(stringResource(it.title), maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                 }
             }
             when (tab) {
@@ -427,10 +427,10 @@ private fun QuietHoursPanel(settings: ReminderSettings, onUpdate: ((ReminderSett
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TimeButton(R.string.quiet_from, settings.quietStart, { time ->
                 onUpdate { it.copy(quietStart = time) }
-            }, Modifier.weight(1f))
+            }, Modifier.weight(1f), title = R.string.quiet_from_title)
             TimeButton(R.string.quiet_to, settings.quietEnd, { time ->
                 onUpdate { it.copy(quietEnd = time) }
-            }, Modifier.weight(1f))
+            }, Modifier.weight(1f), title = R.string.quiet_to_title)
         }
     }
 }
@@ -563,7 +563,8 @@ private fun TimeButton(
     time: LocalTime,
     onPick: (LocalTime) -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    @StringRes title: Int = label
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(
@@ -582,7 +583,7 @@ private fun TimeButton(
         val picker = rememberTimePickerState(time.hour, time.minute, is24Hour = true)
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(stringResource(label)) },
+            title = { Text(stringResource(title)) },
             text = { TimeInput(picker) },
             confirmButton = {
                 TextButton(

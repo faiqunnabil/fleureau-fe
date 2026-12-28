@@ -60,6 +60,7 @@ import io.github.faiqunnabil.fleureau.ui.GardenCard
 import io.github.faiqunnabil.fleureau.ui.GardenScreen
 import io.github.faiqunnabil.fleureau.ui.HistoryScreen
 import io.github.faiqunnabil.fleureau.ui.HomeScreen
+import io.github.faiqunnabil.fleureau.ui.LimitedFontScale
 import io.github.faiqunnabil.fleureau.ui.MainUiState
 import io.github.faiqunnabil.fleureau.ui.MainViewModel
 import io.github.faiqunnabil.fleureau.ui.Opening
@@ -100,6 +101,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // The default exit fades the cat out just before the opening shows it again.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
         missing = Permission.missing(this)
         setContent {
             FleureauTheme {
@@ -218,7 +221,8 @@ class MainActivity : ComponentActivity() {
                         onOpen(Page.SETTINGS)
                     }
                 },
-                weather = weather
+                weather = weather,
+                onRestore = viewModel::restore
             )
 
             Page.GARDEN -> GardenScreen(
@@ -384,7 +388,7 @@ private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 icon = { Icon(painterResource(tab.icon), null) },
-                label = { Text(stringResource(tab.label)) }
+                label = { LimitedFontScale { Text(stringResource(tab.label), maxLines = 1) } }
             )
         }
     }

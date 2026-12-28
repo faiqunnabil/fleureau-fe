@@ -88,6 +88,8 @@
     <string name="quiet_hours_hint">Nggak ada pengingat di jam ini.</string>
     <string name="quiet_from">Mulai</string>
     <string name="quiet_to">Sampai</string>
+    <string name="quiet_from_title">Jam tidur mulai</string>
+    <string name="quiet_to_title">Jam tidur sampai</string>
     <string name="fasting">Mode puasa</string>
     <string name="fasting_hint">Pengingatnya pindah ke malam, dari buka sampai imsak.</string>
     <string name="fasting_iftar">Buka</string>
@@ -130,6 +132,11 @@
     <string name="log_enough_today">Hari ini udah banyak banget. Cukup dulu ya, kebanyakan juga nggak baik.</string>
     <string name="home_log_other">Jumlah lain</string>
     <string name="home_drinks">Catatan hari ini</string>
+    <string name="home_drinks_count">%1$d kali minum</string>
+    <string name="home_part_total">Total %1$d ml</string>
+    <string name="home_drinks_all">Lihat semua (%1$d)</string>
+    <string name="home_drinks_fold">Lihat yang terbaru aja</string>
+    <string name="home_deleted">Catatan %1$s dihapus</string>
     <string name="home_drinks_empty">Belum ada yang dicatat. Seteguk dulu yuk &lt;3</string>
     <string name="home_delete">Hapus catatan %1$s, %2$d ml</string>
     <string name="amount_title">Minum berapa?</string>
@@ -150,6 +157,7 @@
     <string name="couple_title">Sambungin HP</string>
     <string name="couple_tab">Si dia</string>
     <string name="couple_card">Minum bareng si dia, yuk</string>
+    <string name="couple_card_hint">Saling lihat udah minum berapa, hias kebun bareng, dan saling colek.</string>
     <string name="couple_benefits">Kalau HP kalian udah nyambung:</string>
     <string name="couple_benefit_day">Kalian bisa saling lihat hewan dan udah minum berapa.</string>
     <string name="couple_benefit_garden">Kebun kalian jadi satu, bisa dihias bareng.</string>
@@ -157,6 +165,7 @@
     <string name="couple_later">Nanti aja</string>
     <string name="couple_open">Sambungin sama si dia</string>
     <string name="couple_name">Nama panggilanmu</string>
+    <string name="couple_name_first">Isi nama panggilanmu dulu ya.</string>
     <string name="couple_invite_title">Kamu yang ngajak</string>
     <string name="couple_invite">Buat kode</string>
     <string name="couple_invite_again">Buat kode baru</string>
@@ -189,7 +198,7 @@
     <string name="couple_failed">Ada yang gagal di server. Coba lagi sebentar lagi ya.</string>
     <string name="partner_unnamed">Si dia</string>
     <string name="partner_waiting">Nunggu kabar pertama dari HP si dia.</string>
-    <string name="partner_amount">%1$s L dari %2$s L</string>
+    <string name="amount_of_target">%1$s L dari %2$s L</string>
     <string name="partner_no_news">Belum ada kabar hari ini.</string>
     <string name="partner_last_drink">Terakhir minum jam %1$s</string>
     <string name="partner_not_yet">Belum minum hari ini.</string>
@@ -225,6 +234,7 @@
     <string name="garden_weather_previous">Cuaca sebelumnya</string>
     <string name="garden_weather_next">Cuaca berikutnya</string>
     <string name="garden_picture_save">Simpan &amp; bagikan</string>
+    <string name="time_early">Dini hari</string>
     <string name="time_morning">Pagi</string>
     <string name="time_day">Siang</string>
     <string name="time_afternoon">Sore</string>
@@ -319,15 +329,18 @@
     <string name="history_newer">Berikutnya</string>
     <string name="history_tap">Ketuk batangnya buat lihat angkanya.</string>
     <string name="history_target_line">Garis putus-putus = target</string>
+    <string name="history_target_amount">Garis putus-putus = target %1$s\u00A0L</string>
     <string name="history_flare">Lagi kambuh</string>
     <string name="history_hour_value">Jam %1$s: %2$d ml</string>
     <string name="history_day_value">%1$s: %2$s L dari %3$s L</string>
     <string name="history_with_flare">%1$s, lagi kambuh</string>
     <string name="history_summary">Ringkasan</string>
     <string name="history_empty">Belum ada catatan minum di sini.</string>
+    <string name="history_total">Total</string>
     <string name="history_average">Rata-rata sehari</string>
     <string name="history_reached">Target tercapai</string>
     <string name="history_missed">Paling sering kelewat</string>
+    <string name="history_missed_period">Dalam 30 hari terakhir</string>
     <string name="history_missed_none">30 hari terakhir belum ada jam yang sering kelewat. Mantap (^_^)b</string>
     <string name="days">%1$d hari</string>
     <string name="times">%1$d kali</string>
@@ -374,6 +387,9 @@
     <string name="flare_delete">Hapus catatan ini</string>
     <string name="flare_delete_ask">Yakin mau hapus catatan ini?</string>
     <string name="flare_delete_yes">Hapus</string>
+    <string name="flare_discard_ask">Buang yang udah kamu isi?</string>
+    <string name="flare_discard_yes">Buang</string>
+    <string name="flare_discard_no">Lanjut ngisi</string>
     <string name="symptom_burning">Perih waktu pipis</string>
     <string name="symptom_frequent">Bolak-balik pipis</string>
     <string name="symptom_sudden">Kebelet mendadak</string>

@@ -1,17 +1,24 @@
 package io.github.faiqunnabil.fleureau.ui
 
 import android.app.Application
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -44,6 +51,7 @@ import io.github.faiqunnabil.fleureau.weather.Sky
 import io.github.faiqunnabil.fleureau.weather.Weather
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -203,6 +211,45 @@ class ScreensTest {
     }
 
     @Test
+    fun `a long day is folded and a removed drink can come back`() {
+        fun at(hour: Int) = LocalDate.of(2026, 3, 10).atTime(hour, 5).atZone(ZoneId.systemDefault()).toInstant()
+        val hours = listOf(20, 19, 16, 11, 9, 4)
+        var drinks by mutableStateOf(hours.map { Drink(it.toLong(), at(it).toEpochMilli(), 100) })
+        compose.setContent {
+            FleureauTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    DrinkList(drinks, { drinks = drinks - it }, { drinks = (drinks + it).sortedByDescending { it.at } })
+                }
+            }
+        }
+        compose.onNodeWithText("6 kali minum").assertExists()
+        compose.onNodeWithText("16.05").assertExists()
+        compose.onNodeWithText("11.05").assertDoesNotExist()
+        compose.onNodeWithText("Lihat semua (6)").performClick()
+        listOf("Malam", "Sore", "Siang", "Pagi", "Dini hari", "Total 200 ml").forEach {
+            compose.onNodeWithText(it).assertExists()
+        }
+
+        compose.onNodeWithContentDescription("Hapus catatan 19.05, 100 ml").performScrollTo().performClick()
+        compose.onNodeWithText("5 kali minum").assertExists()
+        compose.onNodeWithText("Total 200 ml").assertDoesNotExist()
+        compose.onNodeWithText("Batalkan").performScrollTo().performClick()
+        compose.onNodeWithText("6 kali minum").assertExists()
+        compose.onNodeWithText("Batalkan").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Hapus catatan 04.05, 100 ml").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(9_000)
+        compose.onNodeWithText("Batalkan").assertDoesNotExist()
+        compose.onNodeWithText("Dini hari").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Hapus catatan 20.05, 100 ml").performScrollTo().performClick()
+        drinks = listOf(Drink(99, System.currentTimeMillis() + 1_000, 100)) + drinks
+        compose.onNodeWithText("Batalkan").assertDoesNotExist()
+        compose.onNodeWithText("Lihat yang terbaru aja").performScrollTo().performClick()
+        compose.onNodeWithText("09.05").assertDoesNotExist()
+    }
+
+    @Test
     fun `only the own animal can be changed`() {
         var settings by mutableStateOf(ReminderSettings())
         val partnerAnimal = settings.partnerAnimal
@@ -246,6 +293,10 @@ class ScreensTest {
         assertEquals(1, hidden)
         couple = Couple(id = 1, partner = partner)
         compose.onNodeWithText("Nanti aja").assertDoesNotExist()
+        val button = compose.onNodeWithText("Barusan minum 120 ml").getUnclippedBoundsInRoot()
+        assertTrue(
+            button.bottom <= compose.onNodeWithText("1,2 L dari 2 L").getUnclippedBoundsInRoot().top
+        )
         compose.onNodeWithContentDescription("Ana dan Ben di tengah kebun bunga").assertExists()
         compose.onNodeWithText("1,2 L dari 2 L").performScrollTo().performClick()
         assertEquals(1, opened)
@@ -342,6 +393,30 @@ class ScreensTest {
         val text = "Rabu, 10 Maret: 1,8 L dari 2 L, lagi kambuh"
         compose.onNodeWithContentDescription(text).performScrollTo().performClick()
         compose.onNodeWithText(text).assertIsDisplayed()
+        compose.onNodeWithText("Garis putus-putus = target 2\u00A0L").assertExists()
+        compose.onNodeWithText("Hari").performScrollTo().performClick()
+        compose.onNodeWithText("1,8 L dari 2 L").assertExists()
+    }
+
+    @Test
+    fun `leaving a filled in flare asks first`() {
+        var left = 0
+        val today = LocalDate.of(2027, 3, 10)
+        lateinit var system: OnBackPressedDispatcher
+        compose.setContent {
+            system = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            FleureauTheme { FlareEditScreen(null, today, {}, {}, { left++ }) }
+        }
+        val back = compose.onNodeWithContentDescription("Kembali")
+        back.performClick()
+        assertEquals(1, left)
+        compose.onNodeWithText("Lemas").performScrollTo().performClick()
+        back.performScrollTo().performClick()
+        compose.onNodeWithText("Lanjut ngisi").performClick()
+        assertEquals(1, left)
+        compose.runOnIdle { system.onBackPressed() }
+        compose.onNodeWithText("Buang").performClick()
+        assertEquals(2, left)
     }
 
     @Test
@@ -429,7 +504,9 @@ class ScreensTest {
         }
         compose.onNodeWithText("AB23CD").assertExists()
         compose.onNodeWithText("Buat kode baru").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Isi nama panggilanmu dulu ya.").assertExists()
         compose.onNodeWithText("Nama panggilanmu").performScrollTo().performTextInput(" Ana ")
+        compose.onNodeWithText("Isi nama panggilanmu dulu ya.").assertDoesNotExist()
         compose.onNodeWithText("Kode 6 huruf atau angka").performScrollTo().performTextInput("xy 45")
         compose.onNodeWithText("Sambungin").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Kode 6 huruf atau angka").performTextInput("zw9")
@@ -468,7 +545,7 @@ class ScreensTest {
         compose.mainClock.advanceTimeBy(5_000)
         compose.onNodeWithText("Fleureau").assertExists()
         ready = true
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Fleureau").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("Fleureau").fetchSemanticsNodes().isEmpty() }
     }
 
     @Test

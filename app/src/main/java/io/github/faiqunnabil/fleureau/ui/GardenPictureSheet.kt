@@ -121,7 +121,7 @@ private fun SkyBar(sky: Sky, skies: List<Sky>, onShow: (Sky) -> Unit) {
     }
 }
 
-private val DayTime.label: Int
+internal val DayTime.label: Int
     get() = when (this) {
         DayTime.MORNING -> R.string.time_morning
         DayTime.DAY -> R.string.time_day

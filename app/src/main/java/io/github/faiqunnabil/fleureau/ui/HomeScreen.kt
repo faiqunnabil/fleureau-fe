@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,12 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -56,6 +55,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.faiqunnabil.fleureau.R
 import io.github.faiqunnabil.fleureau.Today
 import io.github.faiqunnabil.fleureau.animal.Pose
@@ -100,21 +100,25 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     fastingOffer: FastingOffer? = null,
     onAnswerOffer: (Boolean) -> Unit = {},
-    weather: Weather? = null
+    weather: Weather? = null,
+    onRestore: (Drink) -> Unit = {}
 ) {
     Column(
-        modifier.fillMaxSize().linen().verticalScroll(rememberScrollState()).safeDrawingPadding()
-            .padding(16.dp),
+        modifier.scrollingPage(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.home_title),
-                    Modifier.weight(1f).semantics { heading() },
+                    Modifier.weight(1f).padding(end = 8.dp).semantics { heading() },
+                    autoSize = TextAutoSize.StepBased(14.sp, MaterialTheme.typography.headlineMedium.fontSize),
+                    maxLines = 1,
                     style = MaterialTheme.typography.headlineMedium
                 )
-                OutlinedButton(onClick = onOpenAnimals) { Text(stringResource(R.string.home_change_animals)) }
+                OutlinedButton(onClick = onOpenAnimals, contentPadding = PaddingValues(horizontal = 16.dp)) {
+                    Text(stringResource(R.string.home_change_animals))
+                }
                 IconButton(onClick = onOpenSettings) {
                     Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings))
                 }
@@ -123,13 +127,13 @@ fun HomeScreen(
             val city = today.settings.weatherCity
             if (weather != null && city != null) WeatherLine(city.name, weather, today.settings.fasting)
             Progress(today)
-            if (couple?.paired == true) PartnerLine(couple.partner, onOpenCouple)
-            if (permissionsMissing) SetupBanner(onOpenSetup)
             LogButtons(today, onLog, onLogPortion)
+            if (permissionsMissing) SetupBanner(onOpenSetup)
+            if (couple?.paired == true) PartnerLine(couple.partner, onOpenCouple)
             fastingOffer?.let { FastingCard(it, onAnswerOffer) }
             if (showInvite) InviteCard(onOpenCouple, onHideInvite)
             NextReminder(today, onHush)
-            DrinkList(today.drinks, onRemove)
+            DrinkList(today.drinks, onRemove, onRestore)
         }
     }
 }
@@ -162,12 +166,6 @@ private fun Scene(pets: List<Pet>, sky: Sky, onOpenAnimals: () -> Unit) {
                 Modifier.offset(unit * left, unit * 68).width(unit * 168),
                 colorFilter = ColorFilter.lighting(dayTime.petLight, Color.Black)
             )
-            pet.name?.let {
-                Box(
-                    Modifier.offset(x = unit * left).size(unit * 168, unit * 80),
-                    contentAlignment = Alignment.BottomCenter
-                ) { NameTag(it) }
-            }
         }
         Image(
             painterResource(R.drawable.home_front),
@@ -179,6 +177,14 @@ private fun Scene(pets: List<Pet>, sky: Sky, onOpenAnimals: () -> Unit) {
             drawIntoCanvas { it.nativeCanvas.drawAir(sky, dayTime, size.width, size.height) }
         }
         if (sky.falls) Rain(sky, Modifier.fillMaxSize())
+        pets.zip(places).forEach { (pet, left) ->
+            pet.name?.let {
+                Box(
+                    Modifier.offset(x = unit * left).size(unit * 168, unit * 80),
+                    contentAlignment = Alignment.BottomCenter
+                ) { NameTag(it) }
+            }
+        }
     }
 }
 
@@ -397,28 +403,6 @@ private fun NextReminder(today: Today, onHush: (Int?) -> Unit) {
             if (today.settings.sound || today.settings.vibration) Hush(today.settings, onHush)
         } else {
             Text(stringResource(R.string.reminder_off), style = MaterialTheme.typography.bodyLarge)
-        }
-    }
-}
-
-@Composable
-private fun DrinkList(drinks: List<Drink>, onRemove: (Drink) -> Unit) {
-    Panel {
-        Title(R.string.home_drinks)
-        if (drinks.isEmpty()) Hint(R.string.home_drinks_empty)
-        drinks.forEach { drink ->
-            val time = clockFormat.format(Instant.ofEpochMilli(drink.at).atZone(ZoneId.systemDefault()))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(time, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(R.string.millilitres, drink.ml), style = MaterialTheme.typography.bodyLarge)
-                IconButton(onClick = { onRemove(drink) }) {
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        stringResource(R.string.home_delete, time, drink.ml),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
         }
     }
 }
