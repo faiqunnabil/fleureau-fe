@@ -504,7 +504,9 @@ class ScreensTest {
         }
         compose.onNodeWithText("AB23CD").assertExists()
         compose.onNodeWithText("Buat kode baru").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Isi nama panggilanmu dulu ya.").assertExists()
         compose.onNodeWithText("Nama panggilanmu").performScrollTo().performTextInput(" Ana ")
+        compose.onNodeWithText("Isi nama panggilanmu dulu ya.").assertDoesNotExist()
         compose.onNodeWithText("Kode 6 huruf atau angka").performScrollTo().performTextInput("xy 45")
         compose.onNodeWithText("Sambungin").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Kode 6 huruf atau angka").performTextInput("zw9")

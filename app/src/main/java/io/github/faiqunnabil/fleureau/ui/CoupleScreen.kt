@@ -129,6 +129,7 @@ private fun Pairing(couple: Couple, busy: Boolean, onInvite: (String) -> Unit, o
         Benefits(Modifier.padding(horizontal = 8.dp))
         Panel {
             Field(typedName, R.string.couple_name, KeyboardCapitalization.Words) { typedName = it.take(NAME_LENGTH) }
+            if (name.isEmpty()) Hint(R.string.couple_name_first)
         }
         Panel {
             Title(R.string.couple_invite_title)
